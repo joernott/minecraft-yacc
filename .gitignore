@@ -42,3 +42,7 @@ replay_*.log
 # python
 
 __pycache__/
+
+# test servers
+
+contrib/docker/mods/

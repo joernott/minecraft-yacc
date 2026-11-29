@@ -11,3 +11,16 @@ The mod is developed for NeoForge and Minecraft 1.21.1 first. Fabric and newer M
 ## License
 
 BSD 3-Clause, see [LICENSE](LICENSE).
+
+## Building
+
+Requirements: JDK 21 (Gradle downloads the JDKs it needs otherwise) and Git.
+
+```sh
+./gradlew :core:test                          # unit tests of the geometry, without Minecraft
+./gradlew build                               # mod jar in versions/1.21.1-neoforge/build/libs/
+./gradlew :1.21.1-neoforge:runGameTestServer  # GameTests
+./gradlew :1.21.1-neoforge:runClient          # Minecraft with the mod
+```
+
+The project uses [Stonecutter](https://stonecutter.kikugie.dev/) for several loaders and Minecraft versions. Currently the only node is `1.21.1-neoforge`. Java sources outside of `core` are formatted by hand; `scripts/check-whitespace.sh` checks tabs, trailing whitespace and final newlines, and `./gradlew :core:spotlessApply` formats `core`.
