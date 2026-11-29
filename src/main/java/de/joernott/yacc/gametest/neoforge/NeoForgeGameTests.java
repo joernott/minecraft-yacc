@@ -2,6 +2,7 @@ package de.joernott.yacc.gametest.neoforge;
 
 //? if neoforge {
 import de.joernott.yacc.Yacc;
+import de.joernott.yacc.gametest.MixedCornerTests;
 import de.joernott.yacc.gametest.RoofTests;
 import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
@@ -209,6 +210,21 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void wideCapAboveUpperHalves(GameTestHelper helper) {
         WideRoofTests.wideCapAboveUpperHalves(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void eavesPartsFormMixedCorners(GameTestHelper helper) {
+        MixedCornerTests.eavesPartsFormMixedCorners(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void upperHalvesFormNoMixedCorners(GameTestHelper helper) {
+        MixedCornerTests.upperHalvesFormNoMixedCorners(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void aWindowRoofLeadsToAMixedCorner(GameTestHelper helper) {
+        MixedCornerTests.aWindowRoofLeadsToAMixedCorner(helper);
     }
 }
 //?}

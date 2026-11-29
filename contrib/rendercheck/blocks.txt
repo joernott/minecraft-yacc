@@ -212,3 +212,47 @@ screenshot sprint7-wide
 /tp @s -7 -57.5 41 -125 10
 wait 40
 screenshot sprint7-wide5
+
+# Sprint 8: mixed corners, each an L of two roof types (outer corners in the south row, inner corners in the north row)
+/setblock -6 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -5 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -4 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -6 -60 47 yacc:steep_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -6 -60 46 yacc:steep_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -6 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -5 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -4 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -6 -60 54 yacc:steep_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -6 -60 55 yacc:steep_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 3 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 4 -60 48 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 47 yacc:wide_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 46 yacc:wide_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 3 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 4 -60 53 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 54 yacc:wide_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 55 yacc:wide_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 48 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 11 -60 48 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 12 -60 48 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 47 yacc:wide_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 46 yacc:wide_roof_lower[facing=west]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 53 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 11 -60 53 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 12 -60 53 yacc:steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:mud_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 54 yacc:wide_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 55 yacc:wide_roof_lower[facing=east]{skins:{slope:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/tp @s 2 -54 60 180 35
+wait 60
+screenshot sprint8-mixed
+/tp @s 2 -54 41 0 35
+wait 40
+screenshot sprint8-mixed-back
+/tp @s -8.5 -57.8 50.5 -135 30
+wait 40
+screenshot sprint8-outer-closeup
+/tp @s -3.5 -57.5 55.5 135 30
+wait 40
+screenshot sprint8-inner-closeup
