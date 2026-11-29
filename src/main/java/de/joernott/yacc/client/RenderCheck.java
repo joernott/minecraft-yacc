@@ -66,6 +66,10 @@ public final class RenderCheck {
             lines = new ArrayDeque<>(Files.readAllLines(Path.of(script)));
             lines.add("quit");
             Yacc.LOGGER.info("Render check with {} lines from {}", lines.size(), script);
+            // The check runs on the desktop of a person: no music, no sounds
+            var options = net.minecraft.client.Minecraft.getInstance().options;
+            options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+            options.save();
         } catch (IOException e) {
             Yacc.LOGGER.error("Can't read the render check script {}", script, e);
         }

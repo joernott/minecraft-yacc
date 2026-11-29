@@ -89,3 +89,7 @@ More findings after the test with the updates:
 -The ridges on the wide roof have the right width, but should be a bit higher, too and also use the side textures
 - The ridges on the wide roof end in a triangle in both directions, they should also look like they overlap.
 - All ridges should consist of w parts like the shingles. The idea is that a ridge covers the edges, where two shingles meet in a corner to prevent water from getting through there. That is also the reason why the upper shingles overlap the lower ones, and the same applies to the ridge shingles. They overlap the edge and the ridge below it.
+
+## 2026-11-29 – Server checks and silent clients
+
+The VM is back at 192.168.178.103, please run the server checks and please turn off the music when running local clients
