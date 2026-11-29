@@ -352,5 +352,21 @@ screenshot shingled-hip-closeup
 wait 40
 screenshot shingled-steep-closeup
 
+# Tasks 9.8, 9.10: the items in item frames (they are drawn like in the inventory), on a wall
+/fill -6 -60 81 6 -58 81 minecraft:white_concrete
+/summon minecraft:item_frame -4 -58 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:roof",count:1}}
+/summon minecraft:item_frame -2 -58 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:window_roof",count:1}}
+/summon minecraft:item_frame 0 -58 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:top_roof",count:1}}
+/summon minecraft:item_frame 2 -58 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:steep_roof_lower",count:1}}
+/summon minecraft:item_frame 4 -58 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:wide_roof_lower",count:1}}
+/summon minecraft:item_frame -4 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:shingled_roof",count:1}}
+/summon minecraft:item_frame -2 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:shingled_top_roof",count:1}}
+/summon minecraft:item_frame 0 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:wrench",count:1}}
+/summon minecraft:item_frame 2 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:granite_alloy",count:1}}
+/summon minecraft:item_frame 4 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:stone_alloy",count:1}}
+/tp @s 0.5 -58.5 75.5 0 5
+wait 60
+screenshot items
+
 # Task 9.2: time to bake the models of all states with skins, without and with the cache
 benchmark

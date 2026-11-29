@@ -51,6 +51,31 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         this.itemState = itemState;
     }
 
+    /**
+     * Items are drawn with the model that this method returns; the wrapped model applies the transform of the
+     * display context (GUI, hand, frame) and would return itself (empty) instead of this one.
+     */
+    @Override
+    public BakedModel applyTransform(
+            net.minecraft.world.item.ItemDisplayContext context,
+            com.mojang.blaze3d.vertex.PoseStack poseStack,
+            boolean applyLeftHandTransform) {
+        originalModel.applyTransform(context, poseStack, applyLeftHandTransform);
+        return this;
+    }
+
+    /** Items are drawn in passes; the wrapped model would draw itself (empty) instead of this one. */
+    @Override
+    public List<BakedModel> getRenderPasses(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+        return List.of(this);
+    }
+
+    /** Items ask for their quads without model data; they get the shape without skins. */
+    @Override
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return getQuads(state, side, rand, ModelData.EMPTY, null);
+    }
+
     @Override
     public List<BakedQuad> getQuads(
             @Nullable BlockState state,
