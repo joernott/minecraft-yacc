@@ -38,7 +38,7 @@ A task is done when
 | 0 | Concept and plan | Reviewed concept, implementation plan, answered questions, development environment plan | ✅ |
 | 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | ✅ |
 | 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | ✅ |
-| 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | |
+| 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | ✅ |
 | 4 | Roof with window | Skylight roof with a translucent glass skin | |
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | |
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | |
@@ -102,11 +102,11 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 3.1 | `core`: shapes of the 45° roof for `shape` = straight, inner_left, inner_right, outer_left, outer_right and `half` = bottom, top; skins slope, bottom, side. Unit tests for faces and boxes. | |
-| 3.2 | Block `roof`: properties `facing`, `half`, `shape`, `waterlogged`; placement like stairs; corner detection from the neighbours, also between roofs with different skins. | |
-| 3.3 | Collision and outline shapes from `core`; walking up the roof works. | |
-| 3.4 | Item model with the neutral texture, stonecutter recipes (2 roofs per alloy), loot table, block tags, data generation. | |
-| 3.5 | GameTests: corner detection for all combinations, upside-down placement, waterlogging. | |
+| 3.1 | `core`: shapes of the 45° roof for `shape` = straight, inner_left, inner_right, outer_left, outer_right and `half` = bottom, top; skins slope, bottom, side. Unit tests for faces and boxes. | ✅ |
+| 3.2 | Block `roof`: properties `facing`, `half`, `shape`, `waterlogged`; placement like stairs; corner detection from the neighbours, also between roofs with different skins. | ✅ |
+| 3.3 | Collision and outline shapes from `core`; walking up the roof works. | ✅ |
+| 3.4 | Item model with the neutral texture, stonecutter recipes (2 roofs per alloy), loot table, block tags, data generation. | ✅ |
+| 3.5 | GameTests: corner detection for all combinations, upside-down placement, waterlogging. | ✅ |
 
 ## Sprint 4: Roof with window
 
