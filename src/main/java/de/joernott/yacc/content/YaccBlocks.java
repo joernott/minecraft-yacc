@@ -1,7 +1,9 @@
 package de.joernott.yacc.content;
 
 import de.joernott.yacc.block.CopycatBlock;
+import de.joernott.yacc.block.RoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
+import de.joernott.yacc.core.roof.RoofShapes;
 import de.joernott.yacc.platform.Platform;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,11 +19,13 @@ public final class YaccBlocks {
     private static final List<Supplier<? extends CopycatBlock>> COPYCATS = new ArrayList<>();
 
     public static Supplier<TestCubeBlock> TEST_CUBE;
+    public static Supplier<RoofBlock> ROOF;
 
     private YaccBlocks() {}
 
     public static void register() {
         TEST_CUBE = copycat("test_cube", () -> new TestCubeBlock(copycatProperties()));
+        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), RoofShapes::roof));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
@@ -30,7 +34,6 @@ public final class YaccBlocks {
                 .mapColor(MapColor.WOOD)
                 .strength(1.5f, 6.0f)
                 .sound(SoundType.COPPER)
-                .noOcclusion()
                 .isSuffocating((state, level, pos) -> false)
                 .isViewBlocking((state, level, pos) -> false)
                 .isRedstoneConductor((state, level, pos) -> false);
