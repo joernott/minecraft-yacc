@@ -39,7 +39,7 @@ A task is done when
 | 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | ✅ |
 | 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | ✅ |
 | 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | ✅ |
-| 4 | Roof with window | Skylight roof with a translucent glass skin | |
+| 4 | Roof with window | Skylight roof with a translucent glass skin | ✅ |
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | |
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | |
@@ -114,10 +114,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 4.1 | `core`: shape of the window roof (frame in the slope skin, window area in the glass skin) for all `shape` and `half` values. | |
-| 4.2 | Several render types in one block: opaque skins and translucent glass in the same model (`ChunkRenderTypeSet`, quads per render type). | |
-| 4.3 | Glass slot: accepts glass, stained glass, tinted glass and panes. Light passes through the window. | |
-| 4.4 | Recipes, data generation, GameTests. | |
+| 4.1 | `core`: shape of the window roof (frame in the slope skin, window area in the glass skin) for all `shape` and `half` values. | ✅ |
+| 4.2 | Several render types in one block: opaque skins and translucent glass in the same model (`ChunkRenderTypeSet`, quads per render type). | ✅ |
+| 4.3 | Glass slot: accepts glass, stained glass, tinted glass and panes. Light passes through the window. | ✅ |
+| 4.4 | Recipes, data generation, GameTests. | ✅ |
 
 ## Sprint 5: Top roof
 
