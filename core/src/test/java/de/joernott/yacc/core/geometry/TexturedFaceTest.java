@@ -22,6 +22,24 @@ class TexturedFaceTest {
     }
 
     @Test
+    void facesAcrossTheBlockBoundaryKeepTheirTexture() {
+        Face face = Face.of(
+                "slope",
+                null,
+                new Vec3(0.75, 0, 1),
+                new Vec3(1.25, 0, 1),
+                new Vec3(1.25, 0.5, 1),
+                new Vec3(0.75, 0.5, 1));
+        TexturedFace textured = TexturedFace.of(face, 0, false);
+        double min =
+                textured.uvs().stream().mapToDouble(TexturedFace.Uv::u).min().orElseThrow();
+        double max =
+                textured.uvs().stream().mapToDouble(TexturedFace.Uv::u).max().orElseThrow();
+        assertEquals(0, min, E);
+        assertEquals(0.5, max, E);
+    }
+
+    @Test
     void facesInsideTheBlockAreUnchanged() {
         Face face =
                 Face.of("slope", null, new Vec3(0, 0, 1), new Vec3(1, 0, 1), new Vec3(1, 0.5, 1), new Vec3(0, 0.5, 1));

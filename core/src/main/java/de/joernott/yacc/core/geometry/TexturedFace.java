@@ -40,18 +40,23 @@ public record TexturedFace(Face face, List<Uv> uvs, Side textureSide) {
         return new TexturedFace(face, uvs, textureSide(projection, alternate));
     }
 
-    /** The whole number to add to coordinate {@code i} of all points so that they lie within 0 and 1, if they can. */
+    /**
+     * The number to add to coordinate {@code i} of all points so that they lie within 0 and 1: a whole number if
+     * that is enough, otherwise (a face across a block boundary) the face starts at 0. Faces longer than a block are
+     * clamped.
+     */
     private static double shift(List<double[]> uvs, int i) {
         double min = uvs.stream().mapToDouble(uv -> uv[i]).min().orElse(0);
         double max = uvs.stream().mapToDouble(uv -> uv[i]).max().orElse(0);
         double e = 1e-6;
-        if (min < -e) {
-            return Math.ceil(-min - e);
+        if (min >= -e && max <= 1 + e) {
+            return 0;
         }
-        if (max > 1 + e) {
-            return -Math.ceil(max - 1 - e);
+        double whole = Math.floor(min + e);
+        if (max - whole <= 1 + e) {
+            return -whole;
         }
-        return 0;
+        return max - min <= 1 + e ? -min : 0;
     }
 
     private static double[] projectRaw(Vec3 p, Side side) {
