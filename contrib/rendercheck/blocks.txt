@@ -3,7 +3,8 @@
 /time set noon
 # Servers keep their world: clear the area first
 /fill -10 -60 -6 16 -50 14 minecraft:air
-/fill -10 -60 15 45 -50 85 minecraft:air
+/fill -10 -60 15 17 -50 85 minecraft:air
+/fill 18 -60 15 45 -50 85 minecraft:air
 /kill @e[type=!minecraft:player]
 /setblock -4 -60 0 yacc:test_cube
 /setblock -2 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:grass_block",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}}}
