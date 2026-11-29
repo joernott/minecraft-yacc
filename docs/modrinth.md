@@ -10,7 +10,7 @@
 - **Corners like stairs**: inner and outer corners form by themselves, upside-down roofs make overhangs and ceilings, and roofs can be waterlogged.
 - **Mixed corners**: a steep roof against a 45° roof, a wide roof against a steep roof – the parts at the eaves of all roof types form corners with each other.
 - **Top roofs** finish roofs of odd width and take their shape from the roofs around them: ridge, hip end, pyramid, ridge corner, T junction or crossing.
-- **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and raised hips on outer corners.
+- **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and overlapping ridge tiles on the hips of outer corners.
 - **Skylights**: the roof with window is a diagonal pane with a slim frame that shows any glass, stained glass or glass pane and lets light through.
 - **Three skins per roof**: slope, bottom and side. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log). Grass and leaves keep their colour, glowstone glows.
 - **No other mods needed.** If Create is installed, its andesite alloy works in the recipes too.

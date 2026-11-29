@@ -363,7 +363,7 @@ public final class Heightfield {
         }
         double[] middle = low.center();
         Vec3 towardsLow = new Vec3(middle[0] - (p[0] + q[0]) / 2, 0, middle[1] - (p[1] + q[1]) / 2);
-        faces.add(oriented(high.slot(), null, towardsLow, points));
+        faces.add(oriented(Face.edge(high.slot()), null, towardsLow, points));
     }
 
     /** The faces on one side of the block: vertical strips between the corners of the profile of the surface. */
@@ -386,7 +386,7 @@ public final class Heightfield {
                 double p0 = plain == null ? h0 : Math.min(h0, plainOnSide(side, previous));
                 double p1 = plain == null ? h1 : Math.min(h1, plainOnSide(side, t));
                 addStrip(faces, side, slot, previous, t, 0, 0, p0, p1);
-                addStrip(faces, side, pieces.get(0).slot(), previous, t, p0, p1, h0, h1);
+                addStrip(faces, side, Face.edge(pieces.get(0).slot()), previous, t, p0, p1, h0, h1);
             }
             previous = t;
         }

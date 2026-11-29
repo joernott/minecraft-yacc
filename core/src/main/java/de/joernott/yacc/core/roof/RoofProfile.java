@@ -125,6 +125,15 @@ public enum RoofProfile {
         return family;
     }
 
+    /** Height gained per block along the slope: 1 for the 45° roof, 2 for the steep and 0.5 for the wide roof. */
+    public double pitch() {
+        return switch (this) {
+            case ROOF -> 1;
+            case STEEP_LOWER, STEEP_UPPER -> 2;
+            case WIDE_LOWER, WIDE_UPPER -> 0.5;
+        };
+    }
+
     /**
      * True for the parts that start at the eaves (45° roof, lower halves). They also form mixed corners with each
      * other; upper halves only form corners with their own family.

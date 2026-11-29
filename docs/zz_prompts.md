@@ -76,3 +76,16 @@ Findings so far:
 - No icons in the inventory and the creative tab.
 - When right clicking a window frame with another block, the initial border block is not returned.
 - While the blocks are not skinned, I would prefer a metallic scaffolding look, pretty much like the create copycat block has
+
+## 2026-11-29 – Findings of the second manual test
+
+More findings after the test with the updates:
+-Yes, transparent wireframes like in create are preferred.
+- The ridges between the upper and lower shingle for the shingled blocks need more contrast. They should always use the side texture of the block we place on the slope.
+- The corners on shingled roofs should be more pronounced on the regular roof.
+- The ridges of corners on the regular roof don't connect properly. There is a 1 pixel big gap between them. Ideally, thes should appear as if they would overlap as well.
+- There is a bug in the corner of the upper steep roof. When placing outer corners, there is an additional square diagonally opposite of the blocks floor
+- The ridge on the steep roof should be a bit wider and higher. They also need to use the side textures on the sides to show that they are overlapping the corners
+-The ridges on the wide roof have the right width, but should be a bit higher, too and also use the side textures
+- The ridges on the wide roof end in a triangle in both directions, they should also look like they overlap.
+- All ridges should consist of w parts like the shingles. The idea is that a ridge covers the edges, where two shingles meet in a corner to prevent water from getting through there. That is also the reason why the upper shingles overlap the lower ones, and the same applies to the ridge shingles. They overlap the edge and the ridge below it.

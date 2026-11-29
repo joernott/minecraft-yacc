@@ -86,24 +86,44 @@ class ShingleTest {
         // The eaves: only the edge of the first row of shingles
         assertTrue(shape.faces().stream()
                 .filter(f -> f.cull() == Side.SOUTH)
-                .allMatch(f -> f.slot().equals(RoofShapes.SLOPE)));
+                .allMatch(f -> f.slot().equals(Face.edge(RoofShapes.SLOPE))));
         // The triangle on the west side, with the edges of both rows above it
         List<String> west = shape.faces().stream()
                 .filter(f -> f.cull() == Side.WEST)
                 .map(Face::slot)
                 .toList();
-        assertTrue(west.contains(RoofShapes.SIDE) && west.contains(RoofShapes.SLOPE), west.toString());
+        assertTrue(west.contains(RoofShapes.SIDE) && west.contains(Face.edge(RoofShapes.SLOPE)), west.toString());
     }
 
     @Test
     void outerCornersHaveARaisedHip() {
+        // On the hip, in the lower part of the ridge (u = 0.4 of the row from 0 to 0.5)
         double onHip = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.6, 0.6);
-        assertEquals(0.4 + RoofShapes.HIP, onHip, E);
+        assertEquals(0.4 + RoofShapes.RIDGE + RoofShapes.RIDGE_STEP * 0.2, onHip, E);
+        // The ridge reaches the top of the block, where the ridge of the block above overlaps it
+        assertEquals(
+                1, RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.05, 0.05), E);
+        // Steep upper halves: no ridge where the block is empty
+        assertEquals(
+                0,
+                RoofShapes.shingledHeight(
+                        RoofProfile.STEEP_UPPER, RoofProfile.STEEP_UPPER, RoofCorner.OUTER_LEFT, 0.75, 0.75),
+                E);
+        // The ridge is as wide on all pitches: half a quarter block along the slopes on both sides
+        for (RoofProfile profile : List.of(RoofProfile.ROOF, RoofProfile.STEEP_LOWER, RoofProfile.WIDE_LOWER)) {
+            double x = 0.3;
+            double z = 0.3 + RoofShapes.RIDGE_WIDTH - 0.01;
+            double plain = RoofShapes.cornerHeight(profile, profile, RoofCorner.OUTER_LEFT, x, z);
+            assertTrue(
+                    RoofShapes.shingledHeight(profile, profile, RoofCorner.OUTER_LEFT, x, z)
+                            >= Math.min(1, plain + RoofShapes.RIDGE) - E,
+                    profile.toString());
+        }
         double beside = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.9, 0.6);
         assertTrue(beside < 0.4, "beside the hip " + beside);
         // Inner corners have no raised edge
         double valley = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.INNER_LEFT, 0.6, 0.6);
-        assertTrue(valley < 0.4 + RoofShapes.HIP - E);
+        assertTrue(valley < 0.4 + RoofShapes.RIDGE - E);
     }
 
     @Test

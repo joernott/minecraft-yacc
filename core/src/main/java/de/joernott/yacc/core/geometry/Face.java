@@ -25,6 +25,27 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
         }
     }
 
+    /** Suffix of the slot of edge faces: the edges of shingles and ridges (see {@link #edge}). */
+    public static final String EDGE = ":edge";
+
+    /**
+     * The slot of an edge face of a slot: it shows the skin of the slot, but always its side texture and a bit
+     * darker, so that the edges of shingles and ridges stand out.
+     */
+    public static String edge(String slot) {
+        return isEdge(slot) ? slot : slot + EDGE;
+    }
+
+    /** True for the slot of an edge face. */
+    public static boolean isEdge(String slot) {
+        return slot.endsWith(EDGE);
+    }
+
+    /** The skin slot whose skin a face shows: the slot without the edge suffix. */
+    public static String skinSlot(String slot) {
+        return isEdge(slot) ? slot.substring(0, slot.length() - EDGE.length()) : slot;
+    }
+
     /** A face whose corners are given as positions. The face lies on side {@code cull} or inside the block. */
     public static Face of(String slot, Side cull, Vec3... corners) {
         List<Vertex> vertices = new ArrayList<>();

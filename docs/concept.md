@@ -33,7 +33,7 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
   - The exception is light: a yacc block emits the light level of its brightest skin. This can be turned off in the configuration.
   - When a yacc block is broken, it drops itself and all its skin items.
   - Ctrl + pick block in creative mode keeps the skins on the picked item.
-  - An empty slot shows a neutral yacc texture.
+  - An empty slot shows a see-through wireframe of metal scaffolding, like the copycats of Create. An empty block still hides the faces of its neighbours like a skinned block, because Minecraft decides this per block state and not per skin.
 
 ## Roof blocks
 
@@ -53,7 +53,7 @@ The roof blocks are:
 
 ### Shingled roofs
 
-Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible; the edges show the slope skin. On outer corners, the hip where the two slopes meet is a raised edge 3/16 above the slope. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
+Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible. The edges always show the side texture of the slope skin, a bit darker, so that they stand out. On outer corners, a ridge covers the hip where the two slopes meet, like the ridge tiles of a real roof: it is half a block wide on all pitches, 4/16 above the slope and consists of two parts per block, each starting higher where it overlaps the part below, like the shingles. The ridge reaches the top of the block, where the ridge of the block above overlaps it. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
 
 ### Placement
 

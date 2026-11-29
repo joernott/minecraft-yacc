@@ -12,6 +12,6 @@ The first version: roofs.
 - **Roof with window**: a skylight for 45° roofs: a diagonal pane with a frame as thick as a door around any glass or glass pane. It lets light through.
 - **Shingled roofs**: every roof block also comes shingled, with two rows of overlapping tiles per block and raised hips on outer corners.
 - **Skins**: every roof has the skins slope, bottom and side. Right-click a face with a block to put it on that face, or open the dialog with shift-right-click and an empty hand. Textures turn with shift-left-click, any wrench, or in the dialog, which also switches between the side and the top texture of the skin (e.g. bark or end grain). Glowing skins emit light.
-- Empty skins look like metal scaffolding.
+- Empty skins are see-through wireframes of metal scaffolding.
 - **Recipes**: cut granite alloy or stone alloy (or Create's andesite alloy, if Create is installed) in a stonecutter: two roof blocks per alloy. A wrench, alloys and copper nuggets for Minecraft 1.21.1.
 - **Configuration** in `config/yacc.properties`: skins allowed and forbidden in addition to the rules of the mod, light from skins, and switches for the wrench and the alloys.
