@@ -43,7 +43,7 @@ A task is done when
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | ✅ |
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
-| 8 | Mixed corners | Corners where different roof types meet | |
+| 8 | Mixed corners | Corners where different roof types meet | ✅ |
 | 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
@@ -159,10 +159,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 8.1 | Catalogue of the mixed corners: which pairs of roof types (45°, steep, wide; lower/upper halves) can meet in an inner or outer corner, and which shapes they need. Add the list to the concept. | |
-| 8.2 | `core`: geometry of the mixed corners (the slopes of both types meet along a curved or broken edge, built from faces). Unit tests. | |
-| 8.3 | Block state values for the mixed corners and their detection from the neighbours. | |
-| 8.4 | GameTests for all pairs. | |
+| 8.1 | Catalogue of the mixed corners: which pairs of roof types (45°, steep, wide; lower/upper halves) can meet in an inner or outer corner, and which shapes they need. Add the list to the concept. | ✅ |
+| 8.2 | `core`: geometry of the mixed corners (the slopes of both types meet along a curved or broken edge, built from faces). Unit tests. | ✅ |
+| 8.3 | Block state values for the mixed corners and their detection from the neighbours. | ✅ |
+| 8.4 | GameTests for all pairs. | ✅ |
 
 ## Sprint 9: Release 0.1.0
 

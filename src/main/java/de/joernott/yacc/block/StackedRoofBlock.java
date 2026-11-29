@@ -1,8 +1,6 @@
 package de.joernott.yacc.block;
 
-import de.joernott.yacc.core.geometry.Heightfield;
-import de.joernott.yacc.core.roof.RoofCorner;
-import java.util.function.Function;
+import de.joernott.yacc.core.roof.RoofProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -19,20 +17,15 @@ public class StackedRoofBlock extends RoofBlock {
     private final boolean vertical;
 
     /**
-     * @param family the family of this half, e.g. {@code steep_lower}
-     * @param partnerFamily the family of the other half
+     * @param profile the profile of this half, e.g. {@link RoofProfile#STEEP_LOWER}
+     * @param partner the profile of the other half
      * @param upper true for the upper half of the slope
      * @param vertical true if the halves are on top of each other (steep), false if next to each other (wide)
      */
     public StackedRoofBlock(
-            Properties properties,
-            String family,
-            String partnerFamily,
-            boolean upper,
-            boolean vertical,
-            Function<RoofCorner, Heightfield> heightfields) {
-        super(properties, family, heightfields);
-        this.partnerFamily = partnerFamily;
+            Properties properties, RoofProfile profile, RoofProfile partner, boolean upper, boolean vertical) {
+        super(properties, profile);
+        this.partnerFamily = partner.family();
         this.upper = upper;
         this.vertical = vertical;
     }
@@ -54,7 +47,7 @@ public class StackedRoofBlock extends RoofBlock {
                 && roof.family().equals(partnerFamily)
                 && partner.getValue(HALF) == state.getValue(HALF)) {
             BlockState aligned = state.setValue(FACING, partner.getValue(FACING));
-            return aligned.setValue(SHAPE, corner(aligned, context.getLevel(), context.getClickedPos()));
+            return withCorner(aligned, context.getLevel(), context.getClickedPos());
         }
         return state;
     }
@@ -75,7 +68,7 @@ public class StackedRoofBlock extends RoofBlock {
                 Direction towardsUs = upper ? facing : facing.getOpposite();
                 if (towardsUs == side.getOpposite()) {
                     BlockState aligned = state.setValue(FACING, facing);
-                    return aligned.setValue(SHAPE, corner(aligned, context.getLevel(), pos));
+                    return withCorner(aligned, context.getLevel(), pos);
                 }
             }
         }

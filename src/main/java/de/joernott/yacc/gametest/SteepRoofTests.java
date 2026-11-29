@@ -34,9 +34,12 @@ public final class SteepRoofTests {
         // An upper half behind doesn't make a corner of a lower half
         place(helper, YaccBlocks.STEEP_ROOF_UPPER.get(), CENTER.north(), Direction.WEST);
         assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
-        // Nor does a 45° roof
+        // A 45° roof behind forms a mixed corner (sprint 8)
         place(helper, YaccBlocks.ROOF.get(), CENTER.north(), Direction.WEST);
-        assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
+        assertCorner(helper, CENTER, RoofCornerState.OUTER_LEFT);
+        helper.assertTrue(
+                helper.getBlockState(CENTER).getValue(RoofBlock.PARTNER) == de.joernott.yacc.block.RoofProfileState.ROOF,
+                "The mixed corner doesn't know the 45° roof");
         helper.succeed();
     }
 
