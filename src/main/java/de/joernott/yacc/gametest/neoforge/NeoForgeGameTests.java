@@ -2,6 +2,7 @@ package de.joernott.yacc.gametest.neoforge;
 
 //? if neoforge {
 import de.joernott.yacc.Yacc;
+import de.joernott.yacc.gametest.RoofTests;
 import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
 import net.minecraft.gametest.framework.GameTest;
@@ -95,6 +96,46 @@ public class NeoForgeGameTests {
             Yacc.useConfig(original);
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void outerCornersFormLikeStairs(GameTestHelper helper) {
+        RoofTests.outerCornersFormLikeStairs(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void innerCornersFormLikeStairs(GameTestHelper helper) {
+        RoofTests.innerCornersFormLikeStairs(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void roofsOfDifferentHalvesDontJoin(GameTestHelper helper) {
+        RoofTests.roofsOfDifferentHalvesDontJoin(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void aRoofInARowStaysStraight(GameTestHelper helper) {
+        RoofTests.aRoofInARowStaysStraight(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shapeFollowsFacingAndHalf(GameTestHelper helper) {
+        RoofTests.shapeFollowsFacingAndHalf(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void roofsCanBeWaterlogged(GameTestHelper helper) {
+        RoofTests.roofsCanBeWaterlogged(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
+        RoofTests.theSlopeOfARoofTakesTheSlopeSkin(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void roofRecipesExist(GameTestHelper helper) {
+        RoofTests.roofRecipesExist(helper);
     }
 }
 //?}

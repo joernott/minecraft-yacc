@@ -46,6 +46,12 @@ public final class YaccNeoForgeClient {
                     models.put(location, new CopycatModel(model));
                 }
             }
+            ModelResourceLocation item = ModelResourceLocation.inventory(
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()));
+            BakedModel itemModel = models.get(item);
+            if (itemModel != null && !(itemModel instanceof CopycatModel)) {
+                models.put(item, new CopycatModel(itemModel, block.defaultBlockState()));
+            }
         }
     }
 

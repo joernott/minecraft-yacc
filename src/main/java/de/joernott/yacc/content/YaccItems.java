@@ -18,6 +18,7 @@ public final class YaccItems {
     public static Supplier<Item> COPPER_NUGGET;
 
     public static Supplier<Item> TEST_CUBE;
+    public static Supplier<Item> ROOF;
 
     private YaccItems() {}
 
@@ -27,7 +28,9 @@ public final class YaccItems {
         STONE_ALLOY = item("stone_alloy", () -> new Item(new Item.Properties()));
         COPPER_NUGGET = item("copper_nugget", () -> new Item(new Item.Properties()));
         TEST_CUBE = blockItem("test_cube", YaccBlocks.TEST_CUBE);
+        ROOF = blockItem("roof", YaccBlocks.ROOF);
 
+        YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

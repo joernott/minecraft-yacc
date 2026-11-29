@@ -42,6 +42,11 @@ public class TestCubeBlock extends CopycatBlock {
     }
 
     @Override
+    protected boolean isFullCube() {
+        return true;
+    }
+
+    @Override
     public List<SkinSlot> slots() {
         return SLOTS;
     }

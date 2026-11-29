@@ -43,6 +43,7 @@ Software as for c0de: JDK 21, Git, GitHub CLI, an IDE (IntelliJ IDEA with "Minec
   - `./gradlew :1.21.1-neoforge:runGameTestServer` runs the GameTests.
   - `./gradlew :1.21.1-neoforge:runRenderCheck [-PrenderCheck=<script>]` checks the rendering without a person at the computer: the client creates a new flat creative world, runs the script (default `contrib/rendercheck/blocks.txt`: commands, `wait <ticks>`, `screenshot <name>`) and quits. The screenshots are in `run/neoforge-rendercheck/screenshots/`. GameTests can't see the rendering, so every block sprint adds its blocks to the script.
   - `py scripts/generate_textures.py` writes the placeholder textures (pixel art drawn in code).
+  - `py scripts/generate_content.py` writes the block states, models, loot tables, tags, stonecutter recipes and block names of all yacc blocks from the table `BLOCKS`. After adding a block, add it there and commit the generated files; CI fails if they are not up to date.
 
 ## Development VM
 

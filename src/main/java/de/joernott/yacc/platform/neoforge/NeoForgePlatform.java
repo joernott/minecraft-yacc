@@ -133,6 +133,12 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public void refreshModel(net.minecraft.world.level.block.entity.BlockEntity entity) {
         entity.requestModelDataUpdate();
+        // The new model data is only used when the chunk section is built again
+        net.minecraft.world.level.Level level = entity.getLevel();
+        if (level != null && level.isClientSide) {
+            net.minecraft.world.level.block.state.BlockState state = entity.getBlockState();
+            level.sendBlockUpdated(entity.getBlockPos(), state, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
     }
 
     @Override

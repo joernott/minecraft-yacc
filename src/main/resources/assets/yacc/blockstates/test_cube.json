@@ -1,16 +1,7 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "yacc:block/test_cube"
-    },
-    "facing=east": {
-      "model": "yacc:block/test_cube"
-    },
-    "facing=south": {
-      "model": "yacc:block/test_cube"
-    },
-    "facing=west": {
-      "model": "yacc:block/test_cube"
+    "": {
+      "model": "yacc:block/copycat"
     }
   }
 }
