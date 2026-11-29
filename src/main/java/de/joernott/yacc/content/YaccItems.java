@@ -1,0 +1,44 @@
+package de.joernott.yacc.content;
+
+import de.joernott.yacc.Yacc;
+import de.joernott.yacc.core.config.YaccConfig;
+import de.joernott.yacc.platform.Platform;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+/** The items of the mod. */
+public final class YaccItems {
+    public static Supplier<Item> WRENCH;
+    public static Supplier<Item> GRANITE_ALLOY;
+    public static Supplier<Item> STONE_ALLOY;
+    /** Vanilla has copper nuggets only from 1.21.9 on (concept, "Recipes"). */
+    public static Supplier<Item> COPPER_NUGGET;
+
+    public static Supplier<Item> TEST_CUBE;
+
+    private YaccItems() {}
+
+    public static void register() {
+        WRENCH = item("wrench", () -> new Item(new Item.Properties().stacksTo(1)));
+        GRANITE_ALLOY = item("granite_alloy", () -> new Item(new Item.Properties()));
+        STONE_ALLOY = item("stone_alloy", () -> new Item(new Item.Properties()));
+        COPPER_NUGGET = item("copper_nugget", () -> new Item(new Item.Properties()));
+        TEST_CUBE = blockItem("test_cube", YaccBlocks.TEST_CUBE);
+
+        YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
+        YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
+        YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));
+        YaccCreativeTab.add(COPPER_NUGGET, () -> true);
+    }
+
+    private static Supplier<Item> item(String name, Supplier<Item> factory) {
+        return Platform.INSTANCE.register(BuiltInRegistries.ITEM, name, factory);
+    }
+
+    private static Supplier<Item> blockItem(String name, Supplier<? extends Block> block) {
+        return item(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
+}

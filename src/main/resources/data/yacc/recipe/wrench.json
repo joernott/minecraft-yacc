@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "yacc:config",
+      "option": "enableWrench"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    " C ",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "id": "yacc:wrench",
+    "count": 1
+  }
+}
