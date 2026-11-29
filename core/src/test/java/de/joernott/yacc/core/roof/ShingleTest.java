@@ -96,34 +96,67 @@ class ShingleTest {
     }
 
     @Test
-    void outerCornersHaveARaisedHip() {
-        // On the hip, in the lower part of the ridge (u = 0.4 of the row from 0 to 0.5)
-        double onHip = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.6, 0.6);
-        assertEquals(0.4 + RoofShapes.RIDGE + RoofShapes.RIDGE_STEP * 0.2, onHip, E);
-        // The ridge reaches the top of the block, where the ridge of the block above overlaps it
-        assertEquals(
-                1, RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.05, 0.05), E);
-        // Steep upper halves: no ridge where the block is empty
-        assertEquals(
-                0,
-                RoofShapes.shingledHeight(
-                        RoofProfile.STEEP_UPPER, RoofProfile.STEEP_UPPER, RoofCorner.OUTER_LEFT, 0.75, 0.75),
-                E);
-        // The ridge is as wide on all pitches: half a quarter block along the slopes on both sides
-        for (RoofProfile profile : List.of(RoofProfile.ROOF, RoofProfile.STEEP_LOWER, RoofProfile.WIDE_LOWER)) {
-            double x = 0.3;
-            double z = 0.3 + RoofShapes.RIDGE_WIDTH - 0.01;
-            double plain = RoofShapes.cornerHeight(profile, profile, RoofCorner.OUTER_LEFT, x, z);
-            assertTrue(
-                    RoofShapes.shingledHeight(profile, profile, RoofCorner.OUTER_LEFT, x, z)
-                            >= Math.min(1, plain + RoofShapes.RIDGE) - E,
-                    profile.toString());
+    void outerCornersHaveRidgeTilesOnTheCrease() {
+        for (RoofProfile profile : RoofProfile.values()) {
+            Shape shape = RoofShapes.shingledShape(profile, profile, RoofCorner.OUTER_LEFT);
+            Shape plain = RoofShapes.corner(profile, profile, RoofCorner.OUTER_LEFT, true)
+                    .shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+            List<Face> ridge =
+                    shape.faces().subList(plain.faces().size(), shape.faces().size());
+            assertTrue(!ridge.isEmpty(), profile.toString());
+            // The tiles lie on the diagonal crease (x = z for a corner high in the north-west) and on top of it
+            for (Face face : ridge) {
+                for (Vec3 p : face.positions()) {
+                    assertTrue(Math.abs(p.x() - p.z()) < 0.4, profile + " " + p);
+                }
+            }
+            // The first tile reaches beyond the start of the crease, to overlap the ridge below
+            double lowest = ridge.stream()
+                    .flatMap(f -> f.positions().stream())
+                    .mapToDouble(p -> p.x() + p.z())
+                    .max()
+                    .orElseThrow();
+            double start = profile == RoofProfile.STEEP_UPPER ? 1 : 2;
+            assertTrue(lowest > start, profile + " ends at " + lowest);
         }
-        double beside = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.OUTER_LEFT, 0.9, 0.6);
-        assertTrue(beside < 0.4, "beside the hip " + beside);
-        // Inner corners have no raised edge
-        double valley = RoofShapes.shingledHeight(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.INNER_LEFT, 0.6, 0.6);
-        assertTrue(valley < 0.4 + RoofShapes.RIDGE - E);
+    }
+
+    @Test
+    void steepUpperCornersHaveNoRidgeOverTheEmptyPart() {
+        Shape shape = RoofShapes.shingledShape(RoofProfile.STEEP_UPPER, RoofProfile.STEEP_UPPER, RoofCorner.OUTER_LEFT);
+        // Only the overlap of the first tile reaches into the empty south-east quarter, near its corner
+        assertTrue(shape.faces().stream()
+                .flatMap(f -> f.positions().stream())
+                .noneMatch(p -> p.x() > 0.75 && p.z() > 0.75));
+    }
+
+    @Test
+    void innerCornersHaveNoRidge() {
+        Shape shape = RoofShapes.shingledShape(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.INNER_LEFT);
+        Shape plain = RoofShapes.corner(RoofProfile.ROOF, RoofProfile.ROOF, RoofCorner.INNER_LEFT, true)
+                .shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        assertEquals(plain.faces().size(), shape.faces().size());
+    }
+
+    @Test
+    void shingledCapsHaveRidges() {
+        // A ridge (^): tiles along x through the middle at half height
+        Shape ridge = TopRoofShapes.shape(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, true);
+        Shape plain = TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, true)
+                .shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        assertTrue(ridge.faces().size() > plain.faces().size());
+        // A pyramid: four hips from the corners to the middle
+        Shape pyramid = TopRoofShapes.shape(EnumSet.allOf(Side.class), 1, 0, true);
+        assertTrue(pyramid.faces().stream().flatMap(f -> f.positions().stream()).anyMatch(p -> p.x() < 0 && p.z() < 0));
+        // Plain caps have none
+        assertEquals(
+                TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, false)
+                        .shape(RoofShapes.BOTTOM, RoofShapes.SIDE)
+                        .faces()
+                        .size(),
+                TopRoofShapes.shape(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, false)
+                        .faces()
+                        .size());
     }
 
     @Test

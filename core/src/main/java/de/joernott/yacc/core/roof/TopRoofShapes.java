@@ -1,7 +1,11 @@
 package de.joernott.yacc.core.roof;
 
+import de.joernott.yacc.core.geometry.Face;
 import de.joernott.yacc.core.geometry.Heightfield;
+import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.geometry.Vec3;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -40,6 +44,54 @@ public final class TopRoofShapes {
         }
         return Heightfield.fan(RoofShapes.SLOPE, (x, z) -> shingledHeight(x, z, slopes, pitch, base))
                 .withPlain((x, z) -> height(x, z, slopes, pitch, base));
+    }
+
+    /**
+     * The shape of a cap (task 9.15). A shingled cap has ridge tiles: on the hips from every corner between two
+     * slopes to the middle, and along every open side from the middle to the side (or from the side to the middle),
+     * so that the ridges of neighbouring caps continue each other. Ridges along x overlap towards the east, ridges
+     * along z towards the south.
+     */
+    public static Shape shape(Set<Side> slopes, double pitch, double base, boolean shingled) {
+        Shape shape = cap(slopes, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        if (!shingled) {
+            return shape;
+        }
+        double peak = Math.min(1, base + pitch * 0.5);
+        Vec3 middle = new Vec3(0.5, peak, 0.5);
+        double[] north = {base, 0, pitch};
+        double[] south = {base + pitch, 0, -pitch};
+        double[] west = {base, pitch, 0};
+        double[] east = {base + pitch, -pitch, 0};
+        List<Face> faces = new ArrayList<>(shape.faces());
+        String slot = RoofShapes.SLOPE;
+        if (slopes.size() < 4) {
+            if (!slopes.contains(Side.WEST)) {
+                faces.addAll(RidgeTiles.ridge(new Vec3(0, peak, 0.5), middle, List.of(north, south), 1, slot));
+            }
+            if (!slopes.contains(Side.EAST)) {
+                faces.addAll(RidgeTiles.ridge(middle, new Vec3(1, peak, 0.5), List.of(north, south), 1, slot));
+            }
+            if (!slopes.contains(Side.NORTH)) {
+                faces.addAll(RidgeTiles.ridge(new Vec3(0.5, peak, 0), middle, List.of(west, east), 1, slot));
+            }
+            if (!slopes.contains(Side.SOUTH)) {
+                faces.addAll(RidgeTiles.ridge(middle, new Vec3(0.5, peak, 1), List.of(west, east), 1, slot));
+            }
+        }
+        // Hips: from a corner between two slopes up to the middle
+        double[][] corners = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        Side[][] sides = {
+            {Side.NORTH, Side.WEST}, {Side.NORTH, Side.EAST}, {Side.SOUTH, Side.EAST}, {Side.SOUTH, Side.WEST}
+        };
+        for (int i = 0; i < 4; i++) {
+            if (slopes.contains(sides[i][0]) && slopes.contains(sides[i][1])) {
+                List<double[]> planes =
+                        List.of(sides[i][0] == Side.NORTH ? north : south, sides[i][1] == Side.WEST ? west : east);
+                faces.addAll(RidgeTiles.ridge(new Vec3(corners[i][0], base, corners[i][1]), middle, planes, 1, slot));
+            }
+        }
+        return new Shape(faces, shape.boxes(), shape.occlusion());
     }
 
     /** The height of the shingled cap. */

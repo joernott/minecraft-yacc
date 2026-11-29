@@ -2,6 +2,7 @@ package de.joernott.yacc.block;
 
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.roof.RoofCorner;
 import de.joernott.yacc.core.roof.RoofProfile;
 import de.joernott.yacc.core.roof.RoofShapes;
 import de.joernott.yacc.core.skin.SkinSlot;
@@ -84,9 +85,16 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
 
     @Override
     protected Shape computeShape(BlockState state) {
+        RoofProfile partner = state.getValue(PARTNER).profile();
+        RoofCorner corner = state.getValue(SHAPE).corner();
+        if (shingled) {
+            return RoofShapes.shape(
+                    RoofShapes.shingledShape(profile, partner, corner),
+                    Side.values()[state.getValue(FACING).ordinal()],
+                    state.getValue(HALF) == Half.TOP);
+        }
         return RoofShapes.shape(
-                RoofShapes.corner(
-                        profile, state.getValue(PARTNER).profile(), state.getValue(SHAPE).corner(), shingled),
+                RoofShapes.corner(profile, partner, corner),
                 Side.values()[state.getValue(FACING).ordinal()],
                 state.getValue(HALF) == Half.TOP);
     }

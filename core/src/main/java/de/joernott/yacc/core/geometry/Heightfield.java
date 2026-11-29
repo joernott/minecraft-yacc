@@ -333,9 +333,13 @@ public final class Heightfield {
         return new double[][] {{p[0] + from * dx, p[1] + from * dz}, {p[0] + to * dx, p[1] + to * dz}};
     }
 
+    private static double zeroIfTiny(double value) {
+        return Math.abs(value) < 1e-7 ? 0 : value;
+    }
+
     private static void addStep(List<Face> faces, Piece first, Piece second, double[] p, double[] q) {
-        double d0 = first.height(p[0], p[1]) - second.height(p[0], p[1]);
-        double d1 = first.height(q[0], q[1]) - second.height(q[0], q[1]);
+        double d0 = zeroIfTiny(first.height(p[0], p[1]) - second.height(p[0], p[1]));
+        double d1 = zeroIfTiny(first.height(q[0], q[1]) - second.height(q[0], q[1]));
         if (Math.abs(d0) < 1e-7 && Math.abs(d1) < 1e-7) {
             return;
         }

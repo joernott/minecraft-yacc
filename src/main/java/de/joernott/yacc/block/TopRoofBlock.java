@@ -106,7 +106,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
             }
         });
         double base = state.getValue(RAISED) ? raisedBase : 0;
-        Shape shape = TopRoofShapes.cap(slopes, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        Shape shape = TopRoofShapes.shape(slopes, pitch, base, shingled);
         return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
     }
 

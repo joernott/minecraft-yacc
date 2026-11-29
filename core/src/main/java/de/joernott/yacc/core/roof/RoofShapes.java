@@ -189,15 +189,6 @@ public final class RoofShapes {
         return corner(self, partner, corner, false);
     }
 
-    /** Height of the ridge on the hip of shingled outer corners above the plain slope, at the upper end of a part. */
-    public static final double RIDGE = 4.0 / 16;
-
-    /** How much higher the lower end of each part of the ridge is, where it overlaps the part below. */
-    public static final double RIDGE_STEP = 2.0 / 16;
-
-    /** Half the width of the ridge, measured along the slopes (in blocks of the slope). */
-    public static final double RIDGE_WIDTH = 1.0 / 4;
-
     /**
      * A roof block as in {@link #corner(RoofProfile, RoofProfile, RoofCorner)}, plain or shingled (task 9.6). Shingled
      * outer corners have a raised hip where the two slopes meet.
@@ -249,29 +240,6 @@ public final class RoofShapes {
                 lines.add(west ? new double[] {-(1 - u), 1, 0} : new double[] {-u, 1, 0});
             }
             lines.addAll(between(own, other));
-            if (corner == RoofCorner.OUTER_LEFT || corner == RoofCorner.OUTER_RIGHT) {
-                // The ridge on the hip: where the plain slopes are within ridgeWidth of each other
-                double width = ridgeWidth(self, partner);
-                for (double[] p : ownPlain) {
-                    for (double[] q : otherPlain) {
-                        double[] difference = {p[0] - q[0], p[1] - q[1], p[2] - q[2]};
-                        lines.add(difference);
-                        lines.add(new double[] {difference[0] - width, difference[1], difference[2]});
-                        lines.add(new double[] {difference[0] + width, difference[1], difference[2]});
-                    }
-                }
-                List<double[]> plains = new ArrayList<>(ownPlain);
-                plains.addAll(otherPlain);
-                for (double[] q : plains) {
-                    // Only where both roofs slope
-                    lines.add(q);
-                    // Where the ridge reaches the top of the block
-                    for (double[] bump : ridgeBumps(self)) {
-                        double[] b = alongZ(bump);
-                        lines.add(new double[] {q[0] + b[0] + RIDGE - 1, q[1] + b[1], q[2] + b[2]});
-                    }
-                }
-            }
         }
         return Heightfield.cut(SLOPE, (x, z) -> shingledHeight(self, partner, corner, x, z), lines)
                 .withPlain((x, z) -> cornerHeight(self, partner, corner, x, z));
@@ -310,33 +278,42 @@ public final class RoofShapes {
         if (corner == RoofCorner.INNER_LEFT || corner == RoofCorner.INNER_RIGHT) {
             return Math.max(own, other);
         }
-        double shingles = Math.min(own, other);
-        double plainOwn = self.height(u);
-        double plainOther = partner.height(v);
-        double low = Math.min(plainOwn, plainOther);
-        if (low > 1e-9 && Math.abs(plainOwn - plainOther) <= ridgeWidth(self, partner)) {
-            // Two parts per block like the shingles: each starts higher where it overlaps the part below
-            double ridge = Math.min(1, low + RIDGE + RIDGE_STEP * self.bump(u) / RoofProfile.STEP);
-            return Math.max(shingles, ridge);
-        }
-        return shingles;
+        return Math.min(own, other);
     }
 
-    /** Half the width of the ridge as a difference of the heights of the two slopes. */
-    private static double ridgeWidth(RoofProfile self, RoofProfile partner) {
-        return RIDGE_WIDTH * (self.pitch() + partner.pitch()) / 2;
+    /**
+     * The shape of a shingled roof block, high side in the north (task 9.15): the shingles, and on outer corners the
+     * ridge tiles on the crease where the two slopes meet.
+     */
+    public static Shape shingledShape(RoofProfile self, RoofProfile partner, RoofCorner corner) {
+        Shape shingles = corner(self, partner, corner, true).shape(BOTTOM, SIDE);
+        if (corner != RoofCorner.OUTER_LEFT && corner != RoofCorner.OUTER_RIGHT) {
+            return shingles;
+        }
+        boolean west = corner == RoofCorner.OUTER_LEFT;
+        double[] own = self.pieces().get(0);
+        double[] other = partner.pieces().get(0);
+        double[] ownRange = self.sloped();
+        double[] otherRange = partner.sloped();
+        // The crease runs from where both roofs start to slope to where the first of them reaches its top
+        double bottom = Math.max(own[0] + own[1] * ownRange[0], other[0] + other[1] * otherRange[0]);
+        double top = Math.min(own[0] + own[1] * ownRange[1], other[0] + other[1] * otherRange[1]);
+        if (top - bottom < 1e-6) {
+            return shingles;
+        }
+        Vec3 from = crease(own, other, bottom, west);
+        Vec3 to = crease(own, other, top, west);
+        List<double[]> planes = List.of(alongZ(own), alongX(other, west));
+        List<Face> faces = new ArrayList<>(shingles.faces());
+        faces.addAll(RidgeTiles.ridge(from, to, planes, RoofProfile.ROWS, SLOPE));
+        return new Shape(faces, shingles.boxes(), shingles.occlusion());
     }
 
-    /** The pieces {a, b} (a + b·u) of the overlap of the parts of the ridge, and 0 outside of the sloped part. */
-    private static List<double[]> ridgeBumps(RoofProfile profile) {
-        List<double[]> bumps = new ArrayList<>();
-        bumps.add(new double[] {0, 0});
-        double[] range = profile.sloped();
-        double row = (range[1] - range[0]) / RoofProfile.ROWS;
-        for (int k = 0; k < RoofProfile.ROWS; k++) {
-            bumps.add(new double[] {RIDGE_STEP * (1 + k) + RIDGE_STEP * range[0] / row, -RIDGE_STEP / row});
-        }
-        return bumps;
+    /** The point of the crease at height h, for the sloped pieces of both profiles. */
+    private static Vec3 crease(double[] own, double[] other, double h, boolean west) {
+        double u = (h - own[0]) / own[1];
+        double v = (h - other[0]) / other[1];
+        return new Vec3(west ? 1 - v : v, h, 1 - u);
     }
 
     /** The height of {@link #corner} at a point of the floor. */

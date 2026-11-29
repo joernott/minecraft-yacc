@@ -184,6 +184,7 @@ A task is done when
 | 9.12 | Findings of the second manual test: the edges of the shingles (between the rows, on the sides of the blocks and of the ridges) always show the side texture of the slope skin, darker for contrast. | ✅ |
 | 9.13 | Findings of the second manual test: the ridges on the hips of shingled outer corners are wider (steep roof), higher (all roofs) and as wide on all pitches; they consist of two overlapping parts per block like the shingles and reach the top of the block, so that they overlap the ridge below without a gap. | ✅ |
 | 9.14 | Findings of the second manual test: shingled upper halves of the steep roof had a raised square in outer corners where the block is empty. | ✅ |
+| 9.15 | Findings of the third manual test: the ridges are separate half-cylinder tiles lying on the crease of the flat shingles (no longer part of the surface, so the shingles meet their neighbours and have no triangles). Two tiles per block, each wider at its lower end; the first one reaches over the block boundary onto the ridge below. Shingled top roofs get ridge tiles on their hips and along their open sides. The ridges are only drawn; the collision is that of the shingles. | ✅ |
 | 9.7 | Publishing to Modrinth and CurseForge is switched off (`publish.enabled = false`) until version 0.3.0; releases before only go to GitHub. Modrinth project `jj78gtrh`; the numeric ID of the CurseForge project `yacc` is still needed. | ✅ |
 
 ## Sprint 10: Door I – structure

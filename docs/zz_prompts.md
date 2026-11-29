@@ -93,3 +93,13 @@ More findings after the test with the updates:
 ## 2026-11-29 – Server checks and silent clients
 
 The VM is back at 192.168.178.103, please run the server checks and please turn off the music when running local clients
+
+## 2026-11-29 – Findings of the third manual test
+
+There are still some issues:
+- The top roofs don't have ridges but they should
+- The upper half of the corners of a lower steep roof don't align properly with the neighboring tiles but instead with their own ridge.
+- The corners of the lower shingle of every shingled roof have a small triangle connecting the shingle to the upper corner of the ridge. That should not be possible, as the ridge is lying on top of that shingle.
+- The ridges of the corners end at the block boundaries. This way they don't look like they overlap. The visual model of the ridge should overlap the corner.
+
+When creating the surface of overlapping shingles, the shingles are just flat panes and the ridges are half cylinders lying on top of their corners, covering them. If there is a corner and some roof below, those ridges should overlap those slightly
