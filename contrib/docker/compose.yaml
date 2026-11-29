@@ -1,0 +1,47 @@
+# Dedicated test servers with the yacc mod, one per Stonecutter node (ports in docs/development_environment.md).
+# The c0de test servers on the same VM use the ports 25565 to 25575.
+# The mod jars are copied to contrib/docker/mods/<node>/ by contrib/itest/smoke.sh and deploy.sh.
+# See https://docker-minecraft-server.readthedocs.io/.
+#
+#   docker compose -f contrib/docker/compose.yaml up -d yacc-1.21.1-neoforge
+#   docker compose -f contrib/docker/compose.yaml exec yacc-1.21.1-neoforge rcon-cli list
+#   docker compose -f contrib/docker/compose.yaml down -v     # also removes the worlds
+
+name: yacc
+
+x-server: &server
+  image: itzg/minecraft-server:java21
+  environment: &environment
+    EULA: "TRUE"
+    VERSION: "1.21.1"
+    # Development clients connect without a Microsoft account check; only use in the local network
+    ONLINE_MODE: "FALSE"
+    MEMORY: "2G"
+    MOTD: "yacc test server"
+    ENABLE_RCON: "TRUE"
+    RCON_PASSWORD: "yacc"
+    # Flat creative world for building tests
+    LEVEL_TYPE: "minecraft:flat"
+    MODE: "creative"
+    # The mods directory is the only source of mods; removes jars of earlier runs
+    REMOVE_OLD_MODS: "TRUE"
+    # No watchdog: the VM sometimes gets no CPU from its host for minutes
+    MAX_TICK_TIME: "-1"
+  tty: true
+  stdin_open: true
+
+services:
+  yacc-1.21.1-neoforge:
+    <<: *server
+    environment:
+      <<: *environment
+      TYPE: NEOFORGE
+      NEOFORGE_VERSION: "21.1.264"
+    ports:
+      - "25580:25565"
+    volumes:
+      - ./mods/1.21.1-neoforge:/mods:ro
+      - neoforge-1.21.1:/data
+
+volumes:
+  neoforge-1.21.1:

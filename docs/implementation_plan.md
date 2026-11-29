@@ -36,7 +36,7 @@ A task is done when
 | Sprint | Goal | Result | Done |
 |---|---|---|:---:|
 | 0 | Concept and plan | Reviewed concept, implementation plan, answered questions, development environment plan | ✅ |
-| 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | |
+| 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | ✅ |
 | 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | |
 | 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | |
 | 4 | Roof with window | Skylight roof with a translucent glass skin | |
@@ -68,15 +68,15 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 1.1 | Gradle build with Stonecutter, taken from c0de: node `1.21.1-neoforge` active, Fabric prepared in the build scripts but without a node; Mojang mappings with Parchment, Java 21, `neoforge.mods.toml`, package `de.joernott.yacc`, version from Git tags. | |
-| 1.2 | Module `core` (plain Java 21, JUnit 5, no Minecraft dependency), compiled into the mod jar. | |
-| 1.3 | Platform abstraction and mod entry point: registration, networking, menus, client setup. | |
-| 1.4 | Configuration file with all options of the concept. | |
-| 1.5 | Code quality: Spotless, `.editorconfig`, `.gitattributes`, whitespace check, README with build instructions. | |
-| 1.6 | GitHub Actions `build.yml`, Dependabot. | |
-| 1.7 | GameTest setup with one trivial test, run in CI with `runGameTestServer`. | |
-| 1.8 | VM: clone in `~/src/minecraft-yacc`, Docker test server `yacc-1.21.1-neoforge` (port 25580) in `contrib/docker/compose.yaml`, smoke test `contrib/itest/smoke.sh` via RCON and log. | |
-| 1.9 | Creative tab "yacc" and language files `en_us`, `de_de`. | |
+| 1.1 | Gradle build with Stonecutter, taken from c0de: node `1.21.1-neoforge` active, Fabric prepared in the build scripts but without a node; Mojang mappings with Parchment, Java 21, `neoforge.mods.toml`, package `de.joernott.yacc`, version from Git tags. | ✅ |
+| 1.2 | Module `core` (plain Java 21, JUnit 5, no Minecraft dependency), compiled into the mod jar. | ✅ |
+| 1.3 | Platform abstraction and mod entry point: registration, networking, menus, client setup. | ✅ |
+| 1.4 | Configuration file with all options of the concept. | ✅ |
+| 1.5 | Code quality: Spotless, `.editorconfig`, `.gitattributes`, whitespace check, README with build instructions. | ✅ |
+| 1.6 | GitHub Actions `build.yml`, Dependabot. | ✅ |
+| 1.7 | GameTest setup with one trivial test, run in CI with `runGameTestServer`. | ✅ |
+| 1.8 | VM: clone in `~/src/minecraft-yacc`, Docker test server `yacc-1.21.1-neoforge` (port 25580) in `contrib/docker/compose.yaml`, smoke test `contrib/itest/smoke.sh` via RCON and log. | ✅ |
+| 1.9 | Creative tab "yacc" and language files `en_us`, `de_de`. | ✅ |
 
 ## Sprint 2: Copycat framework
 
