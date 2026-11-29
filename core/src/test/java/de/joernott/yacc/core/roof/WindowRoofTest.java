@@ -12,11 +12,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class WindowRoofTest {
-    private static final double E = 1e-6;
     private final Shape shape = RoofShapes.windowRoof();
 
     @Test
-    void theWindowShowsTheGlassFromAboveAndBelow() {
+    void theGlassIsVisibleFromAboveAndBelow() {
         List<Face> glass = faces(RoofShapes.GLASS);
         assertEquals(2, glass.size());
         assertTrue(glass.get(0).normal().near(new Vec3(0, 1, 1).normalize()));
@@ -24,47 +23,51 @@ class WindowRoofTest {
     }
 
     @Test
-    void theFloorHasAHoleUnderTheWindow() {
-        double floor = faces(RoofShapes.BOTTOM).stream()
+    void theFrameIsAsWideAsADoor() {
+        double frame = faces(RoofShapes.SLOPE).stream()
                 .mapToDouble(WindowRoofTest::area)
                 .sum();
-        double hole = Math.pow(1 - 2 * RoofShapes.FRAME, 2);
-        assertEquals(1 - hole, floor, E);
-        assertTrue(faces(RoofShapes.BOTTOM).stream().allMatch(f -> f.cull() == Side.DOWN));
+        double slope = Math.sqrt(2);
+        double opening = (1 - 2 * RoofShapes.FRAME) * (1 - 2 * RoofShapes.FRAME) * slope;
+        assertEquals(slope - opening, frame, 1e-6);
     }
 
     @Test
-    void theWallsOfTheOpeningFaceIntoIt() {
-        List<Face> walls = shape.faces().stream()
-                .filter(f -> f.slot().equals(RoofShapes.SIDE) && f.cull() == null)
-                .toList();
-        assertEquals(4, walls.size());
-        for (Face wall : walls) {
-            Vec3 center = wall.positions().stream()
-                    .reduce(Vec3.ZERO, Vec3::add)
-                    .scale(1.0 / wall.positions().size());
-            Vec3 towardsMiddle = new Vec3(0.5 - center.x(), 0, 0.5 - center.z());
-            assertTrue(wall.normal().dot(towardsMiddle) > 0, "Wall faces away from the opening: " + wall);
+    void onlyTheEdgesOfThePaneAreOnTheSidesOfTheBlock() {
+        for (Face face : shape.faces()) {
+            if (face.cull() == null) {
+                continue;
+            }
+            assertTrue(face.slot().equals(RoofShapes.SIDE), face.toString());
+            // The edges are narrow strips (the back) or thin parallelograms (west and east)
+            double area = area(face);
+            double drop = RoofShapes.FRAME * Math.sqrt(2);
+            double expected = face.cull() == Side.WEST || face.cull() == Side.EAST ? drop - drop * drop / 2 : drop;
+            assertEquals(expected, area, 1e-6, face.toString());
         }
     }
 
     @Test
-    void solidForCollisionButOpenForLight() {
-        double solid = shape.boxes().stream().mapToDouble(Box::volume).sum();
-        double occluding = shape.occlusion().stream().mapToDouble(Box::volume).sum();
-        assertEquals(0.5625, solid, E);
-        assertTrue(occluding < solid - 0.1, "occlusion " + occluding);
-        // Nothing blocks the light straight down through the middle of the window
-        assertTrue(shape.occlusion().stream().noneMatch(b -> b.contains(new Vec3(0.5, 0.25, 0.5))));
+    void facesPointWhereTheyAreSeen() {
+        for (Face face : shape.faces()) {
+            if (face.cull() != null) {
+                assertTrue(face.normal().near(face.cull().normal()), face.toString());
+            }
+        }
     }
 
     @Test
-    void allFacesAreValidWhenTurnedAndUpsideDown() {
+    void thinForCollisionAndOpenForLight() {
+        double solid = shape.boxes().stream().mapToDouble(Box::volume).sum();
+        assertTrue(solid < 0.4, "pane volume " + solid);
+        assertTrue(shape.occlusion().stream().noneMatch(b -> b.contains(new Vec3(0.5, 0.4, 0.5))));
+    }
+
+    @Test
+    void validWhenTurnedAndUpsideDown() {
         for (Side facing : List.of(Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST)) {
             for (boolean top : List.of(false, true)) {
-                Shape turned = RoofShapes.shape(shape, facing, top);
-                assertEquals(shape.faces().size(), turned.faces().size());
-                for (Face face : turned.faces()) {
+                for (Face face : RoofShapes.shape(shape, facing, top).faces()) {
                     if (face.cull() != null) {
                         assertTrue(face.normal().near(face.cull().normal()), facing + " " + top + " " + face);
                     }

@@ -10,7 +10,6 @@ import de.joernott.yacc.core.geometry.Vec3;
 import de.joernott.yacc.core.geometry.Voxelizer;
 import de.joernott.yacc.core.skin.SkinSlot;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -40,55 +39,93 @@ public final class RoofShapes {
     private RoofShapes() {}
 
     /**
-     * The 45° roof with a skylight, high side in the north: the slope is a frame around the window, which is open
-     * down to the floor of the block. The window shows the glass skin from above and below; the walls of the
-     * opening show the side skin. It is as solid as the roof for collision, but lets light through the opening.
+     * The 45° roof with a skylight, high side in the north (task 9.5): only a diagonal pane under the slope of the
+     * roofs. A frame of {@link #FRAME} (as thick and as wide as a door) holds the glass, which sits in the middle of
+     * the pane and shows the glass skin from both sides. Apart from the edges of the frame, the block is open: no
+     * back, no sides, nothing below the pane.
      */
     public static Shape windowRoof() {
+        double t = FRAME;
+        // The pane lies between y = 1 - z (the slope of the roofs) and y = 1 - z - drop
+        double drop = t * Math.sqrt(2);
+        // Perpendicular offset of the bottom of the pane, in z and y
+        double off = t / Math.sqrt(2);
         double a = FRAME;
         double b = 1 - FRAME;
         List<Face> faces = new ArrayList<>();
-        // The frame on the slope (y = 1 - z) and the window
-        faces.add(slope(SLOPE, 0, a, 0, 1));
-        faces.add(slope(SLOPE, b, 1, 0, 1));
-        faces.add(slope(SLOPE, a, b, 0, a));
-        faces.add(slope(SLOPE, a, b, b, 1));
-        Face glass = slope(GLASS, a, b, a, b);
-        faces.add(glass);
-        List<Vec3> below = new ArrayList<>(glass.positions());
-        Collections.reverse(below);
-        faces.add(Face.of(GLASS, null, below.toArray(Vec3[]::new)));
-        // The floor around the opening
-        faces.add(floor(0, 1, 0, a));
-        faces.add(floor(0, 1, b, 1));
-        faces.add(floor(0, a, a, b));
-        faces.add(floor(b, 1, a, b));
-        // The back and the triangles on the sides, as on the roof
-        for (Face face : roof(RoofCorner.STRAIGHT).shape(BOTTOM, SIDE).faces()) {
-            if (face.slot().equals(SIDE)) {
-                faces.add(face);
-            }
+        // The frame on top of the pane and the frame below it, around the opening
+        double[][] frame = {{0, a, 0, 1}, {b, 1, 0, 1}, {a, b, 0, a}, {a, b, b, 1}};
+        for (double[] r : frame) {
+            faces.add(Face.facing(
+                    SLOPE, null, UP_SLOPE, top(r[0], r[2]), top(r[0], r[3]), top(r[1], r[3]), top(r[1], r[2])));
         }
-        // The walls of the opening, facing into it
-        faces.add(Face.facing(SIDE, null, new Vec3(1, 0, 0), v(a, 1 - a, a), v(a, 1 - b, b), v(a, 0, b), v(a, 0, a)));
-        faces.add(Face.facing(SIDE, null, new Vec3(-1, 0, 0), v(b, 1 - b, b), v(b, 1 - a, a), v(b, 0, a), v(b, 0, b)));
-        faces.add(Face.facing(SIDE, null, new Vec3(0, 0, 1), v(b, 0, a), v(a, 0, a), v(a, 1 - a, a), v(b, 1 - a, a)));
-        faces.add(Face.facing(SIDE, null, new Vec3(0, 0, -1), v(a, 0, b), v(b, 0, b), v(b, 1 - b, b), v(a, 1 - b, b)));
-        Heightfield solid = roof(RoofCorner.STRAIGHT);
-        List<Box> boxes = Voxelizer.boxes((x, y, z) -> y <= solid.height(x, z) + 1e-9, Voxelizer.STEPS);
-        List<Box> occlusion = Voxelizer.boxes(
-                (x, y, z) -> y <= solid.height(x, z) + 1e-9 && !(x > a && x < b && z > a && z < b), Voxelizer.STEPS);
+        // Below, the opening is moved down the slope by the thickness of the pane; the pane ends at the block
+        double end = 1 - drop;
+        double[][] below = {{0, a, 0, end}, {b, 1, 0, end}, {a, b, 0, a - off}, {a, b, b - off, end}};
+        for (double[] r : below) {
+            faces.add(Face.facing(
+                    BOTTOM,
+                    null,
+                    DOWN_SLOPE,
+                    bottom(r[0], r[2], drop),
+                    bottom(r[0], r[3], drop),
+                    bottom(r[1], r[3], drop),
+                    bottom(r[1], r[2], drop)));
+        }
+        // The glass in the middle of the pane, visible from above and below
+        double mid = off / 2;
+        Vec3[] glass = {under(a, a, mid), under(a, b, mid), under(b, b, mid), under(b, a, mid)};
+        faces.add(Face.facing(GLASS, null, UP_SLOPE, glass));
+        faces.add(Face.facing(GLASS, null, DOWN_SLOPE, glass));
+        // The inner edges of the frame, facing into the opening
+        faces.add(Face.facing(SIDE, null, new Vec3(1, 0, 0), top(a, a), top(a, b), under(a, b, off), under(a, a, off)));
+        faces.add(
+                Face.facing(SIDE, null, new Vec3(-1, 0, 0), top(b, a), top(b, b), under(b, b, off), under(b, a, off)));
+        faces.add(
+                Face.facing(SIDE, null, new Vec3(0, -1, 1), top(a, a), top(b, a), under(b, a, off), under(a, a, off)));
+        faces.add(
+                Face.facing(SIDE, null, new Vec3(0, 1, -1), top(a, b), top(b, b), under(b, b, off), under(a, b, off)));
+        // The outer edges of the pane: on the west and east side, at the back and at the bottom
+        for (double x : new double[] {0, 1}) {
+            faces.add(Face.facing(
+                    SIDE,
+                    x == 0 ? Side.WEST : Side.EAST,
+                    new Vec3(x == 0 ? -1 : 1, 0, 0),
+                    v(x, 1, 0),
+                    v(x, 0, 1),
+                    v(x, 0, 1 - drop),
+                    v(x, 1 - drop, 0)));
+        }
+        faces.add(Face.facing(
+                SIDE, Side.NORTH, new Vec3(0, 0, -1), v(0, 1, 0), v(1, 1, 0), v(1, 1 - drop, 0), v(0, 1 - drop, 0)));
+        faces.add(Face.facing(
+                SIDE, Side.DOWN, new Vec3(0, -1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 0, 1 - drop), v(0, 0, 1 - drop)));
+        Voxelizer.Solid pane = (x, y, z) -> y <= 1 - z + 1e-9 && y >= 1 - z - drop - 1e-9;
+        List<Box> boxes = Voxelizer.boxes(pane, Voxelizer.STEPS);
+        // Light passes through the glass; only the frame on the sides blocks it
+        List<Box> occlusion = Voxelizer.boxes((x, y, z) -> pane.contains(x, y, z) && (x < a || x > b), Voxelizer.STEPS);
         return new Shape(faces, boxes, occlusion);
     }
 
-    /** A rectangle on the slope y = 1 - z, facing up. */
-    private static Face slope(String slot, double x0, double x1, double z0, double z1) {
-        return Face.of(slot, null, v(x0, 1 - z0, z0), v(x0, 1 - z1, z1), v(x1, 1 - z1, z1), v(x1, 1 - z0, z0));
+    /** Up and out of the slope of a roof facing north (towards the south). */
+    private static final Vec3 UP_SLOPE = new Vec3(0, 1, 1);
+
+    /** Into the room below a roof facing north. */
+    private static final Vec3 DOWN_SLOPE = new Vec3(0, -1, -1);
+
+    /** A point on the slope y = 1 - z. */
+    private static Vec3 top(double x, double z) {
+        return v(x, 1 - z, z);
     }
 
-    /** A rectangle on the floor, facing down. */
-    private static Face floor(double x0, double x1, double z0, double z1) {
-        return Face.of(BOTTOM, Side.DOWN, v(x0, 0, z0), v(x1, 0, z0), v(x1, 0, z1), v(x0, 0, z1));
+    /** A point on the bottom of the pane, at {@code z} on the floor plan. */
+    private static Vec3 bottom(double x, double z, double drop) {
+        return v(x, 1 - z - drop, z);
+    }
+
+    /** A point below the slope, moved perpendicular to it by {@code off} in z and in y. */
+    private static Vec3 under(double x, double z, double off) {
+        return v(x, 1 - z - off, z - off);
     }
 
     private static Vec3 v(double x, double y, double z) {
@@ -149,6 +186,23 @@ public final class RoofShapes {
      * profiles, the mixed corners where roofs of different pitch meet.
      */
     public static Heightfield corner(RoofProfile self, RoofProfile partner, RoofCorner corner) {
+        return corner(self, partner, corner, false);
+    }
+
+    /** Height of the raised hip of shingled outer corners above the plain slope. */
+    public static final double HIP = 3.0 / 16;
+
+    /** Half the width of the raised hip, as the difference of the heights of the two slopes. */
+    public static final double HIP_WIDTH = 2.0 / 16;
+
+    /**
+     * A roof block as in {@link #corner(RoofProfile, RoofProfile, RoofCorner)}, plain or shingled (task 9.6). Shingled
+     * outer corners have a raised hip where the two slopes meet.
+     */
+    public static Heightfield corner(RoofProfile self, RoofProfile partner, RoofCorner corner, boolean shingled) {
+        if (shingled) {
+            return shingledCorner(self, partner, corner);
+        }
         List<double[]> planes = new ArrayList<>();
         // Own slope: u = 1 - z
         for (double[] piece : self.pieces()) {
@@ -163,6 +217,97 @@ public final class RoofShapes {
             }
         }
         return Heightfield.arrangement(SLOPE, (x, z) -> cornerHeight(self, partner, corner, x, z), planes);
+    }
+
+    private static Heightfield shingledCorner(RoofProfile self, RoofProfile partner, RoofCorner corner) {
+        boolean west = corner == RoofCorner.OUTER_LEFT || corner == RoofCorner.INNER_LEFT;
+        List<double[]> own = new ArrayList<>();
+        List<double[]> other = new ArrayList<>();
+        List<double[]> ownPlain = new ArrayList<>();
+        List<double[]> otherPlain = new ArrayList<>();
+        for (double[] piece : self.shingledPieces()) {
+            own.add(alongZ(piece));
+        }
+        for (double[] piece : self.pieces()) {
+            ownPlain.add(alongZ(piece));
+        }
+        List<double[]> lines = new ArrayList<>();
+        for (double u : self.breaks()) {
+            lines.add(new double[] {-(1 - u), 0, 1});
+        }
+        if (corner != RoofCorner.STRAIGHT) {
+            for (double[] piece : partner.shingledPieces()) {
+                other.add(alongX(piece, west));
+            }
+            for (double[] piece : partner.pieces()) {
+                otherPlain.add(alongX(piece, west));
+            }
+            for (double u : partner.breaks()) {
+                lines.add(west ? new double[] {-(1 - u), 1, 0} : new double[] {-u, 1, 0});
+            }
+            lines.addAll(between(own, other));
+            if (corner == RoofCorner.OUTER_LEFT || corner == RoofCorner.OUTER_RIGHT) {
+                // The raised hip: where the plain slopes are within HIP_WIDTH of each other
+                for (double[] p : ownPlain) {
+                    for (double[] q : otherPlain) {
+                        double[] difference = {p[0] - q[0], p[1] - q[1], p[2] - q[2]};
+                        lines.add(difference);
+                        lines.add(new double[] {difference[0] - HIP_WIDTH, difference[1], difference[2]});
+                        lines.add(new double[] {difference[0] + HIP_WIDTH, difference[1], difference[2]});
+                    }
+                }
+                for (double[] p : ownPlain) {
+                    lines.add(new double[] {p[0] - (1 - HIP), p[1], p[2]});
+                }
+                for (double[] q : otherPlain) {
+                    lines.add(new double[] {q[0] - (1 - HIP), q[1], q[2]});
+                }
+            }
+        }
+        return Heightfield.cut(SLOPE, (x, z) -> shingledHeight(self, partner, corner, x, z), lines)
+                .withPlain((x, z) -> cornerHeight(self, partner, corner, x, z));
+    }
+
+    /** The lines on which a plane of the first list equals a plane of the second. */
+    private static List<double[]> between(List<double[]> first, List<double[]> second) {
+        List<double[]> lines = new ArrayList<>();
+        for (double[] p : first) {
+            for (double[] q : second) {
+                lines.add(new double[] {p[0] - q[0], p[1] - q[1], p[2] - q[2]});
+            }
+        }
+        return lines;
+    }
+
+    /** A piece a + b·u of the own profile (u = 1 - z) as plane {a, b, c} of x and z. */
+    private static double[] alongZ(double[] piece) {
+        return new double[] {piece[0] + piece[1], 0, -piece[1]};
+    }
+
+    /** A piece of the other profile, rising to the west (u = 1 - x) or to the east (u = x). */
+    private static double[] alongX(double[] piece, boolean west) {
+        return west ? new double[] {piece[0] + piece[1], -piece[1], 0} : new double[] {piece[0], piece[1], 0};
+    }
+
+    /** The height of a shingled roof block at a point of the floor. */
+    public static double shingledHeight(RoofProfile self, RoofProfile partner, RoofCorner corner, double x, double z) {
+        double u = 1 - z;
+        double own = self.shingled(u);
+        if (corner == RoofCorner.STRAIGHT) {
+            return own;
+        }
+        double v = corner == RoofCorner.OUTER_LEFT || corner == RoofCorner.INNER_LEFT ? 1 - x : x;
+        double other = partner.shingled(v);
+        if (corner == RoofCorner.INNER_LEFT || corner == RoofCorner.INNER_RIGHT) {
+            return Math.max(own, other);
+        }
+        double plainOwn = self.height(u);
+        double plainOther = partner.height(v);
+        double low = Math.min(plainOwn, plainOther);
+        if (Math.abs(plainOwn - plainOther) <= HIP_WIDTH && low <= 1 - HIP) {
+            return low + HIP;
+        }
+        return Math.min(own, other);
     }
 
     /** The height of {@link #corner} at a point of the floor. */
