@@ -1,0 +1,119 @@
+package de.joernott.yacc.core.geometry;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * A flat face of a block shape: a convex polygon with 3 or 4 corners, given counter-clockwise when seen from
+ * outside the block.
+ *
+ * @param vertices the corners
+ * @param slot the ID of the skin slot whose texture the face shows
+ * @param cull the side of the block on which the face lies, or {@code null} if it lies inside the block. A face
+ *     on a side is hidden when the neighbour on that side covers it.
+ */
+public record Face(List<Vertex> vertices, String slot, Side cull) {
+    public Face {
+        vertices = List.copyOf(vertices);
+        Objects.requireNonNull(slot);
+        if (vertices.size() < 3 || vertices.size() > 4) {
+            throw new IllegalArgumentException("A face has 3 or 4 corners, not " + vertices.size());
+        }
+        if (normalOf(vertices).length() < 1e-9) {
+            throw new IllegalArgumentException("The corners of a face don't span a plane: " + vertices);
+        }
+    }
+
+    /** A face whose corners are given as positions. The face lies on side {@code cull} or inside the block. */
+    public static Face of(String slot, Side cull, Vec3... corners) {
+        List<Vertex> vertices = new ArrayList<>();
+        for (Vec3 corner : corners) {
+            vertices.add(new Vertex(corner));
+        }
+        return new Face(vertices, slot, cull);
+    }
+
+    /** The unit normal, pointing out of the block. */
+    public Vec3 normal() {
+        return normalOf(vertices);
+    }
+
+    /** The side along which the face is textured (see {@link Side#projection}). */
+    public Side projection() {
+        return Side.projection(normal());
+    }
+
+    /** The positions of the corners. */
+    public List<Vec3> positions() {
+        return vertices.stream().map(Vertex::position).toList();
+    }
+
+    /** The face after a quarter turn clockwise seen from above. */
+    public Face rotateY() {
+        return new Face(
+                vertices.stream().map(v -> new Vertex(v.position().rotateY())).toList(),
+                slot,
+                cull == null ? null : cull.rotateY());
+    }
+
+    /** The face mirrored at the plane y = 0.5. The corners are reversed, so that they stay counter-clockwise. */
+    public Face mirrorY() {
+        List<Vertex> mirrored = new ArrayList<>();
+        for (int i = vertices.size() - 1; i >= 0; i--) {
+            mirrored.add(new Vertex(vertices.get(i).position().mirrorY()));
+        }
+        return new Face(mirrored, slot, cull == null ? null : cull.mirrorY());
+    }
+
+    /** The shortest distance from a point to the face (to the polygon, not just its plane). */
+    public double distanceTo(Vec3 point) {
+        Vec3 normal = normal();
+        List<Vec3> corners = positions();
+        double planeDistance = point.subtract(corners.get(0)).dot(normal);
+        Vec3 onPlane = point.subtract(normal.scale(planeDistance));
+        if (contains(onPlane, corners, normal)) {
+            return Math.abs(planeDistance);
+        }
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < corners.size(); i++) {
+            best = Math.min(best, distanceToSegment(point, corners.get(i), corners.get((i + 1) % corners.size())));
+        }
+        return best;
+    }
+
+    private static boolean contains(Vec3 point, List<Vec3> corners, Vec3 normal) {
+        for (int i = 0; i < corners.size(); i++) {
+            Vec3 a = corners.get(i);
+            Vec3 b = corners.get((i + 1) % corners.size());
+            if (b.subtract(a).cross(point.subtract(a)).dot(normal) < -1e-9) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static double distanceToSegment(Vec3 point, Vec3 a, Vec3 b) {
+        Vec3 ab = b.subtract(a);
+        double t = Math.max(0, Math.min(1, point.subtract(a).dot(ab) / ab.dot(ab)));
+        return point.subtract(a.add(ab.scale(t))).length();
+    }
+
+    private static Vec3 normalOf(List<Vertex> vertices) {
+        // Newell's method: robust for polygons whose corners are not exactly in one plane
+        double x = 0;
+        double y = 0;
+        double z = 0;
+        for (int i = 0; i < vertices.size(); i++) {
+            Vec3 a = vertices.get(i).position();
+            Vec3 b = vertices.get((i + 1) % vertices.size()).position();
+            x += (a.y() - b.y()) * (a.z() + b.z());
+            y += (a.z() - b.z()) * (a.x() + b.x());
+            z += (a.x() - b.x()) * (a.y() + b.y());
+        }
+        return new Vec3(x, y, z).normalize();
+    }
+
+    /** A corner of a face. */
+    public record Vertex(Vec3 position) {}
+}
