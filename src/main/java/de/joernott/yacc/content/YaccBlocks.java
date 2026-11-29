@@ -1,0 +1,49 @@
+package de.joernott.yacc.content;
+
+import de.joernott.yacc.block.CopycatBlock;
+import de.joernott.yacc.block.TestCubeBlock;
+import de.joernott.yacc.platform.Platform;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+/** The blocks of the mod. */
+public final class YaccBlocks {
+    /** All yacc blocks, for the block entity type, the model and the colors. */
+    private static final List<Supplier<? extends CopycatBlock>> COPYCATS = new ArrayList<>();
+
+    public static Supplier<TestCubeBlock> TEST_CUBE;
+
+    private YaccBlocks() {}
+
+    public static void register() {
+        TEST_CUBE = copycat("test_cube", () -> new TestCubeBlock(copycatProperties()));
+    }
+
+    /** The properties of all yacc blocks: like wood, but the skins decide the look. */
+    public static BlockBehaviour.Properties copycatProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.WOOD)
+                .strength(1.5f, 6.0f)
+                .sound(SoundType.COPPER)
+                .noOcclusion()
+                .isSuffocating((state, level, pos) -> false)
+                .isViewBlocking((state, level, pos) -> false)
+                .isRedstoneConductor((state, level, pos) -> false);
+    }
+
+    private static <T extends CopycatBlock> Supplier<T> copycat(String name, Supplier<T> factory) {
+        Supplier<T> block = Platform.INSTANCE.register(BuiltInRegistries.BLOCK, name, factory);
+        COPYCATS.add(block);
+        return block;
+    }
+
+    /** All yacc blocks. Only after the registration. */
+    public static List<CopycatBlock> copycats() {
+        return COPYCATS.stream().<CopycatBlock>map(Supplier::get).toList();
+    }
+}

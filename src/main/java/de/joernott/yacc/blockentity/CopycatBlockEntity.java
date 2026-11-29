@@ -1,0 +1,210 @@
+package de.joernott.yacc.blockentity;
+
+import de.joernott.yacc.Yacc;
+import de.joernott.yacc.block.CopycatBlock;
+import de.joernott.yacc.content.YaccBlockEntities;
+import de.joernott.yacc.core.config.YaccConfig;
+import de.joernott.yacc.core.skin.SkinSlot;
+import de.joernott.yacc.platform.Platform;
+import de.joernott.yacc.skin.Skin;
+import de.joernott.yacc.skin.SkinRules;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * The skins of a yacc block, one per {@link SkinSlot} of the block. It is also the container of the dialog: one
+ * container slot per skin slot, in the order of {@link CopycatBlock#slots()}.
+ */
+public class CopycatBlockEntity extends BlockEntity implements Container {
+    private final Map<String, Skin> skins = new HashMap<>();
+
+    public CopycatBlockEntity(BlockPos pos, BlockState state) {
+        super(YaccBlockEntities.COPYCAT.get(), pos, state);
+    }
+
+    /** The slots of the block. */
+    public List<SkinSlot> slots() {
+        return getBlockState().getBlock() instanceof CopycatBlock block ? block.slots() : List.of();
+    }
+
+    public Skin skin(String slot) {
+        return skins.getOrDefault(slot, Skin.EMPTY);
+    }
+
+    /** The skins of all slots that are not empty. */
+    public Map<String, Skin> skins() {
+        Map<String, Skin> result = new HashMap<>();
+        for (SkinSlot slot : slots()) {
+            Skin skin = skin(slot.id());
+            if (!skin.isEmpty()) {
+                result.put(slot.id(), skin);
+            }
+        }
+        return result;
+    }
+
+    /** Replaces the skin of a slot and updates clients, rendering and light. */
+    public void setSkin(String slot, Skin skin) {
+        if (skin.isEmpty() && skin.rotation() == 0 && !skin.alternate()) {
+            skins.remove(slot);
+        } else {
+            skins.put(slot, skin);
+        }
+        changed();
+    }
+
+    /** The light level of the brightest skin, or 0 if {@code lightFromSkins} is off. */
+    public int skinLight() {
+        if (!Yacc.config().get(YaccConfig.LIGHT_FROM_SKINS)) {
+            return 0;
+        }
+        int light = 0;
+        for (Skin skin : skins.values()) {
+            BlockState state = skin.blockState();
+            if (state != null) {
+                light = Math.max(light, state.getLightEmission());
+            }
+        }
+        return light;
+    }
+
+    private void changed() {
+        setChanged();
+        if (level != null) {
+            Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+            if (level.isClientSide) {
+                Platform.INSTANCE.refreshModel(this);
+            }
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null) {
+            Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CompoundTag skinsTag = new CompoundTag();
+        skins.forEach((slot, skin) -> skinsTag.put(slot, skin.save(registries)));
+        tag.put("skins", skinsTag);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        skins.clear();
+        CompoundTag skinsTag = tag.getCompound("skins");
+        for (String slot : skinsTag.getAllKeys()) {
+            skins.put(slot, Skin.load(skinsTag.getCompound(slot), registries));
+        }
+        if (level != null && level.isClientSide) {
+            Platform.INSTANCE.refreshModel(this);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    //? if neoforge {
+    @Override
+    public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
+        return net.neoforged.neoforge.client.model.data.ModelData.builder()
+                .with(SKINS, Map.copyOf(skins()))
+                .build();
+    }
+
+    /** The skins in the model data, read by the model of the block. */
+    public static final net.neoforged.neoforge.client.model.data.ModelProperty<Map<String, Skin>> SKINS =
+            new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+    //?}
+
+    // The container of the dialog
+
+    @Override
+    public int getContainerSize() {
+        return slots().size();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return skins.values().stream().allMatch(Skin::isEmpty);
+    }
+
+    @Override
+    public ItemStack getItem(int index) {
+        List<SkinSlot> slots = slots();
+        return index < slots.size() ? skin(slots.get(index).id()).item() : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack removeItem(int index, int count) {
+        ItemStack item = getItem(index);
+        if (item.isEmpty() || count <= 0) {
+            return ItemStack.EMPTY;
+        }
+        setItem(index, ItemStack.EMPTY);
+        return item;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int index) {
+        return removeItem(index, 1);
+    }
+
+    @Override
+    public void setItem(int index, ItemStack stack) {
+        List<SkinSlot> slots = slots();
+        if (index < slots.size()) {
+            String id = slots.get(index).id();
+            setSkin(id, skin(id).withItem(stack));
+        }
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
+
+    @Override
+    public boolean canPlaceItem(int index, ItemStack stack) {
+        List<SkinSlot> slots = slots();
+        return index < slots.size() && SkinRules.isAllowed(stack, slots.get(index).kind());
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public void clearContent() {
+        skins.clear();
+        changed();
+    }
+}

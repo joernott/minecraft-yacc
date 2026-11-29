@@ -13,6 +13,7 @@ public class YaccNeoForge {
     public YaccNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         NeoForgePlatform.setModEventBus(modEventBus);
         Yacc.init();
+        NeoForgeEvents.register(modEventBus);
         if (Platform.INSTANCE.isClient()) {
             YaccNeoForgeClient.init(modEventBus);
         }
