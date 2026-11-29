@@ -137,5 +137,20 @@ public class NeoForgeGameTests {
     public static void roofRecipesExist(GameTestHelper helper) {
         RoofTests.roofRecipesExist(helper);
     }
+
+    @GameTest(template = "empty")
+    public static void windowRoofHasAGlassSkin(GameTestHelper helper) {
+        RoofTests.windowRoofHasAGlassSkin(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void lightFallsThroughTheWindow(GameTestHelper helper) {
+        RoofTests.lightFallsThroughTheWindow(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void windowRoofsJoinRoofsButStayStraight(GameTestHelper helper) {
+        RoofTests.windowRoofsJoinRoofsButStayStraight(helper);
+    }
 }
 //?}

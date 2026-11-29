@@ -111,6 +111,52 @@ public final class RoofTests {
         helper.succeed();
     }
 
+    public static void windowRoofHasAGlassSkin(GameTestHelper helper) {
+        helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
+        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(CENTER);
+        helper.assertTrue(entity.slots().size() == 4, "A window roof has not four skins");
+        helper.assertTrue(entity.canPlaceItem(3, new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.GLASS_PANE)), "The glass slot does not accept a pane");
+        helper.assertFalse(entity.canPlaceItem(0, new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.GLASS_PANE)), "The slope accepts a pane");
+        BlockPos pos = helper.absolutePos(CENTER);
+        BlockHitResult window =
+                new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0.5), Direction.UP, pos, false);
+        helper.assertTrue(slot(helper, pos, window).equals("glass"), "window: " + slot(helper, pos, window));
+        helper.succeed();
+    }
+
+    public static void lightFallsThroughTheWindow(GameTestHelper helper) {
+        helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
+        helper.setBlock(CENTER.east(), state(Direction.NORTH, Half.BOTTOM));
+        BlockPos window = helper.absolutePos(CENTER);
+        BlockPos roof = helper.absolutePos(CENTER.east());
+        var level = helper.getLevel();
+        helper.assertFalse(
+                net.minecraft.world.level.block.Block.isFaceFull(
+                        helper.getBlockState(CENTER).getOcclusionShape(level, window), Direction.DOWN),
+                "The window roof blocks the light downwards");
+        helper.assertTrue(
+                net.minecraft.world.level.block.Block.isFaceFull(
+                        helper.getBlockState(CENTER.east()).getOcclusionShape(level, roof), Direction.DOWN),
+                "The roof lets light through");
+        // But it is as solid as a roof
+        helper.assertTrue(
+                shape(helper, CENTER).bounds().equals(shape(helper, CENTER.east()).bounds()), "Not as solid as a roof");
+        helper.succeed();
+    }
+
+    public static void windowRoofsJoinRoofsButStayStraight(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        helper.setBlock(CENTER.north(), YaccBlocks.WINDOW_ROOF.get().defaultBlockState()
+                .setValue(RoofBlock.FACING, Direction.WEST));
+        assertCorner(helper, CENTER, RoofCornerState.OUTER_LEFT);
+        helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
+        place(helper, CENTER.north(), Direction.WEST, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
+        helper.succeed();
+    }
+
     private static String slot(GameTestHelper helper, BlockPos pos, BlockHitResult hit) {
         return SkinActions.slotAt(helper.getLevel(), pos, hit).map(s -> s.id()).orElse("none");
     }

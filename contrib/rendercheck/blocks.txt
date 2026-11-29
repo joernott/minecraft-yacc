@@ -55,3 +55,19 @@ screenshot sprint3-corners
 /tp @s 8 -57 12.5 180 15
 wait 40
 screenshot sprint3-corners-back
+
+# Sprint 4: window roofs (glass, red stained glass, glass pane, none, a roof) on two pillars
+/fill -3 -60 12 -3 -59 12 minecraft:stone
+/fill 3 -60 12 3 -59 12 minecraft:stone
+/setblock -2 -58 12 yacc:window_roof[facing=north]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},glass:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b}}}
+/setblock -1 -58 12 yacc:window_roof[facing=north]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},glass:{item:{id:"minecraft:red_stained_glass",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -58 12 yacc:window_roof[facing=north]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},glass:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
+/setblock 1 -58 12 yacc:window_roof[facing=north]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -58 12 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -60 14 minecraft:lantern
+/tp @s 0.5 -55 18 180 30
+wait 60
+screenshot sprint4-above
+/tp @s 0.5 -60 13.5 180 -60
+wait 40
+screenshot sprint4-below
