@@ -2,6 +2,8 @@ name: Release
 
 # Publishes a version (task 9.4): pushing a tag v<mod.version> builds and tests every node, publishes the jars to
 # Modrinth and CurseForge and creates a GitHub release with the jars and the section of the version in CHANGELOG.md.
+# Modrinth and CurseForge only get versions when publish.enabled is "true" in stonecutter.properties.toml (from 0.3.0
+# on, task 9.7); before, the release only goes to GitHub.
 #
 # Needs the repository secrets MODRINTH_TOKEN (a Modrinth personal access token with the scope to create versions)
 # and CURSEFORGE_TOKEN (a CurseForge API token), and publish.modrinth_id and publish.curseforge_id in
@@ -23,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
       - id: version
@@ -37,13 +40,20 @@ jobs:
             echo "::error title=Changelog::CHANGELOG.md has no section ## $version"
             exit 1
           fi
-          for id in modrinth_id curseforge_id; do
-            if grep -qE "^publish.$id = \"\"" stonecutter.properties.toml; then
-              echo "::error title=Project ID::publish.$id is not set in stonecutter.properties.toml"
-              exit 1
-            fi
-          done
+          publish=false
+          if grep -qE '^publish.enabled = "true"' stonecutter.properties.toml; then
+            publish=true
+            for id in modrinth_id curseforge_id; do
+              if grep -qE "^publish.$id = \"\"" stonecutter.properties.toml; then
+                echo "::error title=Project ID::publish.$id is not set in stonecutter.properties.toml"
+                exit 1
+              fi
+            done
+          else
+            echo "::notice title=Publishing::publish.enabled is not true: the release only goes to GitHub"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
   node:
     name: ${{ matrix.node }}
@@ -94,6 +104,7 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v6
       - name: Modrinth and CurseForge
+        if: needs.version.outputs.publish == 'true'
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}

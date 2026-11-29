@@ -57,3 +57,11 @@ T4: Yes
 T5: Yes
 
 I have initialized the github repository. When you processed my answers, create the initial commit with the resulting documents on the main branch as it is still completely empty. Then start with the sprints. Only pause if you need something from me.
+
+## 2026-11-29 – Publishing after 0.3.0, window roof and shingled roofs
+
+The modrinth project ID is jj78gtrh. The curseforge slug is yacc. Before pushing anything to the sites, I would like to reach v0.3.0 first and not spam the sites with dev releases. I have added the tokens but please disable the pushing to the sites until we are finished with v0.3.0 in the current implementation plan
+
+From the screenshots, I have the following findings:
+- The window block should have a border around the glass and should just be a diagonal pane. The sides (apart from the width of the border and the back should be invisible and the border should be about as wide as a door.
+- For every block variant, I would like to have a shingled version. One thing I like about Macaws Rofs is that you have two rows per block that look like overlapping tiles. That version should also have raised edges on outer corners. A good illustration can be found here: https://media.forgecdn.net/attachments/492/455/2022-09-02_17.jpg

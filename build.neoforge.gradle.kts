@@ -136,14 +136,15 @@ tasks {
     }
 }
 
-// Publishing to Modrinth and CurseForge (task 9.4): `publishMods` is a dry run unless MODRINTH_TOKEN,
-// CURSEFORGE_TOKEN and both project IDs are set
+// Publishing to Modrinth and CurseForge (task 9.4): `publishMods` is a dry run unless publish.enabled is true and
+// MODRINTH_TOKEN, CURSEFORGE_TOKEN and both project IDs are set
 publishMods {
     val modVersion = property("mod.version") as String
     val projectId = sc.properties.get("publish.modrinth_id")
     val token = providers.environmentVariable("MODRINTH_TOKEN")
     val curseforgeId = sc.properties.get("publish.curseforge_id")
     val curseforgeToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+    val enabled = sc.properties.get("publish.enabled") == "true"
     file = tasks.jar.flatMap { it.archiveFile }
     version = "${modVersion}+${sc.current.version}-neoforge"
     displayName = "yacc $modVersion for NeoForge ${sc.current.version}"
@@ -152,7 +153,7 @@ publishMods {
     type = if (modVersion.startsWith("0.")) BETA else STABLE
     modLoaders.add("neoforge")
     dryRun = token.zip(curseforgeToken) { modrinth, curseforge -> modrinth.isBlank() || curseforge.isBlank() }
-        .map { it || projectId.isBlank() || curseforgeId.isBlank() }.orElse(true)
+        .map { it || !enabled || projectId.isBlank() || curseforgeId.isBlank() }.orElse(true)
     modrinth {
         this.projectId = projectId
         accessToken = token

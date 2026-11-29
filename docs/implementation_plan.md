@@ -44,11 +44,11 @@ A task is done when
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
-| 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
+| 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
-| 12 | Door III: special skins, release 0.2.0 | Doors, trapdoors, panes and iron bars as door skins | |
-| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion | |
+| 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
+| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
 
@@ -164,9 +164,9 @@ A task is done when
 | 8.3 | Block state values for the mixed corners and their detection from the neighbours. | ✅ |
 | 8.4 | GameTests for all pairs. | ✅ |
 
-## Sprint 9: Release 0.1.0
+## Sprint 9: Version 0.1.0
 
-**Goal:** the roof blocks are published for NeoForge 1.21.1.
+**Goal:** the roof blocks are finished for NeoForge 1.21.1. Versions before 0.3.0 are only released on GitHub, so that Modrinth and CurseForge don't get development versions (user decision 2026-11-29).
 
 | Task | Description | Done |
 |---|---|:---:|
@@ -175,6 +175,9 @@ A task is done when
 | 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). Texts in `docs/modrinth.md`, logo in `docs/images/logo.png` (CurseForge: `docs/images/logo-400.png`). | ✅ |
 | 9.3.1 | Create the projects on Modrinth and CurseForge, put their IDs into `stonecutter.properties.toml` and store the tokens as repository secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` (Jörn). | |
 | 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. | |
+| 9.5 | Findings from the screenshots: the roof with window is a diagonal pane only: a frame as thick and as wide as a door (3/16) around the glass; no back and no sides except the edges of the frame. | |
+| 9.6 | Findings from the screenshots: a shingled version of every roof block: two rows of overlapping tiles per block (like Macaw's Roofs), with raised edges on the hips of outer corners. | |
+| 9.7 | Publishing to Modrinth and CurseForge is switched off (`publish.enabled = false`) until version 0.3.0; releases before only go to GitHub. Modrinth project `jj78gtrh`; the numeric ID of the CurseForge project `yacc` is still needed. | |
 
 ## Sprint 10: Door I – structure
 
@@ -212,7 +215,7 @@ A task is done when
 |---|---|:---:|
 | 12.1 | Door slot rules: full blocks, doors, trapdoors, panes, iron bars and similar blocks (tag `yacc:door_skins`, configuration). | |
 | 12.2 | Texture mapping of door skins: lower half on the bottom row, upper half above; rotating cycles through the upper and lower texture and the rotations; trapdoors, panes and bars with their own textures; cutout render type for see-through skins. | |
-| 12.3 | Release 0.2.0 as in sprint 9. | |
+| 12.3 | Version 0.2.0 as in sprint 9, on GitHub only. | |
 
 ## Sprint 13: Filter block, release 0.3.0
 
@@ -227,7 +230,8 @@ A task is done when
 | 13.5 | Dialog: skin slot, mode, entity list (selection from the registered entity types, player names), categories, redstone inversion; only owner and operators can save. | |
 | 13.6 | Redstone: inversion while powered. | |
 | 13.7 | No suffocation overlay inside the block; light like the skin block. | |
-| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items; release 0.3.0. | |
+| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. | |
+| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. | |
 
 ## Sprint 14: Fabric
 
