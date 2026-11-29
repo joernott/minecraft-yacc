@@ -16,6 +16,7 @@ BLOCKS = {
     "test_cube": ("Test Cube", "Testwürfel", None),
     "roof": ("Roof", "Dach", 2),
     "window_roof": ("Roof with Window", "Dach mit Fenster", 2),
+    "top_roof": ("Top Roof", "Dachfirst", 2),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

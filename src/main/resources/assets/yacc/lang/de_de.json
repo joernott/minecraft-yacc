@@ -26,5 +26,6 @@
   "yacc.direction.south": "Süden",
   "yacc.direction.west": "Westen",
   "block.yacc.roof": "Dach",
-  "block.yacc.window_roof": "Dach mit Fenster"
+  "block.yacc.window_roof": "Dach mit Fenster",
+  "block.yacc.top_roof": "Dachfirst"
 }
