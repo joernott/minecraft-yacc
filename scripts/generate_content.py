@@ -17,6 +17,9 @@ BLOCKS = {
     "roof": ("Roof", "Dach", 2),
     "window_roof": ("Roof with Window", "Dach mit Fenster", 2),
     "top_roof": ("Top Roof", "Dachfirst", 2),
+    "steep_roof_lower": ("Steep Roof, Lower Half", "Steildach, untere Hälfte", 2),
+    "steep_roof_upper": ("Steep Roof, Upper Half", "Steildach, obere Hälfte", 2),
+    "steep_top_roof": ("Steep Top Roof", "Steildachfirst", 2),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

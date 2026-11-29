@@ -128,6 +128,37 @@ public final class RoofShapes {
         };
     }
 
+    /**
+     * The height of the 45° roof in each corner shape, high side in the north: from 0 at the eaves to 1 at the
+     * high side. The other roofs scale and clamp it.
+     */
+    public static double slope(RoofCorner corner, double x, double z) {
+        return switch (corner) {
+            case STRAIGHT -> 1 - z;
+            case OUTER_LEFT -> Math.min(1 - z, 1 - x);
+            case OUTER_RIGHT -> Math.min(1 - z, x);
+            case INNER_LEFT -> Math.max(1 - z, 1 - x);
+            case INNER_RIGHT -> Math.max(1 - z, x);
+        };
+    }
+
+    /**
+     * The lower half of the steep roof (1:2): two blocks on top of each other form the slope. It rises from the
+     * eaves to the top of the block at half depth and is full behind.
+     */
+    public static Heightfield steepLower(RoofCorner corner) {
+        return Heightfield.fan(SLOPE, (x, z) -> Math.min(1, 2 * slope(corner, x, z)));
+    }
+
+    /** The upper half of the steep roof: the rest of the slope, from half depth to the high side. */
+    public static Heightfield steepUpper(RoofCorner corner) {
+        return Heightfield.fan(SLOPE, (x, z) -> clamp(2 * slope(corner, x, z) - 1));
+    }
+
+    private static double clamp(double value) {
+        return Math.max(0, Math.min(1, value));
+    }
+
     /** The shape of a roof block in a block state. */
     public static Shape shape(Heightfield heightfield, Side facing, boolean top) {
         Shape shape = heightfield.shape(BOTTOM, SIDE).facing(facing);

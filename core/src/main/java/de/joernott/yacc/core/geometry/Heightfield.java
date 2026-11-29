@@ -25,6 +25,35 @@ public final class Heightfield {
         return new Heightfield(List.of(pieces));
     }
 
+    /** A surface given as a function of the floor: y = height(x, z). */
+    @FunctionalInterface
+    public interface HeightFunction {
+        double height(double x, double z);
+    }
+
+    /** The center, the corners and the middles of the sides of the floor. */
+    private static final double[][] RING = {{0, 0}, {0.5, 0}, {1, 0}, {1, 0.5}, {1, 1}, {0.5, 1}, {0, 1}, {0, 0.5}};
+
+    /**
+     * A surface made of the 8 triangles between the center, the corners and the middles of the sides of the floor.
+     * The function must be flat within each of them, i.e. its creases lie on the diagonals and the middle lines of
+     * the floor. This holds for all roof shapes: they are minima and maxima of the distances to the sides, scaled and
+     * clamped at half and full heights.
+     */
+    public static Heightfield fan(String slot, HeightFunction function) {
+        List<Piece> pieces = new ArrayList<>();
+        for (int i = 0; i < RING.length; i++) {
+            double[] a = RING[i];
+            double[] b = RING[(i + 1) % RING.length];
+            pieces.add(Piece.through(
+                    slot,
+                    new double[] {0.5, function.height(0.5, 0.5), 0.5},
+                    new double[] {a[0], function.height(a[0], a[1]), a[1]},
+                    new double[] {b[0], function.height(b[0], b[1]), b[1]}));
+        }
+        return new Heightfield(pieces);
+    }
+
     /** The height of the surface at a point of the floor. */
     public double height(double x, double z) {
         for (Piece piece : pieces) {
