@@ -41,7 +41,7 @@ A task is done when
 | 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | ✅ |
 | 4 | Roof with window | Skylight roof with a translucent glass skin | ✅ |
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | ✅ |
-| 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | |
+| 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | |
 | 8 | Mixed corners | Corners where different roof types meet | |
 | 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
@@ -137,10 +137,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 6.1 | `core`: shapes of the steep roof lower half (slope from the front edge to the top at half depth) and upper half, with all corners and both `half` values. | |
-| 6.2 | Blocks `steep_roof_lower` and `steep_roof_upper`; corner detection that only combines matching halves. Placement helper: placing a lower half onto an upper half (or the other way round) aligns `facing`. | |
-| 6.3 | Block `steep_top_roof` with the shapes and rules of sprint 5. | |
-| 6.4 | Recipes, data generation, GameTests. | |
+| 6.1 | `core`: shapes of the steep roof lower half (slope from the front edge to the top at half depth) and upper half, with all corners and both `half` values. | ✅ |
+| 6.2 | Blocks `steep_roof_lower` and `steep_roof_upper`; corner detection that only combines matching halves. Placement helper: placing a lower half onto an upper half (or the other way round) aligns `facing`. | ✅ |
+| 6.3 | Block `steep_top_roof` with the shapes and rules of sprint 5. | ✅ |
+| 6.4 | Recipes, data generation, GameTests. | ✅ |
 
 ## Sprint 7: Wide roofs (2:1)
 
