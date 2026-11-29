@@ -34,6 +34,22 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
         return new Face(vertices, slot, cull);
     }
 
+    /**
+     * A face whose corners are put in the order that makes its normal point into the direction of {@code
+     * expected} (more or less), so that it is visible from there.
+     */
+    public static Face facing(String slot, Side cull, Vec3 expected, Vec3... corners) {
+        Face face = of(slot, cull, corners);
+        if (face.normal().dot(expected) >= 0) {
+            return face;
+        }
+        Vec3[] reversed = new Vec3[corners.length];
+        for (int i = 0; i < corners.length; i++) {
+            reversed[i] = corners[corners.length - 1 - i];
+        }
+        return of(slot, cull, reversed);
+    }
+
     /** The unit normal, pointing out of the block. */
     public Vec3 normal() {
         return normalOf(vertices);
