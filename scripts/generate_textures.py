@@ -38,14 +38,12 @@ def from_map(rows, palette):
 
 
 def copycat_base():
-    """The texture of empty skin slots: metal scaffolding, a riveted steel frame with crossed braces over a dark
-    background (task 9.10)."""
+    """The texture of empty skin slots: a wireframe of metal scaffolding, a riveted steel frame with crossed braces
+    (tasks 9.10, 9.11)."""
     outline = rgb("#3a3e43")
     frame_light = rgb("#c4c9ce")
     frame = rgb("#9ea4aa")
     frame_dark = rgb("#6c7278")
-    back = rgb("#2b2f34")
-    back_light = rgb("#34393f")
     brace = rgb("#8a9096")
     brace_light = rgb("#b2b8be")
     rivet = rgb("#e2e6ea")
@@ -66,8 +64,8 @@ def copycat_base():
             elif x == y + 1 or x == 14 - y:
                 pixel = brace
             else:
-                # A faint grid in the background, like the holes of a scaffolding plate
-                pixel = back_light if (x % 4 == 0 or y % 4 == 0) else back
+                # See-through between the frame and the braces: a wireframe like the copycats of Create (task 9.11)
+                pixel = None
             row.append(pixel)
         pixels.append(row)
     for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):

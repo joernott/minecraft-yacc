@@ -54,6 +54,8 @@ def main():
     write(assets / "models/block/copycat.json", {
         "parent": "minecraft:block/block",
         "textures": {"particle": "yacc:block/copycat_base"},
+        # The wireframe of empty skins is see-through, also on the items
+        "render_type": "minecraft:cutout",
     })
     for block, (_, _, count) in BLOCKS.items():
         write(assets / f"blockstates/{block}.json", {"variants": {"": {"model": "yacc:block/copycat"}}})

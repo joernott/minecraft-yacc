@@ -128,13 +128,31 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             if (face.cull() != cull) {
                 continue;
             }
-            Skin skin = skins.getOrDefault(face.slot(), Skin.EMPTY);
+            String slot = Face.skinSlot(face.slot());
+            boolean edge = Face.isEdge(face.slot());
+            Skin skin = skins.getOrDefault(slot, Skin.EMPTY);
             BlockState skinState = skin.blockState();
             if (renderType != null && renderType != renderType(skinState, rand)) {
                 continue;
             }
-            TexturedFace textured = TexturedFace.of(face, skin.rotation(), skin.alternate());
-            quads.add(bake(textured, skinState, slotIndex(slots, face.slot()), rand));
+            int index = slotIndex(slots, slot);
+            if (edge) {
+                // The edges of shingles and ridges always show the side texture, darker
+                TexturedFace textured = TexturedFace.of(face, skin.rotation(), false);
+                if (!textured.textureSide().isHorizontal()) {
+                    textured = new TexturedFace(face, textured.uvs(), Side.NORTH);
+                }
+                quads.add(bake(textured, skinState, index, rand, EDGE_SHADE));
+            } else {
+                quads.add(bake(TexturedFace.of(face, skin.rotation(), skin.alternate()), skinState, index, rand, 255));
+            }
+            if (skinState == null) {
+                // The wireframe of an empty slot is seen through: its faces are drawn from both sides
+                java.util.List<Vec3> corners = new java.util.ArrayList<>(face.positions());
+                java.util.Collections.reverse(corners);
+                Face back = Face.of(face.slot(), face.cull(), corners.toArray(Vec3[]::new));
+                quads.add(bake(TexturedFace.of(back, skin.rotation(), false), null, index, rand, 255));
+            }
         }
         return List.copyOf(quads);
     }
@@ -144,6 +162,8 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         Map<String, Skin> skins = skins(data);
         List<RenderType> types = new ArrayList<>();
         types.add(RenderType.solid());
+        // The wireframe of empty slots
+        types.add(RenderType.cutout());
         for (Skin skin : skins.values()) {
             types.add(renderType(skin.blockState(), rand));
         }
@@ -175,10 +195,10 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         return 0;
     }
 
-    /** The render type of a skin: the first chunk render type of its model; solid for empty slots. */
+    /** The render type of a skin: the first chunk render type of its model; cutout for the wireframe of empty slots. */
     private static RenderType renderType(@Nullable BlockState skin, RandomSource rand) {
         if (skin == null) {
-            return RenderType.solid();
+            return RenderType.cutout();
         }
         List<RenderType> types = modelOf(skin).getRenderTypes(skin, rand, ModelData.EMPTY).asList();
         return types.isEmpty() ? RenderType.solid() : types.get(0);
@@ -188,7 +208,11 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
     }
 
-    private BakedQuad bake(TexturedFace textured, @Nullable BlockState skin, int slotIndex, RandomSource rand) {
+    /** Brightness of the edges of shingles and ridges (255 is the normal brightness). */
+    private static final int EDGE_SHADE = 165;
+
+    private BakedQuad bake(
+            TexturedFace textured, @Nullable BlockState skin, int slotIndex, RandomSource rand, int brightness) {
         TextureAtlasSprite sprite = originalModel.getParticleIcon(ModelData.EMPTY);
         int tint = -1;
         if (skin != null) {
@@ -217,7 +241,7 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             Vec3 p = positions.get(corner);
             TexturedFace.Uv uv = textured.uvs().get(corner);
             builder.addVertex((float) p.x(), (float) p.y(), (float) p.z())
-                    .setColor(255, 255, 255, 255)
+                    .setColor(brightness, brightness, brightness, 255)
                     .setUv(sprite.getU((float) uv.u()), sprite.getV((float) uv.v()))
                     .setUv2(0, 0)
                     .setNormal((float) normal.x(), (float) normal.y(), (float) normal.z());
