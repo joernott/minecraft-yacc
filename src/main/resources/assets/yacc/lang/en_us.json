@@ -30,5 +30,8 @@
   "block.yacc.top_roof": "Top Roof",
   "block.yacc.steep_roof_lower": "Steep Roof, Lower Half",
   "block.yacc.steep_roof_upper": "Steep Roof, Upper Half",
-  "block.yacc.steep_top_roof": "Steep Top Roof"
+  "block.yacc.steep_top_roof": "Steep Top Roof",
+  "block.yacc.wide_roof_lower": "Wide Roof, Lower Half",
+  "block.yacc.wide_roof_upper": "Wide Roof, Upper Half",
+  "block.yacc.wide_top_roof": "Wide Top Roof"
 }

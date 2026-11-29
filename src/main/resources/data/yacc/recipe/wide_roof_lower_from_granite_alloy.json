@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "yacc:granite_alloy"
+  },
+  "result": {
+    "id": "yacc:wide_roof_lower",
+    "count": 2
+  }
+}

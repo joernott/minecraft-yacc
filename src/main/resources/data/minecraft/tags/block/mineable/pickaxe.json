@@ -6,6 +6,9 @@
     "yacc:top_roof",
     "yacc:steep_roof_lower",
     "yacc:steep_roof_upper",
-    "yacc:steep_top_roof"
+    "yacc:steep_top_roof",
+    "yacc:wide_roof_lower",
+    "yacc:wide_roof_upper",
+    "yacc:wide_top_roof"
   ]
 }

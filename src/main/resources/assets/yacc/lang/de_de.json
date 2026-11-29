@@ -30,5 +30,8 @@
   "block.yacc.top_roof": "Dachfirst",
   "block.yacc.steep_roof_lower": "Steildach, untere Hälfte",
   "block.yacc.steep_roof_upper": "Steildach, obere Hälfte",
-  "block.yacc.steep_top_roof": "Steildachfirst"
+  "block.yacc.steep_top_roof": "Steildachfirst",
+  "block.yacc.wide_roof_lower": "Flachdach, untere Hälfte",
+  "block.yacc.wide_roof_upper": "Flachdach, obere Hälfte",
+  "block.yacc.wide_top_roof": "Flachdachfirst"
 }
