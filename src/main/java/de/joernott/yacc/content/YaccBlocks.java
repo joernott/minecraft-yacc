@@ -6,7 +6,7 @@ import de.joernott.yacc.block.StackedRoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
 import de.joernott.yacc.block.TopRoofBlock;
 import de.joernott.yacc.block.WindowRoofBlock;
-import de.joernott.yacc.core.roof.RoofShapes;
+import de.joernott.yacc.core.roof.RoofProfile;
 import de.joernott.yacc.platform.Platform;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,18 +36,18 @@ public final class YaccBlocks {
 
     public static void register() {
         TEST_CUBE = copycat("test_cube", () -> new TestCubeBlock(copycatProperties()));
-        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), "roof", RoofShapes::roof));
+        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), RoofProfile.ROOF));
         WINDOW_ROOF = copycat("window_roof", () -> new WindowRoofBlock(copycatProperties()));
         TOP_ROOF = copycat("top_roof", () -> new TopRoofBlock(copycatProperties(), "roof", 1));
         STEEP_ROOF_LOWER = copycat("steep_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), "steep_lower", "steep_upper", false, true, RoofShapes::steepLower));
+                copycatProperties(), RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true));
         STEEP_ROOF_UPPER = copycat("steep_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), "steep_upper", "steep_lower", true, true, RoofShapes::steepUpper));
+                copycatProperties(), RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true));
         STEEP_TOP_ROOF = copycat("steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2));
         WIDE_ROOF_LOWER = copycat("wide_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), "wide_lower", "wide_upper", false, false, RoofShapes::wideLower));
+                copycatProperties(), RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false));
         WIDE_ROOF_UPPER = copycat("wide_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), "wide_upper", "wide_lower", true, false, RoofShapes::wideUpper));
+                copycatProperties(), RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false));
         WIDE_TOP_ROOF = copycat(
                 "wide_top_roof", () -> new TopRoofBlock(copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5));
     }

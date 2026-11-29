@@ -16,7 +16,7 @@ public class WindowRoofBlock extends RoofBlock {
     private static final Shape SHAPE_NORTH = RoofShapes.windowRoof();
 
     public WindowRoofBlock(Properties properties) {
-        super(properties, "roof", RoofShapes::roof);
+        super(properties, de.joernott.yacc.core.roof.RoofProfile.ROOF);
     }
 
     @Override
