@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Writes the textures of yacc as 16 x 16 PNG files (pixel art drawn in code, no image library needed).
+
+Usage: py scripts/generate_textures.py
+"""
+import struct
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEXTURES = ROOT / "src/main/resources/assets/yacc/textures"
+
+
+def png(path, pixels):
+    """Writes 16 rows of 16 RGBA tuples (None = transparent) as PNG."""
+    raw = b""
+    for row in pixels:
+        raw += b"\x00"
+        for pixel in row:
+            raw += bytes(pixel if pixel is not None else (0, 0, 0, 0))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    header = struct.pack(">IIBBBBB", len(pixels[0]), len(pixels), 8, 6, 0, 0, 0)
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def rgb(hex_color, alpha=255):
+    value = int(hex_color.lstrip("#"), 16)
+    return (value >> 16 & 0xFF, value >> 8 & 0xFF, value & 0xFF, alpha)
+
+
+def from_map(rows, palette):
+    return [[palette[c] for c in row] for row in rows]
+
+
+def copycat_base():
+    """The neutral texture of empty skin slots: a light frame with a diagonal brace."""
+    dark, light, fill, brace = rgb("#5c4a3a"), rgb("#d8c2a2"), rgb("#b89c78"), rgb("#8a6f52")
+    pixels = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                row.append(dark)
+            elif x in (1, 14) or y in (1, 14):
+                row.append(light)
+            elif x == y or x == 15 - y:
+                row.append(brace)
+            else:
+                row.append(fill)
+        pixels.append(row)
+    return pixels
+
+
+def wrench():
+    rows = [
+        "................",
+        "...........oo...",
+        "..........o..o..",
+        "..........o.o...",
+        ".........ooo....",
+        "........oxo.....",
+        ".......oxo......",
+        "......oxo.......",
+        ".....oxo........",
+        "....oxo.........",
+        "...ccc..........",
+        "..cccc..........",
+        "..ccc...........",
+        "..c.............",
+        "................",
+        "................",
+    ]
+    return from_map(rows, {".": None, "o": rgb("#9a9a9a"), "x": rgb("#d0d0d0"), "c": rgb("#c26a3d")})
+
+
+def ingot(light, mid, dark):
+    rows = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "......llllll....",
+        ".....lmmmmmmd...",
+        "....lmmmmmmmd...",
+        "...lmmmmmmmdd...",
+        "..lmmmmmmmdd....",
+        "..ldddddddd.....",
+        "...dddddddd.....",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]
+    return from_map(rows, {".": None, "l": rgb(light), "m": rgb(mid), "d": rgb(dark)})
+
+
+def nugget():
+    rows = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "......lll.......",
+        ".....lmmmd......",
+        "....lmmmmmd.....",
+        "....lmmmmmd.....",
+        ".....dmmmd......",
+        "......ddd.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]
+    return from_map(rows, {".": None, "l": rgb("#f3a27b"), "m": rgb("#c26a3d"), "d": rgb("#7d3a1e")})
+
+
+def main():
+    png(TEXTURES / "block/copycat_base.png", copycat_base())
+    png(TEXTURES / "item/wrench.png", wrench())
+    png(TEXTURES / "item/granite_alloy.png", ingot("#d9a08a", "#a8705c", "#6e4436"))
+    png(TEXTURES / "item/stone_alloy.png", ingot("#d6d6d6", "#a0a0a0", "#646464"))
+    png(TEXTURES / "item/copper_nugget.png", nugget())
+
+
+if __name__ == "__main__":
+    main()

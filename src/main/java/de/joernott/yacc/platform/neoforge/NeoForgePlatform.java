@@ -105,6 +105,37 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity>
+            net.minecraft.world.level.block.entity.BlockEntityType<T> blockEntityType(
+                    java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T>
+                            factory,
+                    net.minecraft.world.level.block.Block... blocks) {
+        return net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(factory::apply, blocks)
+                .build(null);
+    }
+
+    @Override
+    public void setDynamicLight(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int light) {
+        net.neoforged.neoforge.common.world.AuxiliaryLightManager manager = level.getAuxLightManager(pos);
+        if (manager == null || manager.getLightAt(pos) == light) {
+            return;
+        }
+        manager.setLightAt(pos, light);
+        level.getChunkSource().getLightEngine().checkBlock(pos);
+    }
+
+    @Override
+    public int dynamicLight(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        net.neoforged.neoforge.common.world.AuxiliaryLightManager manager = level.getAuxLightManager(pos);
+        return manager == null ? 0 : manager.getLightAt(pos);
+    }
+
+    @Override
+    public void refreshModel(net.minecraft.world.level.block.entity.BlockEntity entity) {
+        entity.requestModelDataUpdate();
+    }
+
+    @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, CompoundTag data) {
         player.openMenu(provider, buffer -> buffer.writeNbt(data));
     }

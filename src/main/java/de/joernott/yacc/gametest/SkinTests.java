@@ -1,0 +1,217 @@
+package de.joernott.yacc.gametest;
+
+import de.joernott.yacc.Yacc;
+import de.joernott.yacc.blockentity.CopycatBlockEntity;
+import de.joernott.yacc.content.YaccBlocks;
+import de.joernott.yacc.content.YaccItems;
+import de.joernott.yacc.core.config.YaccConfig;
+import de.joernott.yacc.core.skin.SkinSlot;
+import de.joernott.yacc.skin.Skin;
+import de.joernott.yacc.skin.SkinActions;
+import de.joernott.yacc.skin.SkinRules;
+import de.joernott.yacc.skin.YaccInteractions;
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.UncheckedIOException;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** GameTests of the copycat framework (sprint 2), on the test cube. */
+public final class SkinTests {
+    private static final BlockPos CUBE = new BlockPos(1, 1, 1);
+
+    private SkinTests() {}
+
+    public static void fullBlocksAreAllowedAsSkins(GameTestHelper helper) {
+        helper.assertTrue(SkinRules.isAllowed(Blocks.STONE, SkinSlot.Kind.NORMAL), "stone");
+        helper.assertTrue(SkinRules.isAllowed(Blocks.OAK_LOG, SkinSlot.Kind.NORMAL), "oak log");
+        helper.assertTrue(SkinRules.isAllowed(Blocks.GLOWSTONE, SkinSlot.Kind.NORMAL), "glowstone");
+        helper.assertTrue(SkinRules.isAllowed(Blocks.GLASS, SkinSlot.Kind.GLASS), "glass");
+        helper.assertFalse(SkinRules.isAllowed(Blocks.CHEST, SkinSlot.Kind.NORMAL), "chest has a block entity");
+        helper.assertFalse(SkinRules.isAllowed(Blocks.OAK_SLAB, SkinSlot.Kind.NORMAL), "slab is not full");
+        helper.assertFalse(SkinRules.isAllowed(Blocks.GLASS_PANE, SkinSlot.Kind.NORMAL), "pane in a normal slot");
+        helper.assertTrue(SkinRules.isAllowed(Blocks.GLASS_PANE, SkinSlot.Kind.GLASS), "pane in a glass slot");
+        helper.assertFalse(SkinRules.isAllowed(YaccBlocks.TEST_CUBE.get(), SkinSlot.Kind.NORMAL), "yacc block");
+        helper.assertFalse(SkinRules.isAllowed(new ItemStack(Items.STICK), SkinSlot.Kind.NORMAL), "not a block");
+        helper.succeed();
+    }
+
+    public static void configurationChangesTheAllowedSkins(GameTestHelper helper) {
+        YaccConfig original = Yacc.config();
+        try {
+            Yacc.useConfig(config("skinBlacklist=minecraft:stone,#minecraft:logs\nskinWhitelist=oak_slab\n"));
+            helper.assertFalse(SkinRules.isAllowed(Blocks.STONE, SkinSlot.Kind.NORMAL), "blacklisted stone");
+            helper.assertFalse(SkinRules.isAllowed(Blocks.OAK_LOG, SkinSlot.Kind.NORMAL), "blacklisted tag");
+            helper.assertTrue(SkinRules.isAllowed(Blocks.OAK_SLAB, SkinSlot.Kind.NORMAL), "whitelisted slab");
+            helper.assertTrue(SkinRules.isAllowed(Blocks.DIRT, SkinSlot.Kind.NORMAL), "dirt");
+        } finally {
+            Yacc.useConfig(original);
+        }
+        helper.succeed();
+    }
+
+    public static void rightClickWithABlockAppliesTheSkinOfTheFace(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 3));
+        BlockPos pos = helper.absolutePos(CUBE);
+        // The cube faces north: the top face is the slot "up"
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        helper.assertTrue(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "The skin was not applied");
+        helper.assertTrue(cube.skin("up").item().is(Items.STONE), "The top has no stone skin");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2, "One stone was not used");
+        // The same skin again: the block is placed normally instead
+        helper.assertFalse(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "The same skin was applied twice");
+        // Another skin replaces it and gives the old item back
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+        SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top);
+        helper.assertTrue(cube.skin("up").item().is(Items.DIRT), "The top has no dirt skin");
+        helper.assertTrue(player.getInventory().countItem(Items.STONE) == 1, "The stone was not given back");
+        // A chest is not allowed
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHEST));
+        helper.assertFalse(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "A chest was applied");
+        helper.succeed();
+    }
+
+    public static void slotsTurnWithTheBlock(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        BlockPos pos = helper.absolutePos(CUBE);
+        helper.getLevel().setBlock(
+                pos,
+                helper.getLevel().getBlockState(pos).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST),
+                3);
+        BlockHitResult east = new BlockHitResult(Vec3.atCenterOf(pos).add(0.5, 0, 0), Direction.EAST, pos, false);
+        helper.assertTrue(
+                SkinActions.slotAt(helper.getLevel(), pos, east).orElseThrow().id().equals("north"),
+                "The front of a cube facing east is not its east side");
+        helper.assertTrue(cube.slots().size() == 6, "The cube has not six slots");
+        helper.succeed();
+    }
+
+    public static void texturesAndBlocksRotate(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        BlockPos pos = helper.absolutePos(CUBE);
+        cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.OAK_LOG)));
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        SkinActions.rotateTexture(helper.getLevel(), pos, top);
+        SkinActions.rotateTexture(helper.getLevel(), pos, top);
+        helper.assertTrue(cube.skin("up").rotation() == 2, "The texture was not rotated twice");
+        Direction before = helper.getLevel().getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING);
+        SkinActions.rotateBlock(helper.getLevel(), pos);
+        Direction after = helper.getLevel().getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING);
+        helper.assertTrue(after == before.getClockWise(), "The block was not turned");
+        helper.assertTrue(
+                ((CopycatBlockEntity) helper.getLevel().getBlockEntity(pos)).skin("up").rotation() == 2,
+                "Turning the block lost the skins");
+        helper.succeed();
+    }
+
+    public static void wrenchesRotate(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        BlockPos pos = helper.absolutePos(CUBE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YaccItems.WRENCH.get()));
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        helper.assertTrue(
+                YaccInteractions.rightClick(player, helper.getLevel(), pos, InteractionHand.MAIN_HAND, top),
+                "The wrench was not used");
+        helper.assertTrue(cube.skin("up").rotation() == 1, "The wrench didn't rotate the texture");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        helper.assertFalse(
+                YaccInteractions.rightClick(player, helper.getLevel(), pos, InteractionHand.MAIN_HAND, top),
+                "A stick works like a wrench");
+        helper.succeed();
+    }
+
+    public static void brokenBlockDropsItsSkins(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        cube.setSkin("north", Skin.EMPTY.withItem(new ItemStack(Items.BRICKS)));
+        cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.DIRT)));
+        helper.destroyBlock(CUBE);
+        helper.assertItemEntityPresent(Items.BRICKS, CUBE, 2);
+        helper.assertItemEntityPresent(Items.DIRT, CUBE, 2);
+        helper.succeed();
+    }
+
+    public static void dialogOnlyAcceptsAllowedSkins(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        helper.assertTrue(cube.canPlaceItem(0, new ItemStack(Items.STONE)), "stone");
+        helper.assertFalse(cube.canPlaceItem(0, new ItemStack(Items.CHEST)), "chest");
+        helper.assertFalse(cube.canPlaceItem(6, new ItemStack(Items.STONE)), "slot 6 of six slots");
+        helper.assertTrue(cube.getMaxStackSize() == 1, "more than one item per slot");
+        cube.setItem(1, new ItemStack(Items.STONE, 5));
+        helper.assertTrue(cube.getItem(1).getCount() == 1, "a slot holds more than one item");
+        helper.succeed();
+    }
+
+    public static void skinsAreSaved(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        cube.setSkin("west", new Skin(new ItemStack(Items.OAK_LOG), 3, true));
+        var tag = cube.saveWithoutMetadata(helper.getLevel().registryAccess());
+        CopycatBlockEntity copy = new CopycatBlockEntity(cube.getBlockPos(), cube.getBlockState());
+        copy.loadWithComponents(tag, helper.getLevel().registryAccess());
+        Skin skin = copy.skin("west");
+        helper.assertTrue(skin.item().is(Items.OAK_LOG) && skin.rotation() == 3 && skin.alternate(), "lost: " + skin);
+        helper.succeed();
+    }
+
+    public static void glowingSkinsEmitLight(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.GLOWSTONE)));
+        BlockPos above = helper.absolutePos(CUBE.above());
+        helper.succeedWhen(() -> helper.assertTrue(
+                helper.getLevel().getBrightness(LightLayer.BLOCK, above) == 14,
+                "Block light above the cube: " + helper.getLevel().getBrightness(LightLayer.BLOCK, above)));
+    }
+
+    public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {
+        for (String recipe : java.util.List.of(
+                "granite_alloy", "stone_alloy", "wrench", "copper_nugget", "copper_ingot_from_nuggets")) {
+            helper.assertTrue(
+                    helper.getLevel().getRecipeManager().byKey(Yacc.id(recipe)).isPresent(),
+                    "Recipe yacc:" + recipe + " is missing");
+        }
+        helper.assertTrue(
+                new ItemStack(YaccItems.COPPER_NUGGET.get())
+                        .is(net.minecraft.tags.TagKey.create(
+                                net.minecraft.core.registries.Registries.ITEM,
+                                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "nuggets/copper"))),
+                "The copper nugget is not in c:nuggets/copper");
+        helper.assertTrue(
+                new ItemStack(YaccItems.WRENCH.get()).is(de.joernott.yacc.content.YaccTags.WRENCHES),
+                "The wrench is not in c:tools/wrench");
+        helper.succeed();
+    }
+
+    private static CopycatBlockEntity placeCube(GameTestHelper helper) {
+        helper.setBlock(CUBE, YaccBlocks.TEST_CUBE.get().defaultBlockState());
+        return (CopycatBlockEntity) helper.getBlockEntity(CUBE);
+    }
+
+    private static YaccConfig config(String text) {
+        YaccConfig config = YaccConfig.defaults();
+        try {
+            config.read(new StringReader(text));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return config;
+    }
+}

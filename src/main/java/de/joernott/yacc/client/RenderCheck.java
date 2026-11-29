@@ -1,0 +1,154 @@
+package de.joernott.yacc.client;
+
+import de.joernott.yacc.Yacc;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+/**
+ * A development tool to look at the rendering of the blocks without a person at the computer: with the system
+ * property {@code yacc.renderCheck=<script>} (Gradle: {@code ./gradlew :1.21.1-neoforge:runRenderCheck}), the
+ * client creates a new flat creative world, runs the lines of the script and quits. The screenshots are in
+ * {@code run/neoforge-rendercheck/screenshots}.
+ *
+ * <p>With the Gradle property {@code renderServer=<host:port>}, the client joins that server instead, e.g. the
+ * test server on the VM, so that the blocks are checked on a dedicated server.
+ *
+ * <p>Script lines: {@code /<command>} runs a command as the player; {@code wait <ticks>}; {@code screenshot
+ * <name>}; {@code quit}. Empty lines and lines starting with {@code #} are ignored. The script ends with quit.
+ */
+public final class RenderCheck {
+    private static final String WORLD = "yacc-rendercheck";
+    private static final int START_TICKS = 60;
+
+    private static Deque<String> lines;
+    private static boolean worldRequested;
+    private static int waitTicks = START_TICKS;
+
+    private RenderCheck() {}
+
+    /**
+     * True if the client connects to a server ({@code --quickPlayMultiplayer}, Gradle property
+     * {@code renderServer}) instead of creating a world. The player must be an operator there.
+     */
+    private static boolean multiplayer() {
+        return Boolean.getBoolean("yacc.renderCheck.multiplayer");
+    }
+
+    /** True if the client runs a render check. */
+    public static boolean enabled() {
+        return lines != null;
+    }
+
+    /** Reads the script named by the system property, if it is set. */
+    public static void init() {
+        String script = System.getProperty("yacc.renderCheck", "");
+        if (script.isBlank()) {
+            return;
+        }
+        try {
+            lines = new ArrayDeque<>(Files.readAllLines(Path.of(script)));
+            lines.add("quit");
+            Yacc.LOGGER.info("Render check with {} lines from {}", lines.size(), script);
+        } catch (IOException e) {
+            Yacc.LOGGER.error("Can't read the render check script {}", script, e);
+        }
+    }
+
+    /** Called at the end of every client tick. */
+    public static void tick(Minecraft minecraft) {
+        if (lines == null) {
+            return;
+        }
+        if (minecraft.level == null || minecraft.player == null) {
+            if (!worldRequested
+                    && !multiplayer()
+                    && (minecraft.screen instanceof TitleScreen
+                            || minecraft.screen
+                                    instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) {
+                minecraft.options.onboardAccessibility = false;
+                minecraft.options.save();
+                worldRequested = true;
+                createWorld(minecraft);
+            }
+            return;
+        }
+        minecraft.options.hideGui = true;
+        // Creative players stay where the script puts them
+        if (minecraft.player.getAbilities().mayfly && !minecraft.player.getAbilities().flying) {
+            minecraft.player.getAbilities().flying = true;
+            minecraft.player.onUpdateAbilities();
+        }
+        if (waitTicks > 0) {
+            waitTicks--;
+            return;
+        }
+        while (!lines.isEmpty()) {
+            String line = lines.poll().trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            Yacc.LOGGER.info("Render check: {}", line);
+            if (line.startsWith("/")) {
+                minecraft.player.connection.sendCommand(line.substring(1));
+                waitTicks = 2;
+            } else if (line.startsWith("wait ")) {
+                waitTicks = Integer.parseInt(line.substring(5).trim());
+            } else if (line.startsWith("screenshot ")) {
+                String name = line.substring(11).trim() + ".png";
+                Screenshot.grab(minecraft.gameDirectory, name, minecraft.getMainRenderTarget(), message -> Yacc.LOGGER
+                        .info("Render check: {}", message.getString()));
+                waitTicks = 5;
+            } else if (line.equals("quit")) {
+                lines = null;
+                minecraft.stop();
+            } else {
+                Yacc.LOGGER.warn("Render check: unknown line {}", line);
+            }
+            return;
+        }
+    }
+
+    private static void createWorld(Minecraft minecraft) {
+        Path saves = minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+        try {
+            if (Files.exists(saves)) {
+                try (var paths = Files.walk(saves)) {
+                    paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+                }
+            }
+        } catch (IOException e) {
+            Yacc.LOGGER.warn("Can't delete the old render check world", e);
+        }
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        LevelSettings settings = new LevelSettings(
+                WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
+        minecraft.createWorldOpenFlows()
+                .createFreshLevel(
+                        WORLD,
+                        settings,
+                        new WorldOptions(1L, false, false),
+                        registries -> registries
+                                .registryOrThrow(Registries.WORLD_PRESET)
+                                .getHolderOrThrow(WorldPresets.FLAT)
+                                .value()
+                                .createWorldDimensions(),
+                        new TitleScreen());
+    }
+}

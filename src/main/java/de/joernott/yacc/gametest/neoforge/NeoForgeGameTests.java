@@ -2,6 +2,7 @@ package de.joernott.yacc.gametest.neoforge;
 
 //? if neoforge {
 import de.joernott.yacc.Yacc;
+import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,6 +16,85 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void modIsInitialized(GameTestHelper helper) {
         SmokeTests.modIsInitialized(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void fullBlocksAreAllowedAsSkins(GameTestHelper helper) {
+        SkinTests.fullBlocksAreAllowedAsSkins(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void configurationChangesTheAllowedSkins(GameTestHelper helper) {
+        SkinTests.configurationChangesTheAllowedSkins(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void rightClickWithABlockAppliesTheSkinOfTheFace(GameTestHelper helper) {
+        SkinTests.rightClickWithABlockAppliesTheSkinOfTheFace(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void slotsTurnWithTheBlock(GameTestHelper helper) {
+        SkinTests.slotsTurnWithTheBlock(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void texturesAndBlocksRotate(GameTestHelper helper) {
+        SkinTests.texturesAndBlocksRotate(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void wrenchesRotate(GameTestHelper helper) {
+        SkinTests.wrenchesRotate(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void brokenBlockDropsItsSkins(GameTestHelper helper) {
+        SkinTests.brokenBlockDropsItsSkins(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void dialogOnlyAcceptsAllowedSkins(GameTestHelper helper) {
+        SkinTests.dialogOnlyAcceptsAllowedSkins(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void skinsAreSaved(GameTestHelper helper) {
+        SkinTests.skinsAreSaved(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void glowingSkinsEmitLight(GameTestHelper helper) {
+        SkinTests.glowingSkinsEmitLight(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {
+        SkinTests.alloyAndWrenchRecipesExist(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void configConditionFollowsTheConfiguration(GameTestHelper helper) {
+        var original = Yacc.config();
+        try {
+            var config = de.joernott.yacc.core.config.YaccConfig.defaults();
+            config.read(new java.io.StringReader("enableWrench=false\n"));
+            Yacc.useConfig(config);
+            helper.assertFalse(
+                    new de.joernott.yacc.platform.neoforge.ConfigCondition("enableWrench").test(null),
+                    "enableWrench=false");
+            helper.assertTrue(
+                    new de.joernott.yacc.platform.neoforge.ConfigCondition("enableStoneAlloy").test(null),
+                    "enableStoneAlloy");
+            helper.assertFalse(
+                    new de.joernott.yacc.platform.neoforge.ConfigCondition("maxDoorSize").test(null),
+                    "not a boolean option");
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } finally {
+            Yacc.useConfig(original);
+        }
+        helper.succeed();
     }
 }
 //?}

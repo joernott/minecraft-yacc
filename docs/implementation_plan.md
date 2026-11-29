@@ -37,7 +37,7 @@ A task is done when
 |---|---|---|:---:|
 | 0 | Concept and plan | Reviewed concept, implementation plan, answered questions, development environment plan | ✅ |
 | 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | ✅ |
-| 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | |
+| 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | ✅ |
 | 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | |
 | 4 | Roof with window | Skylight roof with a translucent glass skin | |
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | |
@@ -84,17 +84,17 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 2.1 | `core`: face model. A shape is a list of faces (polygon, normal, skin slot ID, cull direction). UV projection of a face onto the texture of a skin block, texture rotation in 90° steps, choice of the skin's side or top texture. Unit tests. | |
-| 2.2 | `core`: collision and outline boxes from a shape (stepped approximation of slopes, 1/8 block). Unit tests. | |
-| 2.3 | Block entity `CopycatBlockEntity`: named skin slots (item stack, rotation, texture choice), saving, sync to the client (update packet, `ModelData`), re-render on change. | |
-| 2.4 | Skin rules: full-cube blocks without block entity, tags `yacc:skin_whitelist` and `yacc:skin_blacklist`, configuration options `skinWhitelist` and `skinBlacklist`, extra rules per slot type (glass slot, door slot). | |
-| 2.5 | Dialog: shift-right-click with an empty hand opens a menu with one slot per skin, shown with its name, a control for `facing`, and rotation and texture choice per slot. Server-side validation. | |
-| 2.6 | Interaction in the world: right-click a face with a block puts a skin into the slot of that face; shift-left-click with an empty hand rotates the texture of the clicked face without breaking the block. Finding the slot of the clicked face via `core`. | |
-| 2.7 | Wrenches: every item in `c:tools/wrench` rotates the texture of a face (right-click) or the block (shift-right-click). The yacc wrench with recipe, hidden and without recipe when `enableWrench` is off. | |
-| 2.8 | Rendering: dynamic baked model (`IDynamicBakedModel`) that reads the skins from the `ModelData`, takes sprite and tint of the skin block's quads and builds the faces of the shape from `core`. Tint via a block color handler, ambient occlusion, face culling between yacc blocks and full blocks, the neutral texture for empty slots. | |
-| 2.9 | Light from skins (`lightFromSkins`), drops of the block and all skins, Ctrl + pick block keeps the skins. | |
-| 2.10 | Alloys: granite alloy and stone alloy with their shapeless recipes, the copper nugget (for 1.21.1) and the tag `c:nuggets/copper`; recipe conditions for `enableGraniteAlloy` and `enableStoneAlloy` and for the presence of Create (andesite alloy). The stonecutter recipes of the blocks are added in the sprints of the blocks. | |
-| 2.11 | GameTests: skin rules, drops, dialog validation, wrench; manual test on the VM server with a client. | |
+| 2.1 | `core`: face model. A shape is a list of faces (polygon, normal, skin slot ID, cull direction). UV projection of a face onto the texture of a skin block, texture rotation in 90° steps, choice of the skin's side or top texture. Unit tests. | ✅ |
+| 2.2 | `core`: collision and outline boxes from a shape (stepped approximation of slopes, 1/8 block). Unit tests. | ✅ |
+| 2.3 | Block entity `CopycatBlockEntity`: named skin slots (item stack, rotation, texture choice), saving, sync to the client (update packet, `ModelData`), re-render on change. | ✅ |
+| 2.4 | Skin rules: full-cube blocks without block entity, tags `yacc:skin_whitelist` and `yacc:skin_blacklist`, configuration options `skinWhitelist` and `skinBlacklist`, extra rules per slot type (glass slot, door slot). | ✅ |
+| 2.5 | Dialog: shift-right-click with an empty hand opens a menu with one slot per skin, shown with its name, a control for `facing`, and rotation and texture choice per slot. Server-side validation. | ✅ |
+| 2.6 | Interaction in the world: right-click a face with a block puts a skin into the slot of that face; shift-left-click with an empty hand rotates the texture of the clicked face without breaking the block. Finding the slot of the clicked face via `core`. | ✅ |
+| 2.7 | Wrenches: every item in `c:tools/wrench` rotates the texture of a face (right-click) or the block (shift-right-click). The yacc wrench with recipe, hidden and without recipe when `enableWrench` is off. | ✅ |
+| 2.8 | Rendering: dynamic baked model (`IDynamicBakedModel`) that reads the skins from the `ModelData`, takes sprite and tint of the skin block's quads and builds the faces of the shape from `core`. Tint via a block color handler, ambient occlusion, face culling between yacc blocks and full blocks, the neutral texture for empty slots. | ✅ |
+| 2.9 | Light from skins (`lightFromSkins`), drops of the block and all skins, Ctrl + pick block keeps the skins. | ✅ |
+| 2.10 | Alloys: granite alloy and stone alloy with their shapeless recipes, the copper nugget (for 1.21.1) and the tag `c:nuggets/copper`; recipe conditions for `enableGraniteAlloy` and `enableStoneAlloy` and for the presence of Create (andesite alloy). The stonecutter recipes of the blocks are added in the sprints of the blocks. | ✅ |
+| 2.11 | GameTests: skin rules, drops, dialog validation, wrench; manual test on the VM server with a client. | ✅ |
 
 ## Sprint 3: 45° roof
 

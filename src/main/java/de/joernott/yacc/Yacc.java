@@ -1,6 +1,10 @@
 package de.joernott.yacc;
 
+import de.joernott.yacc.content.YaccBlockEntities;
+import de.joernott.yacc.content.YaccBlocks;
 import de.joernott.yacc.content.YaccCreativeTab;
+import de.joernott.yacc.content.YaccItems;
+import de.joernott.yacc.content.YaccMenus;
 import de.joernott.yacc.core.config.YaccConfig;
 import de.joernott.yacc.platform.Platform;
 import java.io.IOException;
@@ -24,11 +28,20 @@ public final class Yacc {
         LOGGER.info("yacc {} for Minecraft {} on {}", VERSION, MINECRAFT, Platform.INSTANCE.loaderName());
         config = loadConfig();
         YaccCreativeTab.register();
+        YaccBlocks.register();
+        YaccBlockEntities.register();
+        YaccItems.register();
+        YaccMenus.register();
     }
 
     /** The configuration of the mod. */
     public static YaccConfig config() {
         return config;
+    }
+
+    /** Replaces the configuration. Only for GameTests, which try other settings and restore the original. */
+    public static void useConfig(YaccConfig newConfig) {
+        config = newConfig;
     }
 
     /** An identifier in the namespace of the mod. */

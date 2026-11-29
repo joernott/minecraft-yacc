@@ -109,6 +109,9 @@ for i in "${!services[@]}"; do
         status=1
     fi
 
+    # The development client (user name Tester1, offline UUID) may run commands, e.g. the render check
+    rcon "$service" op Tester1 >/dev/null
+
     if grep -q "yacc.properties" <<<"$("${COMPOSE[@]}" exec -T "$service" ls /data/config 2>&1)"; then
         echo "configuration file written"
     else

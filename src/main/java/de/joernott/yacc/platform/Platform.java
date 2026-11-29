@@ -73,6 +73,25 @@ public interface Platform {
     /** Opens a menu for a player and sends the data to the client menu. */
     void openMenu(ServerPlayer player, MenuProvider provider, CompoundTag data);
 
+    /** Creates the type of a block entity of some blocks. */
+    <T extends net.minecraft.world.level.block.entity.BlockEntity>
+            net.minecraft.world.level.block.entity.BlockEntityType<T> blockEntityType(
+                    java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T>
+                            factory,
+                    net.minecraft.world.level.block.Block... blocks);
+
+    /**
+     * Sets the light that the block at {@code pos} emits, for blocks whose light depends on their block entity
+     * (light from skins), and updates the light around it.
+     */
+    void setDynamicLight(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int light);
+
+    /** The light set with {@link #setDynamicLight}, or 0. */
+    int dynamicLight(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos);
+
+    /** On the client: the block entity's model data changed, the block must be rendered again. */
+    void refreshModel(net.minecraft.world.level.block.entity.BlockEntity entity);
+
     /** Creates the client side of a menu from the data sent by the server. */
     @FunctionalInterface
     interface MenuFactory<T extends AbstractContainerMenu> {

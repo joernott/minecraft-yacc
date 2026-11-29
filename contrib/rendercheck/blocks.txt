@@ -1,0 +1,18 @@
+# Render check of the copycat framework (sprint 2): test cubes with different skins.
+# ./gradlew :1.21.1-neoforge:runRenderCheck, screenshots in run/neoforge-rendercheck/screenshots
+/time set noon
+/setblock -4 -60 0 yacc:test_cube
+/setblock -2 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:grass_block",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:1b},up:{item:{id:"minecraft:glowstone",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b}}}
+/setblock 2 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:stone_bricks",count:1},rotation:1,alternate:0b},up:{item:{id:"minecraft:oak_leaves",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}}}
+/setblock 4 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:red_stained_glass",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:diamond_block",count:1},rotation:0,alternate:0b}}}
+/setblock 6 -60 0 yacc:test_cube[facing=east]{skins:{north:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},east:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:oak_log",count:1},rotation:1,alternate:0b}}}
+/tp @s 1.5 -58.4 -5.5 0 20
+wait 60
+screenshot sprint2-front
+/tp @s -6.5 -58 -3.5 -65 20
+wait 40
+screenshot sprint2-side
+/tp @s 1 -52 -6 0 55
+wait 40
+screenshot sprint2-top
