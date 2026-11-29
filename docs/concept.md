@@ -60,7 +60,17 @@ The roof blocks are:
 
 When a roof block is placed in a corner, it changes to the matching inner or outer corner, like stairs do. The corner is the block state `shape` (`straight`, `inner_left`, `inner_right`, `outer_left`, `outer_right`) of each roof block, so each roof type has a single item.
 
-Corners also work where **different roof types** meet, e.g. a steep roof against a 45° roof, or a 45° roof against a wide roof. Current roof mods lack this, so mixed corners are part of the first release. The mixed corner shapes are block states of the involved roof blocks as well. Their exact list is worked out in the sprint that implements them.
+Corners also work where **different roof types** meet, e.g. a steep roof against a 45° roof, or a 45° roof against a wide roof. Current roof mods lack this, so mixed corners are part of the first release.
+
+Every roof block has a height profile along its slope: the 45° roof rises from 0 to 1, the lower half of the steep roof reaches 1 at half depth, its upper half starts there, the lower half of the wide roof rises to 0.5 and its upper half from 0.5 to 1. A corner joins the profile of the block with the profile of the roof on the other side of the corner: an outer corner is the lower of both, an inner corner the higher. The block state property `partner` stores the other profile.
+
+| Blocks | Corners with |
+|---|---|
+| Roof, steep roof lower half, wide roof lower half (and the roof with window as a neighbour) | each other: the parts at the eaves of all roof types form mixed corners |
+| Steep roof upper half | only steep roof upper halves |
+| Wide roof upper half | only wide roof upper halves |
+
+Upper halves form no mixed corners: they start above the eaves, so they never meet a roof of another type at the same height in a corner.
 
 ### Shape of top roofs
 
