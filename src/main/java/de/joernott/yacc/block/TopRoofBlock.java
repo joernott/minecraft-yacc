@@ -37,6 +37,8 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    /** True if the cap sits at the height of roofs that end at half height (the wide roof) and starts there. */
+    public static final BooleanProperty RAISED = BooleanProperty.create("raised");
     public static final Map<Direction, BooleanProperty> SLOPES = Map.of(
             Direction.NORTH, BlockStateProperties.NORTH,
             Direction.EAST, BlockStateProperties.EAST,
@@ -45,16 +47,32 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     private final String family;
     private final double pitch;
+    private final String raisedFamily;
+    private final double raisedBase;
 
     /**
-     * @param family the roofs that lead up to this cap
+     * @param family the roofs around the block below that lead up to this cap
      * @param pitch the height the roofs gain per block (1 for the 45° roof)
      */
     public TopRoofBlock(Properties properties, String family, double pitch) {
+        this(properties, family, pitch, null, 0);
+    }
+
+    /**
+     * @param raisedFamily roofs next to the cap at the same height that lead up to it, or null
+     * @param raisedBase the height at which these roofs end (and the raised cap starts)
+     */
+    public TopRoofBlock(Properties properties, String family, double pitch, String raisedFamily, double raisedBase) {
         super(properties);
         this.family = family;
         this.pitch = pitch;
-        BlockState state = stateDefinition.any().setValue(HALF, Half.BOTTOM).setValue(WATERLOGGED, false);
+        this.raisedFamily = raisedFamily;
+        this.raisedBase = raisedBase;
+        BlockState state = stateDefinition
+                .any()
+                .setValue(HALF, Half.BOTTOM)
+                .setValue(WATERLOGGED, false)
+                .setValue(RAISED, false);
         for (BooleanProperty slope : SLOPES.values()) {
             state = state.setValue(slope, false);
         }
@@ -63,7 +81,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF, WATERLOGGED);
+        builder.add(HALF, WATERLOGGED, RAISED);
         SLOPES.values().forEach(builder::add);
     }
 
@@ -80,7 +98,8 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
                 slopes.add(Side.values()[direction.ordinal()]);
             }
         });
-        Shape shape = TopRoofShapes.cap(slopes, pitch, 0).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        double base = state.getValue(RAISED) ? raisedBase : 0;
+        Shape shape = TopRoofShapes.cap(slopes, pitch, base).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
         return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
     }
 
@@ -96,20 +115,30 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
         return withSlopes(state, context.getLevel(), pos);
     }
 
-    /** The state with the slopes that the roofs around it lead to. */
+    /**
+     * The state with the slopes that the roofs around it lead to: roofs of the raised family next to it at the same
+     * height if there are any, otherwise the roofs around the block below (above, if upside down).
+     */
     public BlockState withSlopes(BlockState state, BlockGetter level, BlockPos pos) {
         Half half = state.getValue(HALF);
-        BlockPos layer = half == Half.BOTTOM ? pos.below() : pos.above();
+        boolean raised = raisedFamily != null
+                && SLOPES.keySet().stream().anyMatch(side -> leadsUp(level, pos, raisedFamily, half, side));
+        BlockPos layer = raised ? pos : half == Half.BOTTOM ? pos.below() : pos.above();
+        String leading = raised ? raisedFamily : family;
+        state = state.setValue(RAISED, raised);
         for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-            Direction side = entry.getKey();
-            BlockState neighbour = level.getBlockState(layer.relative(side));
-            boolean slope = neighbour.getBlock() instanceof RoofBlock roof
-                    && roof.family().equals(family)
-                    && neighbour.getValue(RoofBlock.HALF) == half
-                    && neighbour.getValue(RoofBlock.FACING) == side.getOpposite();
-            state = state.setValue(entry.getValue(), slope);
+            state = state.setValue(entry.getValue(), leadsUp(level, layer, leading, half, entry.getKey()));
         }
         return state;
+    }
+
+    /** True if the roof on that side of {@code layer} belongs to the family and its high side faces the cap. */
+    private static boolean leadsUp(BlockGetter level, BlockPos layer, String family, Half half, Direction side) {
+        BlockState neighbour = level.getBlockState(layer.relative(side));
+        return neighbour.getBlock() instanceof RoofBlock roof
+                && roof.family().equals(family)
+                && neighbour.getValue(RoofBlock.HALF) == half
+                && neighbour.getValue(RoofBlock.FACING) == side.getOpposite();
     }
 
     /** Updates the slopes of the top roof at {@code pos}, if there is one. */

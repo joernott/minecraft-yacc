@@ -28,6 +28,9 @@ public final class YaccBlocks {
     public static Supplier<StackedRoofBlock> STEEP_ROOF_LOWER;
     public static Supplier<StackedRoofBlock> STEEP_ROOF_UPPER;
     public static Supplier<TopRoofBlock> STEEP_TOP_ROOF;
+    public static Supplier<StackedRoofBlock> WIDE_ROOF_LOWER;
+    public static Supplier<StackedRoofBlock> WIDE_ROOF_UPPER;
+    public static Supplier<TopRoofBlock> WIDE_TOP_ROOF;
 
     private YaccBlocks() {}
 
@@ -41,6 +44,12 @@ public final class YaccBlocks {
         STEEP_ROOF_UPPER = copycat("steep_roof_upper", () -> new StackedRoofBlock(
                 copycatProperties(), "steep_upper", "steep_lower", true, true, RoofShapes::steepUpper));
         STEEP_TOP_ROOF = copycat("steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2));
+        WIDE_ROOF_LOWER = copycat("wide_roof_lower", () -> new StackedRoofBlock(
+                copycatProperties(), "wide_lower", "wide_upper", false, false, RoofShapes::wideLower));
+        WIDE_ROOF_UPPER = copycat("wide_roof_upper", () -> new StackedRoofBlock(
+                copycatProperties(), "wide_upper", "wide_lower", true, false, RoofShapes::wideUpper));
+        WIDE_TOP_ROOF = copycat(
+                "wide_top_roof", () -> new TopRoofBlock(copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
