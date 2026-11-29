@@ -2,6 +2,7 @@ package de.joernott.yacc.content;
 
 import de.joernott.yacc.block.CopycatBlock;
 import de.joernott.yacc.block.RoofBlock;
+import de.joernott.yacc.block.StackedRoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
 import de.joernott.yacc.block.TopRoofBlock;
 import de.joernott.yacc.block.WindowRoofBlock;
@@ -24,6 +25,9 @@ public final class YaccBlocks {
     public static Supplier<RoofBlock> ROOF;
     public static Supplier<WindowRoofBlock> WINDOW_ROOF;
     public static Supplier<TopRoofBlock> TOP_ROOF;
+    public static Supplier<StackedRoofBlock> STEEP_ROOF_LOWER;
+    public static Supplier<StackedRoofBlock> STEEP_ROOF_UPPER;
+    public static Supplier<TopRoofBlock> STEEP_TOP_ROOF;
 
     private YaccBlocks() {}
 
@@ -32,6 +36,11 @@ public final class YaccBlocks {
         ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), "roof", RoofShapes::roof));
         WINDOW_ROOF = copycat("window_roof", () -> new WindowRoofBlock(copycatProperties()));
         TOP_ROOF = copycat("top_roof", () -> new TopRoofBlock(copycatProperties(), "roof", 1));
+        STEEP_ROOF_LOWER = copycat("steep_roof_lower", () -> new StackedRoofBlock(
+                copycatProperties(), "steep_lower", "steep_upper", false, true, RoofShapes::steepLower));
+        STEEP_ROOF_UPPER = copycat("steep_roof_upper", () -> new StackedRoofBlock(
+                copycatProperties(), "steep_upper", "steep_lower", true, true, RoofShapes::steepUpper));
+        STEEP_TOP_ROOF = copycat("steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */

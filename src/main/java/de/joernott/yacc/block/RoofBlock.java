@@ -156,7 +156,7 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     }
 
     /** The corner a roof forms with its neighbours, like the shape of stairs. */
-    private RoofCornerState corner(BlockState state, BlockGetter level, BlockPos pos) {
+    protected RoofCornerState corner(BlockState state, BlockGetter level, BlockPos pos) {
         if (!formsCorners()) {
             return RoofCornerState.STRAIGHT;
         }
