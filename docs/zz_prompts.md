@@ -65,3 +65,7 @@ The modrinth project ID is jj78gtrh. The curseforge slug is yacc. Before pushing
 From the screenshots, I have the following findings:
 - The window block should have a border around the glass and should just be a diagonal pane. The sides (apart from the width of the border and the back should be invisible and the border should be about as wide as a door.
 - For every block variant, I would like to have a shingled version. One thing I like about Macaws Rofs is that you have two rows per block that look like overlapping tiles. That version should also have raised edges on outer corners. A good illustration can be found here: https://media.forgecdn.net/attachments/492/455/2022-09-02_17.jpg
+
+## 2026-11-29 – CurseForge ID and manual tests
+
+The numeric curseforge ID is 1840104. Before pushing: Is there a way, I can test in game manually?
