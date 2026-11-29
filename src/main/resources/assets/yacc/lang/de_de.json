@@ -24,5 +24,6 @@
   "yacc.direction.north": "Norden",
   "yacc.direction.east": "Osten",
   "yacc.direction.south": "Süden",
-  "yacc.direction.west": "Westen"
+  "yacc.direction.west": "Westen",
+  "block.yacc.roof": "Dach"
 }

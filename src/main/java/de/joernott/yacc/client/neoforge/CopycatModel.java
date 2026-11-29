@@ -35,8 +35,20 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
     /** Tint indices of skins: {@code (slot index + 1) · TINT_FACTOR + tint index of the skin's quad}. */
     public static final int TINT_FACTOR = 1000;
 
+    @Nullable
+    private final BlockState itemState;
+
+    /** The model of the block states of a yacc block. */
     public CopycatModel(BakedModel base) {
+        this(base, null);
+    }
+
+    /**
+     * @param itemState the block state shown by the item (without skins), or null for the model of a block state
+     */
+    public CopycatModel(BakedModel base, @Nullable BlockState itemState) {
         super(base);
+        this.itemState = itemState;
     }
 
     @Override
@@ -46,6 +58,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             RandomSource rand,
             ModelData data,
             @Nullable RenderType renderType) {
+        if (state == null) {
+            state = itemState;
+        }
         if (state == null || !(state.getBlock() instanceof CopycatBlock block)) {
             return originalModel.getQuads(state, side, rand, data, renderType);
         }
