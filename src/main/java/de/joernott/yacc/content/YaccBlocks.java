@@ -3,6 +3,7 @@ package de.joernott.yacc.content;
 import de.joernott.yacc.block.CopycatBlock;
 import de.joernott.yacc.block.RoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
+import de.joernott.yacc.block.WindowRoofBlock;
 import de.joernott.yacc.core.roof.RoofShapes;
 import de.joernott.yacc.platform.Platform;
 import java.util.ArrayList;
@@ -20,12 +21,14 @@ public final class YaccBlocks {
 
     public static Supplier<TestCubeBlock> TEST_CUBE;
     public static Supplier<RoofBlock> ROOF;
+    public static Supplier<WindowRoofBlock> WINDOW_ROOF;
 
     private YaccBlocks() {}
 
     public static void register() {
         TEST_CUBE = copycat("test_cube", () -> new TestCubeBlock(copycatProperties()));
-        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), RoofShapes::roof));
+        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), "roof", RoofShapes::roof));
+        WINDOW_ROOF = copycat("window_roof", () -> new WindowRoofBlock(copycatProperties()));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */

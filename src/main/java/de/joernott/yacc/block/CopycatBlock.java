@@ -36,6 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class CopycatBlock extends Block implements EntityBlock {
     private final Map<BlockState, Shape> shapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> voxelShapes = new ConcurrentHashMap<>();
+    private final Map<BlockState, VoxelShape> occlusionShapes = new ConcurrentHashMap<>();
 
     protected CopycatBlock(Properties properties) {
         super(properties);
@@ -82,16 +83,18 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     private VoxelShape voxelShape(BlockState state) {
-        return voxelShapes.computeIfAbsent(state, s -> {
-            VoxelShape result = net.minecraft.world.phys.shapes.Shapes.empty();
-            for (Box box : shape(s).boxes()) {
-                result = net.minecraft.world.phys.shapes.Shapes.or(
-                        result,
-                        net.minecraft.world.phys.shapes.Shapes.box(
-                                box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
-            }
-            return result.optimize();
-        });
+        return voxelShapes.computeIfAbsent(state, s -> toVoxelShape(shape(s).boxes()));
+    }
+
+    private static VoxelShape toVoxelShape(List<Box> boxes) {
+        VoxelShape result = net.minecraft.world.phys.shapes.Shapes.empty();
+        for (Box box : boxes) {
+            result = net.minecraft.world.phys.shapes.Shapes.or(
+                    result,
+                    net.minecraft.world.phys.shapes.Shapes.box(
+                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
+        }
+        return result.optimize();
     }
 
     /**
@@ -113,7 +116,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return voxelShape(state);
+        return occlusionShapes.computeIfAbsent(state, s -> toVoxelShape(shape(s).occlusion()));
     }
 
     @Override
