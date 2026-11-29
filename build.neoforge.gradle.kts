@@ -61,6 +61,11 @@ neoForge {
             programArguments.addAll("--username", "Tester1")
             val script = providers.gradleProperty("renderCheck").orElse("contrib/rendercheck/blocks.txt")
             systemProperty("yacc.renderCheck", rootProject.file(script.get()).absolutePath)
+            // -PrenderServer=<host:port> joins a server instead of creating a world
+            providers.gradleProperty("renderServer").orNull?.let {
+                programArguments.addAll("--quickPlayMultiplayer", it)
+                systemProperty("yacc.renderCheck.multiplayer", "true")
+            }
         }
 
         register("server") {

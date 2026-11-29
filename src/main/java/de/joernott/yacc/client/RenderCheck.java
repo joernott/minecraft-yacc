@@ -24,6 +24,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * client creates a new flat creative world, runs the lines of the script and quits. The screenshots are in
  * {@code run/neoforge-rendercheck/screenshots}.
  *
+ * <p>With the Gradle property {@code renderServer=<host:port>}, the client joins that server instead, e.g. the
+ * test server on the VM, so that the blocks are checked on a dedicated server.
+ *
  * <p>Script lines: {@code /<command>} runs a command as the player; {@code wait <ticks>}; {@code screenshot
  * <name>}; {@code quit}. Empty lines and lines starting with {@code #} are ignored. The script ends with quit.
  */
@@ -36,6 +39,14 @@ public final class RenderCheck {
     private static int waitTicks = START_TICKS;
 
     private RenderCheck() {}
+
+    /**
+     * True if the client connects to a server ({@code --quickPlayMultiplayer}, Gradle property
+     * {@code renderServer}) instead of creating a world. The player must be an operator there.
+     */
+    private static boolean multiplayer() {
+        return Boolean.getBoolean("yacc.renderCheck.multiplayer");
+    }
 
     /** True if the client runs a render check. */
     public static boolean enabled() {
@@ -64,6 +75,7 @@ public final class RenderCheck {
         }
         if (minecraft.level == null || minecraft.player == null) {
             if (!worldRequested
+                    && !multiplayer()
                     && (minecraft.screen instanceof TitleScreen
                             || minecraft.screen
                                     instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) {
