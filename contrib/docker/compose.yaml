@@ -23,8 +23,7 @@ x-server: &server
     # Flat creative world for building tests
     LEVEL_TYPE: "minecraft:flat"
     MODE: "creative"
-    # The development client (user name Tester1) may run commands, e.g. the render check
-    OPS: "Tester1"
+    DIFFICULTY: "peaceful"
     # The mods directory is the only source of mods; removes jars of earlier runs
     REMOVE_OLD_MODS: "TRUE"
     # No watchdog: the VM sometimes gets no CPU from its host for minutes

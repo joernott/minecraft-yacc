@@ -87,6 +87,11 @@ public final class RenderCheck {
             return;
         }
         minecraft.options.hideGui = true;
+        // Creative players stay where the script puts them
+        if (minecraft.player.getAbilities().mayfly && !minecraft.player.getAbilities().flying) {
+            minecraft.player.getAbilities().flying = true;
+            minecraft.player.onUpdateAbilities();
+        }
         if (waitTicks > 0) {
             waitTicks--;
             return;
