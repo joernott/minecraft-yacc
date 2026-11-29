@@ -53,6 +53,16 @@ neoForge {
             programArguments.addAll("--username", "Tester1")
         }
 
+        // A client that builds the blocks of a script in a new world and takes screenshots
+        // (client/RenderCheck.java): ./gradlew :1.21.1-neoforge:runRenderCheck [-PrenderCheck=<script>]
+        register("renderCheck") {
+            gameDirectory = rootProject.file("run/neoforge-rendercheck$runSuffix")
+            client()
+            programArguments.addAll("--username", "Tester1")
+            val script = providers.gradleProperty("renderCheck").orElse("contrib/rendercheck/blocks.txt")
+            systemProperty("yacc.renderCheck", rootProject.file(script.get()).absolutePath)
+        }
+
         register("server") {
             gameDirectory = rootProject.file("run/neoforge-server$runSuffix")
             server()

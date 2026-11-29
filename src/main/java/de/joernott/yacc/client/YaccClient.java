@@ -8,5 +8,6 @@ public final class YaccClient {
 
     public static void init() {
         Yacc.LOGGER.debug("yacc client initialized");
+        RenderCheck.init();
     }
 }

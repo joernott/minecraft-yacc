@@ -1,0 +1,174 @@
+package de.joernott.yacc.client.neoforge;
+
+//? if neoforge {
+import de.joernott.yacc.block.CopycatBlock;
+import de.joernott.yacc.blockentity.CopycatBlockEntity;
+import de.joernott.yacc.core.geometry.Face;
+import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.geometry.TexturedFace;
+import de.joernott.yacc.core.geometry.Vec3;
+import de.joernott.yacc.core.skin.SkinSlot;
+import de.joernott.yacc.skin.Skin;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexConsumer;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The model of all yacc blocks: it builds the faces of the block's shape from {@code core} and gives each face
+ * the texture of the skin of its slot. The wrapped model of the block state (the neutral texture) is used for
+ * empty slots, items and particles.
+ */
+public class CopycatModel extends BakedModelWrapper<BakedModel> {
+    /** Tint indices of skins: {@code (slot index + 1) · TINT_FACTOR + tint index of the skin's quad}. */
+    public static final int TINT_FACTOR = 1000;
+
+    public CopycatModel(BakedModel base) {
+        super(base);
+    }
+
+    @Override
+    public List<BakedQuad> getQuads(
+            @Nullable BlockState state,
+            @Nullable Direction side,
+            RandomSource rand,
+            ModelData data,
+            @Nullable RenderType renderType) {
+        if (state == null || !(state.getBlock() instanceof CopycatBlock block)) {
+            return originalModel.getQuads(state, side, rand, data, renderType);
+        }
+        Map<String, Skin> skins = skins(data);
+        List<SkinSlot> slots = block.slots();
+        Side cull = side == null ? null : Side.values()[side.ordinal()];
+        List<BakedQuad> quads = new ArrayList<>();
+        for (Face face : block.shape(state).faces()) {
+            if (face.cull() != cull) {
+                continue;
+            }
+            Skin skin = skins.getOrDefault(face.slot(), Skin.EMPTY);
+            BlockState skinState = skin.blockState();
+            if (renderType != null && renderType != renderType(skinState, rand)) {
+                continue;
+            }
+            TexturedFace textured = TexturedFace.of(face, skin.rotation(), skin.alternate());
+            quads.add(bake(textured, skinState, slotIndex(slots, face.slot()), rand));
+        }
+        return quads;
+    }
+
+    @Override
+    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+        Map<String, Skin> skins = skins(data);
+        List<RenderType> types = new ArrayList<>();
+        types.add(RenderType.solid());
+        for (Skin skin : skins.values()) {
+            types.add(renderType(skin.blockState(), rand));
+        }
+        return ChunkRenderTypeSet.of(types);
+    }
+
+    @Override
+    public TextureAtlasSprite getParticleIcon(ModelData data) {
+        for (Skin skin : skins(data).values()) {
+            BlockState state = skin.blockState();
+            if (state != null) {
+                return modelOf(state).getParticleIcon(ModelData.EMPTY);
+            }
+        }
+        return originalModel.getParticleIcon(data);
+    }
+
+    private static Map<String, Skin> skins(ModelData data) {
+        Map<String, Skin> skins = data.get(CopycatBlockEntity.SKINS);
+        return skins == null ? Map.of() : skins;
+    }
+
+    private static int slotIndex(List<SkinSlot> slots, String id) {
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).id().equals(id)) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    /** The render type of a skin: the first chunk render type of its model; solid for empty slots. */
+    private static RenderType renderType(@Nullable BlockState skin, RandomSource rand) {
+        if (skin == null) {
+            return RenderType.solid();
+        }
+        List<RenderType> types = modelOf(skin).getRenderTypes(skin, rand, ModelData.EMPTY).asList();
+        return types.isEmpty() ? RenderType.solid() : types.get(0);
+    }
+
+    private static BakedModel modelOf(BlockState state) {
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+    }
+
+    private BakedQuad bake(TexturedFace textured, @Nullable BlockState skin, int slotIndex, RandomSource rand) {
+        TextureAtlasSprite sprite = originalModel.getParticleIcon(ModelData.EMPTY);
+        int tint = -1;
+        if (skin != null) {
+            BakedQuad source = sourceQuad(skin, Direction.values()[textured.textureSide().ordinal()], rand);
+            if (source != null) {
+                sprite = source.getSprite();
+                if (source.isTinted()) {
+                    tint = (slotIndex + 1) * TINT_FACTOR + source.getTintIndex();
+                }
+            } else {
+                sprite = modelOf(skin).getParticleIcon(ModelData.EMPTY);
+            }
+        }
+        Face face = textured.face();
+        Vec3 normal = face.normal();
+        QuadBakingVertexConsumer builder = new QuadBakingVertexConsumer();
+        builder.setSprite(sprite);
+        builder.setTintIndex(tint);
+        builder.setShade(true);
+        builder.setHasAmbientOcclusion(true);
+        builder.setDirection(Direction.getNearest(normal.x(), normal.y(), normal.z()));
+        List<Vec3> positions = face.positions();
+        for (int i = 0; i < 4; i++) {
+            // A triangle is a quad whose last corner repeats the third
+            int corner = Math.min(i, positions.size() - 1);
+            Vec3 p = positions.get(corner);
+            TexturedFace.Uv uv = textured.uvs().get(corner);
+            builder.addVertex((float) p.x(), (float) p.y(), (float) p.z())
+                    .setColor(255, 255, 255, 255)
+                    .setUv(sprite.getU((float) uv.u()), sprite.getV((float) uv.v()))
+                    .setUv2(0, 0)
+                    .setNormal((float) normal.x(), (float) normal.y(), (float) normal.z());
+        }
+        return builder.bakeQuad();
+    }
+
+    /** The first quad of the skin's model on that side, or of the unculled quads if there is none. */
+    @Nullable
+    private static BakedQuad sourceQuad(BlockState skin, Direction side, RandomSource rand) {
+        BakedModel model = modelOf(skin);
+        RenderType type = renderType(skin, rand);
+        List<BakedQuad> quads = model.getQuads(skin, side, rand, ModelData.EMPTY, type);
+        if (quads.isEmpty()) {
+            quads = model.getQuads(skin, null, rand, ModelData.EMPTY, type);
+        }
+        for (BakedQuad quad : quads) {
+            if (quad.getDirection() == side) {
+                return quad;
+            }
+        }
+        return quads.isEmpty() ? null : quads.get(0);
+    }
+}
+//?}
