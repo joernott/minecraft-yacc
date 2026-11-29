@@ -24,6 +24,8 @@ x-server: &server
     LEVEL_TYPE: "minecraft:flat"
     MODE: "creative"
     DIFFICULTY: "peaceful"
+    # The development client (user name Tester1, offline UUID) may run commands, e.g. the render check
+    OPS_FILE: "/extras/ops.json"
     # The mods directory is the only source of mods; removes jars of earlier runs
     REMOVE_OLD_MODS: "TRUE"
     # No watchdog: the VM sometimes gets no CPU from its host for minutes
@@ -42,6 +44,7 @@ services:
       - "25580:25565"
     volumes:
       - ./mods/1.21.1-neoforge:/mods:ro
+      - ./ops.json:/extras/ops.json:ro
       - neoforge-1.21.1:/data
 
 volumes:
