@@ -3,6 +3,9 @@
     "yacc:test_cube",
     "yacc:roof",
     "yacc:window_roof",
-    "yacc:top_roof"
+    "yacc:top_roof",
+    "yacc:steep_roof_lower",
+    "yacc:steep_roof_upper",
+    "yacc:steep_top_roof"
   ]
 }

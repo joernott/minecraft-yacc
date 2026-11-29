@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create:andesite_alloy"
+  },
+  "result": {
+    "id": "yacc:steep_top_roof",
+    "count": 2
+  }
+}
