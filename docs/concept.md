@@ -42,7 +42,7 @@ A roof block has three skins: **slope**, **bottom** and **side**. The side skin 
 The roof blocks are:
 
   - **Roof:** 45° slope, 1:1 ratio (one block forward and one block up or down).
-  - **Roof with window:** a 45° roof with a skylight in the slope. It has an additional **glass** skin for the window. It accepts glass, stained glass, tinted glass and panes. The window is rendered translucent and lets light through.
+  - **Roof with window:** a skylight that fits into a 45° roof: only a diagonal pane under the slope, with a frame as thick and as wide as a door (3/16 block) around the glass. Apart from the edges of the frame, it has no sides and no back. It has an additional **glass** skin for the window, which accepts glass, stained glass, tinted glass and panes. The glass is rendered translucent and lets light through.
   - **Top roof:** two, three or four 45° slopes meeting in the middle. It finishes a roof with an odd width (see [Shape of top roofs](#shape-of-top-roofs)).
   - **Steep roof, lower half:** the bottom part of a roof where two blocks on top of each other form the slope (1:2 ratio). The slope rises from the front edge to the top of the block at half depth. Behind that, the block is full.
   - **Steep roof, upper half:** the second block of the 1:2 slope, from half depth to the back edge.
@@ -50,6 +50,10 @@ The roof blocks are:
   - **Wide roof, lower half:** the lower part of a 2:1 slope. It fills the bottom of a block, with its slope rising up to half slab height.
   - **Wide roof, upper half:** the second part. It fills the rest of the slope from half slab height to full block height.
   - **Wide top roof:** finishes a wide roof of odd width.
+
+### Shingled roofs
+
+Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible; the edges show the slope skin. On outer corners, the hip where the two slopes meet is a raised edge 3/16 above the slope. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
 
 ### Placement
 

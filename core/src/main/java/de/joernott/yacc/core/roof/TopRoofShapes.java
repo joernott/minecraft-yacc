@@ -1,9 +1,7 @@
 package de.joernott.yacc.core.roof;
 
 import de.joernott.yacc.core.geometry.Heightfield;
-import de.joernott.yacc.core.geometry.Heightfield.Piece;
 import de.joernott.yacc.core.geometry.Side;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -20,9 +18,6 @@ import java.util.Set;
  * pitch is 1 and the cap reaches half a block in the middle.
  */
 public final class TopRoofShapes {
-    /** The center, the corners and the middles of the sides: the cap is flat in each of the 8 triangles. */
-    private static final double[][] RING = {{0, 0}, {0.5, 0}, {1, 0}, {1, 0.5}, {1, 1}, {0.5, 1}, {0, 1}, {0, 0.5}};
-
     private TopRoofShapes() {}
 
     /**
@@ -32,17 +27,27 @@ public final class TopRoofShapes {
      * @param base height of the edges of the slopes
      */
     public static Heightfield cap(Set<Side> slopes, double pitch, double base) {
-        List<Piece> pieces = new ArrayList<>();
-        for (int i = 0; i < RING.length; i++) {
-            double[] a = RING[i];
-            double[] b = RING[(i + 1) % RING.length];
-            pieces.add(Piece.through(
-                    RoofShapes.SLOPE,
-                    point(0.5, 0.5, slopes, pitch, base),
-                    point(a[0], a[1], slopes, pitch, base),
-                    point(b[0], b[1], slopes, pitch, base)));
+        return cap(slopes, pitch, base, false);
+    }
+
+    /**
+     * The cap, plain or shingled (task 9.6). A shingled cap has one row of tiles on each slope: it starts
+     * {@link RoofProfile#STEP} higher at the edge and runs out at the ridge.
+     */
+    public static Heightfield cap(Set<Side> slopes, double pitch, double base, boolean shingled) {
+        if (!shingled) {
+            return Heightfield.fan(RoofShapes.SLOPE, (x, z) -> height(x, z, slopes, pitch, base));
         }
-        return new Heightfield(pieces);
+        return Heightfield.fan(RoofShapes.SLOPE, (x, z) -> shingledHeight(x, z, slopes, pitch, base))
+                .withPlain((x, z) -> height(x, z, slopes, pitch, base));
+    }
+
+    /** The height of the shingled cap. */
+    public static double shingledHeight(double x, double z, Set<Side> slopes, double pitch, double base) {
+        double plain = height(x, z, slopes, pitch, base);
+        double f = (plain - base) / pitch;
+        double bump = f < 0.5 ? RoofProfile.STEP * (1 - 2 * f) : 0;
+        return Math.min(1, plain + bump);
     }
 
     /** The height of the cap at a point of the floor. */
@@ -70,9 +75,5 @@ public final class TopRoofShapes {
             case EAST -> Math.min(Math.min(z, 1 - z), x);
             default -> throw new IllegalArgumentException(open.name());
         };
-    }
-
-    private static double[] point(double x, double z, Set<Side> slopes, double pitch, double base) {
-        return new double[] {x, height(x, z, slopes, pitch, base), z};
     }
 }

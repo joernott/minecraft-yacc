@@ -43,14 +43,21 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
             RoofProfileState.PROPERTY;
 
     private final RoofProfile profile;
+    private final boolean shingled;
 
     /**
      * @param profile the height of the roof along its slope; roofs of the same family form corners with each
      *     other, and the parts at the eaves of different families form mixed corners
      */
     public RoofBlock(Properties properties, RoofProfile profile) {
+        this(properties, profile, false);
+    }
+
+    /** @param shingled true for the shingled version (two rows of tiles, raised hips on outer corners) */
+    public RoofBlock(Properties properties, RoofProfile profile, boolean shingled) {
         super(properties);
         this.profile = profile;
+        this.shingled = shingled;
         registerDefaultState(stateDefinition
                 .any()
                 .setValue(FACING, Direction.NORTH)
@@ -78,7 +85,8 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     @Override
     protected Shape computeShape(BlockState state) {
         return RoofShapes.shape(
-                RoofShapes.corner(profile, state.getValue(PARTNER).profile(), state.getValue(SHAPE).corner()),
+                RoofShapes.corner(
+                        profile, state.getValue(PARTNER).profile(), state.getValue(SHAPE).corner(), shingled),
                 Side.values()[state.getValue(FACING).ordinal()],
                 state.getValue(HALF) == Half.TOP);
     }

@@ -31,6 +31,14 @@ public final class YaccBlocks {
     public static Supplier<StackedRoofBlock> WIDE_ROOF_LOWER;
     public static Supplier<StackedRoofBlock> WIDE_ROOF_UPPER;
     public static Supplier<TopRoofBlock> WIDE_TOP_ROOF;
+    public static Supplier<RoofBlock> SHINGLED_ROOF;
+    public static Supplier<TopRoofBlock> SHINGLED_TOP_ROOF;
+    public static Supplier<StackedRoofBlock> SHINGLED_STEEP_ROOF_LOWER;
+    public static Supplier<StackedRoofBlock> SHINGLED_STEEP_ROOF_UPPER;
+    public static Supplier<TopRoofBlock> SHINGLED_STEEP_TOP_ROOF;
+    public static Supplier<StackedRoofBlock> SHINGLED_WIDE_ROOF_LOWER;
+    public static Supplier<StackedRoofBlock> SHINGLED_WIDE_ROOF_UPPER;
+    public static Supplier<TopRoofBlock> SHINGLED_WIDE_TOP_ROOF;
 
     private YaccBlocks() {}
 
@@ -50,6 +58,23 @@ public final class YaccBlocks {
                 copycatProperties(), RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false));
         WIDE_TOP_ROOF = copycat(
                 "wide_top_roof", () -> new TopRoofBlock(copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5));
+        // The shingled versions (task 9.6): same families, so they join the plain roofs
+        SHINGLED_ROOF = copycat("shingled_roof", () -> new RoofBlock(copycatProperties(), RoofProfile.ROOF, true));
+        SHINGLED_TOP_ROOF = copycat(
+                "shingled_top_roof", () -> new TopRoofBlock(copycatProperties(), "roof", 1).shingled());
+        SHINGLED_STEEP_ROOF_LOWER = copycat("shingled_steep_roof_lower", () -> new StackedRoofBlock(
+                copycatProperties(), RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true, true));
+        SHINGLED_STEEP_ROOF_UPPER = copycat("shingled_steep_roof_upper", () -> new StackedRoofBlock(
+                copycatProperties(), RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true, true));
+        SHINGLED_STEEP_TOP_ROOF = copycat(
+                "shingled_steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2).shingled());
+        SHINGLED_WIDE_ROOF_LOWER = copycat("shingled_wide_roof_lower", () -> new StackedRoofBlock(
+                copycatProperties(), RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false, true));
+        SHINGLED_WIDE_ROOF_UPPER = copycat("shingled_wide_roof_upper", () -> new StackedRoofBlock(
+                copycatProperties(), RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false, true));
+        SHINGLED_WIDE_TOP_ROOF = copycat("shingled_wide_top_roof", () -> new TopRoofBlock(
+                        copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5)
+                .shingled());
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */

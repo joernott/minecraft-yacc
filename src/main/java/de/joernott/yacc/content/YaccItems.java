@@ -27,6 +27,14 @@ public final class YaccItems {
     public static Supplier<Item> WIDE_ROOF_LOWER;
     public static Supplier<Item> WIDE_ROOF_UPPER;
     public static Supplier<Item> WIDE_TOP_ROOF;
+    public static Supplier<Item> SHINGLED_ROOF;
+    public static Supplier<Item> SHINGLED_TOP_ROOF;
+    public static Supplier<Item> SHINGLED_STEEP_ROOF_LOWER;
+    public static Supplier<Item> SHINGLED_STEEP_ROOF_UPPER;
+    public static Supplier<Item> SHINGLED_STEEP_TOP_ROOF;
+    public static Supplier<Item> SHINGLED_WIDE_ROOF_LOWER;
+    public static Supplier<Item> SHINGLED_WIDE_ROOF_UPPER;
+    public static Supplier<Item> SHINGLED_WIDE_TOP_ROOF;
 
     private YaccItems() {}
 
@@ -45,6 +53,14 @@ public final class YaccItems {
         WIDE_ROOF_LOWER = blockItem("wide_roof_lower", YaccBlocks.WIDE_ROOF_LOWER);
         WIDE_ROOF_UPPER = blockItem("wide_roof_upper", YaccBlocks.WIDE_ROOF_UPPER);
         WIDE_TOP_ROOF = blockItem("wide_top_roof", YaccBlocks.WIDE_TOP_ROOF);
+        SHINGLED_ROOF = blockItem("shingled_roof", YaccBlocks.SHINGLED_ROOF);
+        SHINGLED_TOP_ROOF = blockItem("shingled_top_roof", YaccBlocks.SHINGLED_TOP_ROOF);
+        SHINGLED_STEEP_ROOF_LOWER = blockItem("shingled_steep_roof_lower", YaccBlocks.SHINGLED_STEEP_ROOF_LOWER);
+        SHINGLED_STEEP_ROOF_UPPER = blockItem("shingled_steep_roof_upper", YaccBlocks.SHINGLED_STEEP_ROOF_UPPER);
+        SHINGLED_STEEP_TOP_ROOF = blockItem("shingled_steep_top_roof", YaccBlocks.SHINGLED_STEEP_TOP_ROOF);
+        SHINGLED_WIDE_ROOF_LOWER = blockItem("shingled_wide_roof_lower", YaccBlocks.SHINGLED_WIDE_ROOF_LOWER);
+        SHINGLED_WIDE_ROOF_UPPER = blockItem("shingled_wide_roof_upper", YaccBlocks.SHINGLED_WIDE_ROOF_UPPER);
+        SHINGLED_WIDE_TOP_ROOF = blockItem("shingled_wide_top_roof", YaccBlocks.SHINGLED_WIDE_TOP_ROOF);
 
         YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WINDOW_ROOF, () -> true);
@@ -55,6 +71,14 @@ public final class YaccItems {
         YaccCreativeTab.add(WIDE_ROOF_LOWER, () -> true);
         YaccCreativeTab.add(WIDE_ROOF_UPPER, () -> true);
         YaccCreativeTab.add(WIDE_TOP_ROOF, () -> true);
+        YaccCreativeTab.add(SHINGLED_ROOF, () -> true);
+        YaccCreativeTab.add(SHINGLED_TOP_ROOF, () -> true);
+        YaccCreativeTab.add(SHINGLED_STEEP_ROOF_LOWER, () -> true);
+        YaccCreativeTab.add(SHINGLED_STEEP_ROOF_UPPER, () -> true);
+        YaccCreativeTab.add(SHINGLED_STEEP_TOP_ROOF, () -> true);
+        YaccCreativeTab.add(SHINGLED_WIDE_ROOF_LOWER, () -> true);
+        YaccCreativeTab.add(SHINGLED_WIDE_ROOF_UPPER, () -> true);
+        YaccCreativeTab.add(SHINGLED_WIDE_TOP_ROOF, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

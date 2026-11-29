@@ -24,7 +24,18 @@ public class StackedRoofBlock extends RoofBlock {
      */
     public StackedRoofBlock(
             Properties properties, RoofProfile profile, RoofProfile partner, boolean upper, boolean vertical) {
-        super(properties, profile);
+        this(properties, profile, partner, upper, vertical, false);
+    }
+
+    /** @param shingled true for the shingled version */
+    public StackedRoofBlock(
+            Properties properties,
+            RoofProfile profile,
+            RoofProfile partner,
+            boolean upper,
+            boolean vertical,
+            boolean shingled) {
+        super(properties, profile, shingled);
         this.partnerFamily = partner.family();
         this.upper = upper;
         this.vertical = vertical;

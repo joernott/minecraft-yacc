@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "yacc:granite_alloy"
+  },
+  "result": {
+    "id": "yacc:shingled_steep_top_roof",
+    "count": 2
+  }
+}

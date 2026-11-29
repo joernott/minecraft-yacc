@@ -4,6 +4,7 @@ package de.joernott.yacc.gametest.neoforge;
 import de.joernott.yacc.Yacc;
 import de.joernott.yacc.gametest.MixedCornerTests;
 import de.joernott.yacc.gametest.RoofTests;
+import de.joernott.yacc.gametest.ShingleTests;
 import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
 import de.joernott.yacc.gametest.SteepRoofTests;
@@ -225,6 +226,21 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void aWindowRoofLeadsToAMixedCorner(GameTestHelper helper) {
         MixedCornerTests.aWindowRoofLeadsToAMixedCorner(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shingledAndPlainRoofsFormCorners(GameTestHelper helper) {
+        ShingleTests.shingledAndPlainRoofsFormCorners(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shingledCapFollowsTheRoofsBelow(GameTestHelper helper) {
+        ShingleTests.shingledCapFollowsTheRoofsBelow(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shinglesStandOutOfTheSlope(GameTestHelper helper) {
+        ShingleTests.shinglesStandOutOfTheSlope(helper);
     }
 }
 //?}

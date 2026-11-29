@@ -49,6 +49,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     private final double pitch;
     private final String raisedFamily;
     private final double raisedBase;
+    private boolean shingled;
 
     /**
      * @param family the roofs around the block below that lead up to this cap
@@ -62,6 +63,12 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
      * @param raisedFamily roofs next to the cap at the same height that lead up to it, or null
      * @param raisedBase the height at which these roofs end (and the raised cap starts)
      */
+    /** The shingled version of this cap (one row of tiles on each slope). */
+    public TopRoofBlock shingled() {
+        shingled = true;
+        return this;
+    }
+
     public TopRoofBlock(Properties properties, String family, double pitch, String raisedFamily, double raisedBase) {
         super(properties);
         this.family = family;
@@ -99,7 +106,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
             }
         });
         double base = state.getValue(RAISED) ? raisedBase : 0;
-        Shape shape = TopRoofShapes.cap(slopes, pitch, base).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        Shape shape = TopRoofShapes.cap(slopes, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
         return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
     }
 

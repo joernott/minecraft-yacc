@@ -33,5 +33,13 @@
   "block.yacc.steep_top_roof": "Steildachfirst",
   "block.yacc.wide_roof_lower": "Flachdach, untere Hälfte",
   "block.yacc.wide_roof_upper": "Flachdach, obere Hälfte",
-  "block.yacc.wide_top_roof": "Flachdachfirst"
+  "block.yacc.wide_top_roof": "Flachdachfirst",
+  "block.yacc.shingled_roof": "Schindeldach",
+  "block.yacc.shingled_top_roof": "Schindeldachfirst",
+  "block.yacc.shingled_steep_roof_lower": "Schindel-Steildach, untere Hälfte",
+  "block.yacc.shingled_steep_roof_upper": "Schindel-Steildach, obere Hälfte",
+  "block.yacc.shingled_steep_top_roof": "Schindel-Steildachfirst",
+  "block.yacc.shingled_wide_roof_lower": "Schindel-Flachdach, untere Hälfte",
+  "block.yacc.shingled_wide_roof_upper": "Schindel-Flachdach, obere Hälfte",
+  "block.yacc.shingled_wide_top_roof": "Schindel-Flachdachfirst"
 }
