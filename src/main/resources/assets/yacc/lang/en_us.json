@@ -26,5 +26,6 @@
   "yacc.direction.south": "south",
   "yacc.direction.west": "west",
   "block.yacc.roof": "Roof",
-  "block.yacc.window_roof": "Roof with Window"
+  "block.yacc.window_roof": "Roof with Window",
+  "block.yacc.top_roof": "Top Roof"
 }

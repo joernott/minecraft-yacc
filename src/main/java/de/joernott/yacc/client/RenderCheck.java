@@ -87,6 +87,11 @@ public final class RenderCheck {
             return;
         }
         minecraft.options.hideGui = true;
+        // The window may lose the focus while the check runs; then Minecraft opens the pause menu
+        minecraft.options.pauseOnLostFocus = false;
+        if (minecraft.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            minecraft.setScreen(null);
+        }
         // Creative players stay where the script puts them
         if (minecraft.player.getAbilities().mayfly && !minecraft.player.getAbilities().flying) {
             minecraft.player.getAbilities().flying = true;

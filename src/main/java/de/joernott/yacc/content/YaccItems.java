@@ -20,6 +20,7 @@ public final class YaccItems {
     public static Supplier<Item> TEST_CUBE;
     public static Supplier<Item> ROOF;
     public static Supplier<Item> WINDOW_ROOF;
+    public static Supplier<Item> TOP_ROOF;
 
     private YaccItems() {}
 
@@ -31,9 +32,11 @@ public final class YaccItems {
         TEST_CUBE = blockItem("test_cube", YaccBlocks.TEST_CUBE);
         ROOF = blockItem("roof", YaccBlocks.ROOF);
         WINDOW_ROOF = blockItem("window_roof", YaccBlocks.WINDOW_ROOF);
+        TOP_ROOF = blockItem("top_roof", YaccBlocks.TOP_ROOF);
 
         YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WINDOW_ROOF, () -> true);
+        YaccCreativeTab.add(TOP_ROOF, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

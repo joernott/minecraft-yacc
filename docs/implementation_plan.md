@@ -40,7 +40,7 @@ A task is done when
 | 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | ✅ |
 | 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | ✅ |
 | 4 | Roof with window | Skylight roof with a translucent glass skin | ✅ |
-| 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | |
+| 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | ✅ |
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | |
 | 8 | Mixed corners | Corners where different roof types meet | |
@@ -125,11 +125,11 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 5.1 | `core`: shapes `ridge`, `hip_end`, `pyramid` (both `half` values); skins slope, bottom, side. | |
-| 5.2 | `core`: the shape rule of the concept as a pure function of the neighbours: roof blocks at the same height first, otherwise the roof blocks around the block below (upside down: above). Unit tests for all neighbour configurations. | |
-| 5.3 | Block `top_roof`: shape at placement and on neighbour changes. | |
-| 5.4 | Ridge junctions `ridge_corner`, `ridge_t`, `ridge_cross`. | |
-| 5.5 | Recipes, data generation, GameTests. | |
+| 5.1 | `core`: shapes `ridge`, `hip_end`, `pyramid` (both `half` values); skins slope, bottom, side. | ✅ |
+| 5.2 | `core`: the shape rule of the concept as a pure function of the neighbours: roof blocks at the same height first, otherwise the roof blocks around the block below (upside down: above). Unit tests for all neighbour configurations. | ✅ |
+| 5.3 | Block `top_roof`: shape at placement and on neighbour changes. | ✅ |
+| 5.4 | Ridge junctions `ridge_corner`, `ridge_t`, `ridge_cross`. Done with 5.1: one rule (each side sloped or open) covers all 16 combinations; the block state has the booleans `north`, `east`, `south`, `west`. | ✅ |
+| 5.5 | Recipes, data generation, GameTests. | ✅ |
 
 ## Sprint 6: Steep roofs (1:2)
 

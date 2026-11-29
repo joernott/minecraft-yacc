@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -114,6 +115,39 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
      */
     protected boolean joins(BlockState other) {
         return other.getBlock() instanceof RoofBlock roof && roof.family.equals(family);
+    }
+
+    /** The family of the roof: roofs of the same pitch form corners and lead up to the same top roofs. */
+    public String family() {
+        return family;
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        refreshTopRoofs(level, pos, state);
+        if (oldState.getBlock() instanceof RoofBlock && oldState.getValue(HALF) != state.getValue(HALF)) {
+            refreshTopRoofs(level, pos, oldState);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!newState.is(this)) {
+            refreshTopRoofs(level, pos, state);
+        }
+    }
+
+    /** The top roofs that this roof may lead up to: above it on all four sides (below, if upside down). */
+    private static void refreshTopRoofs(Level level, BlockPos pos, BlockState state) {
+        if (level.isClientSide) {
+            return;
+        }
+        BlockPos layer = state.getValue(HALF) == Half.BOTTOM ? pos.above() : pos.below();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            TopRoofBlock.refresh(level, layer.relative(side));
+        }
     }
 
     /** False for roofs that always stay straight themselves (the roof with window). */
