@@ -177,9 +177,9 @@ A task is done when
 | 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. Until 0.3.0 the workflow only creates the GitHub release (9.7); Jörn pushes the tag `v0.1.0`. | |
 | 9.5 | Findings from the screenshots: the roof with window is a diagonal pane only: a frame as thick and as wide as a door (3/16) around the glass; no back and no sides except the edges of the frame. | ✅ |
 | 9.6 | Findings from the screenshots: a shingled version of every roof block: two rows of overlapping tiles per block (like Macaw's Roofs), with raised edges on the hips of outer corners. | ✅ |
-| 9.8 | Findings of the first manual test: the items of the yacc blocks have no icons in the inventory and the creative tab (the model gave items the quads of the empty base model). | |
-| 9.9 | Findings of the first manual test: a skin replaced by right-click goes back to the player also in creative mode. | |
-| 9.10 | Findings of the first manual test: empty skin slots look like metal scaffolding, like the copycats of Create. | |
+| 9.8 | Findings of the first manual test: the items of the yacc blocks have no icons in the inventory and the creative tab (the model gave items the quads of the empty base model). | ✅ |
+| 9.9 | Findings of the first manual test: a skin replaced by right-click goes back to the player also in creative mode. | ✅ |
+| 9.10 | Findings of the first manual test: empty skin slots look like metal scaffolding, like the copycats of Create. | ✅ |
 | 9.7 | Publishing to Modrinth and CurseForge is switched off (`publish.enabled = false`) until version 0.3.0; releases before only go to GitHub. Modrinth project `jj78gtrh`; the numeric ID of the CurseForge project `yacc` is still needed. | ✅ |
 
 ## Sprint 10: Door I – structure
