@@ -1,10 +1,16 @@
 package de.joernott.yacc.core.roof;
 
+import de.joernott.yacc.core.geometry.Box;
+import de.joernott.yacc.core.geometry.Face;
 import de.joernott.yacc.core.geometry.Heightfield;
 import de.joernott.yacc.core.geometry.Heightfield.Piece;
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.geometry.Vec3;
+import de.joernott.yacc.core.geometry.Voxelizer;
 import de.joernott.yacc.core.skin.SkinSlot;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -15,12 +21,85 @@ public final class RoofShapes {
     public static final String SLOPE = "slope";
     public static final String BOTTOM = "bottom";
     public static final String SIDE = "side";
+    public static final String GLASS = "glass";
+
+    /** Width of the frame around the window of the window roof, in blocks. */
+    public static final double FRAME = 3.0 / 16;
 
     /** The skins of a roof block (concept: slope, bottom, side). */
     public static final List<SkinSlot> ROOF_SLOTS =
             List.of(SkinSlot.normal(SLOPE), SkinSlot.normal(BOTTOM), SkinSlot.normal(SIDE));
 
+    /** The skins of the roof with window: those of the roof and the glass of the window. */
+    public static final List<SkinSlot> WINDOW_ROOF_SLOTS = List.of(
+            SkinSlot.normal(SLOPE),
+            SkinSlot.normal(BOTTOM),
+            SkinSlot.normal(SIDE),
+            new SkinSlot(GLASS, SkinSlot.Kind.GLASS));
+
     private RoofShapes() {}
+
+    /**
+     * The 45° roof with a skylight, high side in the north: the slope is a frame around the window, which is open
+     * down to the floor of the block. The window shows the glass skin from above and below; the walls of the
+     * opening show the side skin. It is as solid as the roof for collision, but lets light through the opening.
+     */
+    public static Shape windowRoof() {
+        double a = FRAME;
+        double b = 1 - FRAME;
+        List<Face> faces = new ArrayList<>();
+        // The frame on the slope (y = 1 - z) and the window
+        faces.add(slope(SLOPE, 0, a, 0, 1));
+        faces.add(slope(SLOPE, b, 1, 0, 1));
+        faces.add(slope(SLOPE, a, b, 0, a));
+        faces.add(slope(SLOPE, a, b, b, 1));
+        Face glass = slope(GLASS, a, b, a, b);
+        faces.add(glass);
+        List<Vec3> below = new ArrayList<>(glass.positions());
+        Collections.reverse(below);
+        faces.add(Face.of(GLASS, null, below.toArray(Vec3[]::new)));
+        // The floor around the opening
+        faces.add(floor(0, 1, 0, a));
+        faces.add(floor(0, 1, b, 1));
+        faces.add(floor(0, a, a, b));
+        faces.add(floor(b, 1, a, b));
+        // The back and the triangles on the sides, as on the roof
+        for (Face face : roof(RoofCorner.STRAIGHT).shape(BOTTOM, SIDE).faces()) {
+            if (face.slot().equals(SIDE)) {
+                faces.add(face);
+            }
+        }
+        // The walls of the opening, facing into it
+        faces.add(Face.facing(SIDE, null, new Vec3(1, 0, 0), v(a, 1 - a, a), v(a, 1 - b, b), v(a, 0, b), v(a, 0, a)));
+        faces.add(Face.facing(SIDE, null, new Vec3(-1, 0, 0), v(b, 1 - b, b), v(b, 1 - a, a), v(b, 0, a), v(b, 0, b)));
+        faces.add(Face.facing(SIDE, null, new Vec3(0, 0, 1), v(b, 0, a), v(a, 0, a), v(a, 1 - a, a), v(b, 1 - a, a)));
+        faces.add(Face.facing(SIDE, null, new Vec3(0, 0, -1), v(a, 0, b), v(b, 0, b), v(b, 1 - b, b), v(a, 1 - b, b)));
+        Heightfield solid = roof(RoofCorner.STRAIGHT);
+        List<Box> boxes = Voxelizer.boxes((x, y, z) -> y <= solid.height(x, z) + 1e-9, Voxelizer.STEPS);
+        List<Box> occlusion = Voxelizer.boxes(
+                (x, y, z) -> y <= solid.height(x, z) + 1e-9 && !(x > a && x < b && z > a && z < b), Voxelizer.STEPS);
+        return new Shape(faces, boxes, occlusion);
+    }
+
+    /** A rectangle on the slope y = 1 - z, facing up. */
+    private static Face slope(String slot, double x0, double x1, double z0, double z1) {
+        return Face.of(slot, null, v(x0, 1 - z0, z0), v(x0, 1 - z1, z1), v(x1, 1 - z1, z1), v(x1, 1 - z0, z0));
+    }
+
+    /** A rectangle on the floor, facing down. */
+    private static Face floor(double x0, double x1, double z0, double z1) {
+        return Face.of(BOTTOM, Side.DOWN, v(x0, 0, z0), v(x1, 0, z0), v(x1, 0, z1), v(x0, 0, z1));
+    }
+
+    private static Vec3 v(double x, double y, double z) {
+        return new Vec3(x, y, z);
+    }
+
+    /** The shape of a block defined facing north in a block state. */
+    public static Shape shape(Shape shape, Side facing, boolean top) {
+        Shape turned = shape.facing(facing);
+        return top ? turned.mirrorY() : turned;
+    }
 
     /** The 45° roof (1:1): from full height at the north side down to the floor at the south side. */
     public static Heightfield roof(RoofCorner corner) {

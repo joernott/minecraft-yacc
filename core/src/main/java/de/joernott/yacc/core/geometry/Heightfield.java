@@ -159,13 +159,7 @@ public final class Heightfield {
 
     /** A face with its corners in the order that makes its normal point roughly in the expected direction. */
     static Face oriented(String slot, Side cull, Vec3 expected, List<Vec3> points) {
-        Face face = Face.of(slot, cull, points.toArray(Vec3[]::new));
-        if (face.normal().dot(expected) >= 0) {
-            return face;
-        }
-        List<Vec3> reversed = new ArrayList<>(points);
-        java.util.Collections.reverse(reversed);
-        return Face.of(slot, cull, reversed.toArray(Vec3[]::new));
+        return Face.facing(slot, cull, expected, points.toArray(Vec3[]::new));
     }
 
     /**

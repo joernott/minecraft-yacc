@@ -4,20 +4,28 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The shape of a yacc block in one block state: the faces that are rendered and the boxes for collision and
- * outline. Shapes are defined facing north and rotated to the {@code facing} of the block.
+ * The shape of a yacc block in one block state: the faces that are rendered, the boxes for collision and outline,
+ * and the boxes that block light and hide the faces of neighbours (usually the same, but a window lets light
+ * through and is still solid). Shapes are defined facing north and rotated to the {@code facing} of the block.
  */
-public record Shape(List<Face> faces, List<Box> boxes) {
+public record Shape(List<Face> faces, List<Box> boxes, List<Box> occlusion) {
     public Shape {
         faces = List.copyOf(faces);
         boxes = List.copyOf(boxes);
+        occlusion = List.copyOf(occlusion);
+    }
+
+    /** A shape whose occlusion is its collision. */
+    public Shape(List<Face> faces, List<Box> boxes) {
+        this(faces, boxes, boxes);
     }
 
     /** The shape after a quarter turn clockwise seen from above. */
     public Shape rotateY() {
         return new Shape(
                 faces.stream().map(Face::rotateY).toList(),
-                boxes.stream().map(Box::rotateY).toList());
+                boxes.stream().map(Box::rotateY).toList(),
+                occlusion.stream().map(Box::rotateY).toList());
     }
 
     /** The shape of a block defined facing north, turned to face {@code facing} (a horizontal side). */
@@ -33,7 +41,8 @@ public record Shape(List<Face> faces, List<Box> boxes) {
     public Shape mirrorY() {
         return new Shape(
                 faces.stream().map(Face::mirrorY).toList(),
-                boxes.stream().map(Box::mirrorY).toList());
+                boxes.stream().map(Box::mirrorY).toList(),
+                occlusion.stream().map(Box::mirrorY).toList());
     }
 
     /**

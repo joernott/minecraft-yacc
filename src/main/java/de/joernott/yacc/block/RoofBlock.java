@@ -42,12 +42,15 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
             BlockStateProperties.WATERLOGGED;
 
     private final Function<RoofCorner, Heightfield> heightfields;
+    private final String family;
 
     /**
+     * @param family roofs of the same family (the same pitch) form corners with each other
      * @param heightfields the shape of the roof for each corner, with the high side in the north
      */
-    public RoofBlock(Properties properties, Function<RoofCorner, Heightfield> heightfields) {
+    public RoofBlock(Properties properties, String family, Function<RoofCorner, Heightfield> heightfields) {
         super(properties);
+        this.family = family;
         this.heightfields = heightfields;
         registerDefaultState(stateDefinition
                 .any()
@@ -110,11 +113,19 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
      * roof types follow in sprint 8.
      */
     protected boolean joins(BlockState other) {
-        return other.getBlock() == this;
+        return other.getBlock() instanceof RoofBlock roof && roof.family.equals(family);
+    }
+
+    /** False for roofs that always stay straight themselves (the roof with window). */
+    protected boolean formsCorners() {
+        return true;
     }
 
     /** The corner a roof forms with its neighbours, like the shape of stairs. */
     private RoofCornerState corner(BlockState state, BlockGetter level, BlockPos pos) {
+        if (!formsCorners()) {
+            return RoofCornerState.STRAIGHT;
+        }
         Direction facing = state.getValue(FACING);
         BlockState behind = level.getBlockState(pos.relative(facing));
         if (joins(behind) && behind.getValue(HALF) == state.getValue(HALF)) {
