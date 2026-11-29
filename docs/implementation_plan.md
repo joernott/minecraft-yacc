@@ -180,10 +180,10 @@ A task is done when
 | 9.8 | Findings of the first manual test: the items of the yacc blocks have no icons in the inventory and the creative tab (the model gave items the quads of the empty base model). | ✅ |
 | 9.9 | Findings of the first manual test: a skin replaced by right-click goes back to the player also in creative mode. | ✅ |
 | 9.10 | Findings of the first manual test: empty skin slots look like metal scaffolding, like the copycats of Create. | ✅ |
-| 9.11 | Findings of the second manual test: empty skins are transparent wireframes like the copycats of Create, visible from inside too. | |
-| 9.12 | Findings of the second manual test: the edges of the shingles (between the rows, on the sides of the blocks and of the ridges) always show the side texture of the slope skin, darker for contrast. | |
-| 9.13 | Findings of the second manual test: the ridges on the hips of shingled outer corners are wider (steep roof), higher (all roofs) and as wide on all pitches; they consist of two overlapping parts per block like the shingles and reach the top of the block, so that they overlap the ridge below without a gap. | |
-| 9.14 | Findings of the second manual test: shingled upper halves of the steep roof had a raised square in outer corners where the block is empty. | |
+| 9.11 | Findings of the second manual test: empty skins are transparent wireframes like the copycats of Create, visible from inside too. | ✅ |
+| 9.12 | Findings of the second manual test: the edges of the shingles (between the rows, on the sides of the blocks and of the ridges) always show the side texture of the slope skin, darker for contrast. | ✅ |
+| 9.13 | Findings of the second manual test: the ridges on the hips of shingled outer corners are wider (steep roof), higher (all roofs) and as wide on all pitches; they consist of two overlapping parts per block like the shingles and reach the top of the block, so that they overlap the ridge below without a gap. | ✅ |
+| 9.14 | Findings of the second manual test: shingled upper halves of the steep roof had a raised square in outer corners where the block is empty. | ✅ |
 | 9.7 | Publishing to Modrinth and CurseForge is switched off (`publish.enabled = false`) until version 0.3.0; releases before only go to GitHub. Modrinth project `jj78gtrh`; the numeric ID of the CurseForge project `yacc` is still needed. | ✅ |
 
 ## Sprint 10: Door I – structure
