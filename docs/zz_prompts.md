@@ -1,0 +1,59 @@
+# Prompts
+
+This file collects all prompts used to work on this repository.
+
+## 2026-11-29 – Concept review and implementation plan
+
+The minecraft-yacc project is another Minecraft related project I want to start. Please review the docs/concept.md and create an implementation plan based on this.
+
+## 2026-11-29 – Answers to the concept review
+
+Yes, yacc follows all c0de rules and please fix the implementation plan of minecraft-c0de. Here my answers:
+1.1 The name is yacc (For Yet Another CopyCat
+1.2: Yes, please fix them
+1.3: heh is the example, it stands for Hinge-Extension-Hinge, which should build a 3 block wide door that opens into two 1.5 wide wings
+1.4 fix that, please
+
+R1: yes, that is what I meant
+R2: Yes
+R3: That should be the base behaviour but only covers a part of the scenarios. When building a regular roof that finishes with a single top roof block on y, it is surrounded by air. the next roof blocks surround the block y-1 and determine its shape. This scenario also needs covering.
+R4: Yes, follow your suggestion
+R5: Yes, follow your suggestion
+R6: They should be part of the first release, as this is a huge gap in current roof mods
+R7: Yes
+R8: Yes, follow your suggestion
+R9: Yes, follow your suggestion
+R10: Yes, follow your suggestion
+
+S1: Yes, follow your suggestion, also support any wrench from other mods and add a wrench item to the mod which can be turned off in its config
+S2: Yes, follow your suggestion
+S3: Yes, follow your suggestion, also add a config option in this mods config, so we don't depend on other mod authors supporting yacc
+S4: Yes, follow your suggestion
+S5: Yes, follow your suggestion
+S6: Recipes should follow the create copycat behaviour, using a stonecutter with andesite alloy if Create is installed. Introduce Granite alloy and stone alloy as our own alternatives. A granite alloy item is crafted shapelessly from two copper nuggets and two granite blocks, a stone alloy is crafted shapelessly from two smooth stone and two iron nuggets. Cutting one alloy will always yield 2 roof blocks of the chosen type, it will yield 3 of each door block type and one filter block. The alloys can be turned off in the config
+S7: Yes, follow your suggestion
+
+D1: Yes, follow your suggestion.
+D2: Go with solution a
+D3: Yes, follow your suggestion.
+D4: "Round doors" are allowed. Who doesn't want a giant Hobbit door in their base
+D5: Yes, follow your suggestion.
+D6: Yes
+D7: Yes, follow your suggestion but you can cycle through a doors upper/lower texture by "rotating" it.
+D8: Yes, follow your suggestion.
+D9: Yes, follow your suggestion.
+
+F1: Yes, follow your suggestion.
+F2: It should be AND, allowing to filter only baby cows or only baby zombies etc.
+F3: Yes, follow your suggestion.
+F4: Yes, follow your suggestion.
+F5: The block is always treated as a solid block by entities, serving as a trap or obstacle
+F6: Yes, follow your suggestion.
+
+T1: Yes, follow your suggestion.
+T2: Yes
+T3: Yes, also published on curseforge
+T4: Yes
+T5: Yes
+
+I have initialized the github repository. When you processed my answers, create the initial commit with the resulting documents on the main branch as it is still completely empty. Then start with the sprints. Only pause if you need something from me.

@@ -1,0 +1,306 @@
+# Implementation plan
+
+This plan implements the [yacc concept](concept.md) in sprints. Each sprint has a goal, numbered tasks and a result that can be shown in the game. The questions of the [concept review](concept_review.md) were answered on 2026-11-29 (see [Decisions](#decisions)). The development environment is described in [development_environment.md](development_environment.md).
+
+## Principles
+
+  - **Geometry first, in plain Java.** The module `core` contains the shapes of all blocks without Minecraft classes. For every shape and block state, it computes the faces (polygons), which skin slot each face uses, the UV mapping including texture rotation, and the collision and outline boxes. It is developed test-first with JUnit. The loader code only turns these faces into baked quads and the boxes into `VoxelShape`s. This keeps the Fabric port (sprint 14) small.
+  - **One copycat framework for all blocks.** Skin slots, the dialog, skin rules, texture rotation, wrenches, rendering, drops and network sync are built once (sprint 2). Every block family only adds its shapes and its placement logic.
+  - **NeoForge 1.21.1 first, prepared for more.** The build uses Stonecutter like c0de. Until sprint 14 only the node `1.21.1-neoforge` is active. Loader-specific code sits behind a small platform interface from the start. Mojang names are used, so later ports don't need a mapping migration.
+  - **Standalone.** No dependency on Create or any other mod. Create's andesite alloy is only used in optional recipes. Nothing is copied from the mods named in the concept; they are only inspiration.
+  - **Every sprint ends with a working mod.** CI is green, and the result of the sprint can be shown in the game.
+
+## Branching and commits
+
+  - `sprint-0` contains the concept, the review and this plan, and shares its commit with `main`.
+  - Every sprint n gets a branch `sprint-n`, created from the tip of `sprint-(n-1)`. It contains exactly the commits of that sprint.
+  - Commit messages start with the task they close: `Task 3.2: Collision boxes of the 45° roof`. A commit that closes several tasks names all of them.
+  - A defect found in a later sprint is fixed on the branch of the sprint that found it. The commit message names the sprint whose work it corrects.
+  - At the end of a sprint, the branch is squash-merged into `main` once CI is green.
+
+## Tracking
+
+  - Completed tasks are marked with ✅ in the column "Done" of their sprint table. A sprint is marked as done in the sprint overview when all of its tasks are done.
+  - If an additional task turns out to be necessary to complete a task, it is added below that task with the next level number: an additional task for 2.1 becomes 2.1.1, a second one 2.1.2, an additional task for 2.1.1 becomes 2.1.1.1.
+
+## Definition of done
+
+A task is done when
+  - unit tests (`core`) or GameTests (mod) cover the behaviour described in the concept, including the error cases,
+  - the block works on a dedicated server with a connected client (dialogs, sync, rendering), checked on the test server of the VM,
+  - CI is green,
+  - the concept is updated if the implementation required a decision that the concept doesn't cover yet.
+
+## Sprint overview
+
+| Sprint | Goal | Result | Done |
+|---|---|---|:---:|
+| 0 | Concept and plan | Reviewed concept, implementation plan, answered questions, development environment plan | ✅ |
+| 1 | Project skeleton and environment | Empty mod loads on NeoForge 1.21.1; CI, GameTests and the test server on the VM work | |
+| 2 | Copycat framework | A test cube with six skin slots: dialog, skins by right-click, texture rotation, wrenches, rendering, drops; alloys | |
+| 3 | 45° roof | Roof with three skins, placement, upside-down, inner and outer corners, collision, waterlogging, recipes | |
+| 4 | Roof with window | Skylight roof with a translucent glass skin | |
+| 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | |
+| 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | |
+| 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | |
+| 8 | Mixed corners | Corners where different roof types meet | |
+| 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
+| 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
+| 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
+| 12 | Door III: special skins, release 0.2.0 | Doors, trapdoors, panes and iron bars as door skins | |
+| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion | |
+| 14 | Fabric | All blocks on Fabric 1.21.1 | |
+| 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
+
+## Sprint 0: Concept and plan
+
+| Task | Description | Done |
+|---|---|:---:|
+| 0.1 | Review the concept and fix the typos ([concept review](concept_review.md), section 1). | ✅ |
+| 0.2 | Write the implementation plan (this document). | ✅ |
+| 0.3 | Answer the questions of the concept review and write the answers into the concept and into [Decisions](#decisions). | ✅ |
+| 0.4 | Git repository on GitHub, BSD 3-Clause license. The mod ID `yacc` is free on Modrinth (checked on 2026-11-29). CurseForge can't be checked automatically; it is checked when the project is created (sprint 9). | ✅ |
+| 0.5 | Write the development environment plan [development_environment.md](development_environment.md), based on the one of c0de (same VM, own Docker test server). | ✅ |
+
+## Sprint 1: Project skeleton and environment
+
+**Goal:** an empty mod with the ID `yacc` loads on NeoForge 1.21.1. CI builds and tests every push, and the VM runs a test server.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 1.1 | Gradle build with Stonecutter, taken from c0de: node `1.21.1-neoforge` active, Fabric prepared in the build scripts but without a node; Mojang mappings with Parchment, Java 21, `neoforge.mods.toml`, package `de.joernott.yacc`, version from Git tags. | |
+| 1.2 | Module `core` (plain Java 21, JUnit 5, no Minecraft dependency), compiled into the mod jar. | |
+| 1.3 | Platform abstraction and mod entry point: registration, networking, menus, client setup. | |
+| 1.4 | Configuration file with all options of the concept. | |
+| 1.5 | Code quality: Spotless, `.editorconfig`, `.gitattributes`, whitespace check, README with build instructions. | |
+| 1.6 | GitHub Actions `build.yml`, Dependabot. | |
+| 1.7 | GameTest setup with one trivial test, run in CI with `runGameTestServer`. | |
+| 1.8 | VM: clone in `~/src/minecraft-yacc`, Docker test server `yacc-1.21.1-neoforge` (port 25580) in `contrib/docker/compose.yaml`, smoke test `contrib/itest/smoke.sh` via RCON and log. | |
+| 1.9 | Creative tab "yacc" and language files `en_us`, `de_de`. | |
+
+## Sprint 2: Copycat framework
+
+**Goal:** a test cube (only in the development environment) with one skin slot per face shows that every part of the copycat system works. All later blocks are built on this.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 2.1 | `core`: face model. A shape is a list of faces (polygon, normal, skin slot ID, cull direction). UV projection of a face onto the texture of a skin block, texture rotation in 90° steps, choice of the skin's side or top texture. Unit tests. | |
+| 2.2 | `core`: collision and outline boxes from a shape (stepped approximation of slopes, 1/8 block). Unit tests. | |
+| 2.3 | Block entity `CopycatBlockEntity`: named skin slots (item stack, rotation, texture choice), saving, sync to the client (update packet, `ModelData`), re-render on change. | |
+| 2.4 | Skin rules: full-cube blocks without block entity, tags `yacc:skin_whitelist` and `yacc:skin_blacklist`, configuration options `skinWhitelist` and `skinBlacklist`, extra rules per slot type (glass slot, door slot). | |
+| 2.5 | Dialog: shift-right-click with an empty hand opens a menu with one slot per skin, shown with its name, a control for `facing`, and rotation and texture choice per slot. Server-side validation. | |
+| 2.6 | Interaction in the world: right-click a face with a block puts a skin into the slot of that face; shift-left-click with an empty hand rotates the texture of the clicked face without breaking the block. Finding the slot of the clicked face via `core`. | |
+| 2.7 | Wrenches: every item in `c:tools/wrench` rotates the texture of a face (right-click) or the block (shift-right-click). The yacc wrench with recipe, hidden and without recipe when `enableWrench` is off. | |
+| 2.8 | Rendering: dynamic baked model (`IDynamicBakedModel`) that reads the skins from the `ModelData`, takes sprite and tint of the skin block's quads and builds the faces of the shape from `core`. Tint via a block color handler, ambient occlusion, face culling between yacc blocks and full blocks, the neutral texture for empty slots. | |
+| 2.9 | Light from skins (`lightFromSkins`), drops of the block and all skins, Ctrl + pick block keeps the skins. | |
+| 2.10 | Alloys: granite alloy and stone alloy with their shapeless recipes, the copper nugget (for 1.21.1) and the tag `c:nuggets/copper`; recipe conditions for `enableGraniteAlloy` and `enableStoneAlloy` and for the presence of Create (andesite alloy). The stonecutter recipes of the blocks are added in the sprints of the blocks. | |
+| 2.11 | GameTests: skin rules, drops, dialog validation, wrench; manual test on the VM server with a client. | |
+
+## Sprint 3: 45° roof
+
+**Goal:** the roof block (1:1) can be built into complete roofs with corners.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 3.1 | `core`: shapes of the 45° roof for `shape` = straight, inner_left, inner_right, outer_left, outer_right and `half` = bottom, top; skins slope, bottom, side. Unit tests for faces and boxes. | |
+| 3.2 | Block `roof`: properties `facing`, `half`, `shape`, `waterlogged`; placement like stairs; corner detection from the neighbours, also between roofs with different skins. | |
+| 3.3 | Collision and outline shapes from `core`; walking up the roof works. | |
+| 3.4 | Item model with the neutral texture, stonecutter recipes (2 roofs per alloy), loot table, block tags, data generation. | |
+| 3.5 | GameTests: corner detection for all combinations, upside-down placement, waterlogging. | |
+
+## Sprint 4: Roof with window
+
+**Goal:** a skylight roof whose window shows the glass skin.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 4.1 | `core`: shape of the window roof (frame in the slope skin, window area in the glass skin) for all `shape` and `half` values. | |
+| 4.2 | Several render types in one block: opaque skins and translucent glass in the same model (`ChunkRenderTypeSet`, quads per render type). | |
+| 4.3 | Glass slot: accepts glass, stained glass, tinted glass and panes. Light passes through the window. | |
+| 4.4 | Recipes, data generation, GameTests. | |
+
+## Sprint 5: Top roof
+
+**Goal:** odd-width 45° roofs can be finished with a ridge.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 5.1 | `core`: shapes `ridge`, `hip_end`, `pyramid` (both `half` values); skins slope, bottom, side. | |
+| 5.2 | `core`: the shape rule of the concept as a pure function of the neighbours: roof blocks at the same height first, otherwise the roof blocks around the block below (upside down: above). Unit tests for all neighbour configurations. | |
+| 5.3 | Block `top_roof`: shape at placement and on neighbour changes. | |
+| 5.4 | Ridge junctions `ridge_corner`, `ridge_t`, `ridge_cross`. | |
+| 5.5 | Recipes, data generation, GameTests. | |
+
+## Sprint 6: Steep roofs (1:2)
+
+**Goal:** steep roofs with corners and ridge.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 6.1 | `core`: shapes of the steep roof lower half (slope from the front edge to the top at half depth) and upper half, with all corners and both `half` values. | |
+| 6.2 | Blocks `steep_roof_lower` and `steep_roof_upper`; corner detection that only combines matching halves. Placement helper: placing a lower half onto an upper half (or the other way round) aligns `facing`. | |
+| 6.3 | Block `steep_top_roof` with the shapes and rules of sprint 5. | |
+| 6.4 | Recipes, data generation, GameTests. | |
+
+## Sprint 7: Wide roofs (2:1)
+
+**Goal:** flat roofs with corners and ridge.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 7.1 | `core`: shapes of the wide roof lower half (slope from 0 to half height) and upper half (from half to full height), with all corners and both `half` values. | |
+| 7.2 | Blocks `wide_roof_lower` and `wide_roof_upper`; corner detection; placement helper as in 6.2. | |
+| 7.3 | Block `wide_top_roof` with the shapes and rules of sprint 5. | |
+| 7.4 | Recipes, data generation, GameTests. | |
+
+## Sprint 8: Mixed corners
+
+**Goal:** corners also work where different roof types meet.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 8.1 | Catalogue of the mixed corners: which pairs of roof types (45°, steep, wide; lower/upper halves) can meet in an inner or outer corner, and which shapes they need. Add the list to the concept. | |
+| 8.2 | `core`: geometry of the mixed corners (the slopes of both types meet along a curved or broken edge, built from faces). Unit tests. | |
+| 8.3 | Block state values for the mixed corners and their detection from the neighbours. | |
+| 8.4 | GameTests for all pairs. | |
+
+## Sprint 9: Release 0.1.0
+
+**Goal:** the roof blocks are published for NeoForge 1.21.1.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 9.1 | Test build on the VM server: a house with every roof type, corner and skin combination; fix findings as 9.1.x. | |
+| 9.2 | Performance check: chunk rebuild time with many roof blocks; cache of baked quads per skin combination. | |
+| 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). | |
+| 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. | |
+
+## Sprint 10: Door I – structure
+
+**Goal:** hinge and extension blocks form a door structure with skins. The door does not move yet.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 10.1 | Blocks `door_hinge` and `door_extension` (3/16 thick panel) with one skin slot per block; stonecutter recipes (3 per alloy). | |
+| 10.2 | Placement rules: the first block against another block must be a hinge; extensions only next to an existing door block, in its plane; a second hinge only on the opposite side; at most two hinges, each on the outermost row or column of its side. | |
+| 10.3 | `core`: door structure as a connected set of positions in one plane (any shape), hinge axis, validity rules, maximum size (`maxDoorSize`). Unit tests, including round doors. | |
+| 10.4 | Door structure in the world: membership of each block, rebuild after placing and breaking blocks (one remaining hinge keeps the door working), saving the structure. | |
+| 10.5 | Dialog for door blocks: skin slot and `facing` of the whole door. | |
+| 10.6 | Feedback for doors without a hinge (message on use). | |
+| 10.7 | GameTests: valid and invalid structures, breaking hinges, joining and splitting doors. | |
+
+## Sprint 11: Door II – movement
+
+**Goal:** doors swing open and closed like one giant door.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 11.1 | `core`: geometry of the open door: hinge axis, the space the door swings through, the open position of every block, splitting the middle block of doors with two hinges and an odd width (heh: two wings of 1.5 blocks). Unit tests. | |
+| 11.2 | Opening and closing by right-click and redstone, sounds. | |
+| 11.3 | Check of the swing space; a blocked door does not open and tells the player why. | |
+| 11.4 | Animation with a block entity renderer; the static model is hidden while the door moves. | |
+| 11.5 | The open door: its blocks move to their open positions (collision there), the closed positions become free; entities in the swing space are pushed out. | |
+| 11.6 | Doors with hinges at the top and bottom edge (garage door, drawbridge). | |
+| 11.7 | GameTests: open and closed collision, redstone, blocked doors, split middle block. | |
+
+## Sprint 12: Door III – special skins, release 0.2.0
+
+**Goal:** doors can look like doors, trapdoors, panes and iron bars.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 12.1 | Door slot rules: full blocks, doors, trapdoors, panes, iron bars and similar blocks (tag `yacc:door_skins`, configuration). | |
+| 12.2 | Texture mapping of door skins: lower half on the bottom row, upper half above; rotating cycles through the upper and lower texture and the rotations; trapdoors, panes and bars with their own textures; cutout render type for see-through skins. | |
+| 12.3 | Release 0.2.0 as in sprint 9. | |
+
+## Sprint 13: Filter block, release 0.3.0
+
+**Goal:** a camouflaged block that lets selected entities through or stops them.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 13.1 | `core`: filter model: mode, entity list (types and player names), categories in the groups kind and age, the AND rule of the concept, redstone inversion. Unit tests. | |
+| 13.2 | Block `filter_block` with one skin and an owner; stonecutter recipe (1 per alloy). | |
+| 13.3 | Collision shape per entity via the `CollisionContext`: empty for entities that may pass, full otherwise; full for an empty context, so that pathfinding always sees a solid block. Also for projectiles, items and vehicles. | |
+| 13.4 | Sync of the filter settings to clients, so that the client predicts the movement of players correctly. | |
+| 13.5 | Dialog: skin slot, mode, entity list (selection from the registered entity types, player names), categories, redstone inversion; only owner and operators can save. | |
+| 13.6 | Redstone: inversion while powered. | |
+| 13.7 | No suffocation overlay inside the block; light like the skin block. | |
+| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items; release 0.3.0. | |
+
+## Sprint 14: Fabric
+
+**Goal:** all blocks work on Fabric 1.21.1.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 14.1 | Node `1.21.1-fabric`; platform implementation (registration, networking, menus, configuration). | |
+| 14.2 | Rendering with the Fabric Renderer API (`FabricBakedModel`, render data instead of `ModelData`), several render types per block. | |
+| 14.3 | Replacements for NeoForge hooks: light, pick block, recipe conditions. | |
+| 14.4 | Fabric test server on the VM, GameTests in CI for both loaders, release for both loaders. | |
+
+## Sprint 15: Newer Minecraft versions
+
+**Goal:** yacc for newer 1.21.x versions and 26.x, as c0de does.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 15.1 | Stonecutter nodes for the versions c0de supports; the vanilla copper nugget from 1.21.9 on. | |
+| 15.2 | Adapt the rendering to the changed model and item model systems (1.21.4 and later). | |
+| 15.3 | Tests and release for all nodes. | |
+
+## Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| Copycat rendering is the hardest part and differs between loaders and Minecraft versions. | Delays in sprints 2, 14 and 15. | Geometry and UV mapping in `core`, so that only the conversion to quads is loader-specific. Sprint 2 proves the approach on a simple cube before any roof is built. |
+| Skin blocks from other mods with unusual models (connected textures, several layers, emissive parts). | Wrong or missing textures. | Use only the first quad per face; blacklist tag and configuration; fall back to the particle texture. |
+| Many skins of many blocks make chunk rebuilds slow. | Lag in large builds. | Cache baked quads per (shape, skins, rotations); measure in 9.2. |
+| Mixed corners have many combinations. | Sprint 8 grows. | Catalogue first (8.1); rare combinations may move to a later release. |
+| The swinging door moves many blocks and needs free space checks and temporary collision. | Sprint 11 grows. | Geometry in `core` with unit tests; the open door uses real blocks at the open positions. |
+| Per-entity collision is predicted by the client. | Players rubber-band at filter blocks. | Sync the settings (13.4) and test on a dedicated server. |
+
+## Decisions
+
+Answers to the questions of the [concept review](concept_review.md) (2026-11-29). They are written into the [concept](concept.md).
+
+| Question | Decision |
+|---|---|
+| 1–4 Naming and typos | Name yacc ("Yet Another CopyCat"), typos fixed. "heh" is the example hinge – extension – hinge: a door three blocks wide that opens into two wings of 1.5 blocks. |
+| R1 Roof skins | Slope, bottom, side; the side skin also covers the back face. |
+| R2 Upside down | All roof blocks have `half` like stairs. |
+| R3 Top roof shape | Neighbours at the same height first. If the top roof is surrounded by air, the roof blocks around the block below (upside down: above) determine its shape. |
+| R4 Top roof shapes | `ridge`, `hip_end`, `pyramid`, `ridge_corner`, `ridge_t`, `ridge_cross`. |
+| R5 Corners | Block state `shape` like stairs. |
+| R6 Mixed corners | Part of the first release (sprint 8): a gap in current roof mods. |
+| R7 Corner skins | One slope skin for both slopes. |
+| R8 Window | Skylight in the slope; glass, stained and tinted glass, panes; translucent. |
+| R9 Collision | Steps of 1/8 block; 45° and wide roofs can be walked up, steep roofs not. |
+| R10 Waterlogging | Yes. |
+| S1 Texture rotation | Shift-left-click with an empty hand, without breaking. Also any wrench (`c:tools/wrench`) and a yacc wrench that can be turned off. |
+| S2 Skins by right-click | Yes, and in the dialog. |
+| S3 Allowed skins | Full cubes without block entity; tags and configuration options for whitelist and blacklist. |
+| S4 Skin behaviour | Only the look; light of the brightest skin (configurable). |
+| S5 Texture choice | 90° rotation and side or top texture of the skin block. |
+| S6 Recipes | Stonecutter like Create's copycats: andesite alloy (if Create is installed), granite alloy (2 copper nuggets + 2 granite), stone alloy (2 smooth stone + 2 iron nuggets); 2 roofs, 3 door blocks or 1 filter block per alloy; own alloys can be turned off. On 1.21.1, yacc adds a copper nugget (vanilla only from 1.21.9 on). |
+| S7 Drops, pick block | Drops block and skins; Ctrl + pick block keeps the skins. |
+| D1 Opening | Right-click with an empty hand and redstone; no lock. |
+| D2 Movement | The whole door swings around its hinge (solution a); it only opens if the space is free. |
+| D3 Thickness | 3/16. |
+| D4 Shape | Any connected shape in one plane ("round doors", Hobbit doors); maximum size configurable. |
+| D5 Broken hinge | One remaining hinge keeps the door; without hinges it cannot open. |
+| D6 Top and bottom hinges | Garage door and drawbridge. |
+| D7 Door skins | Lower half on the bottom row, upper half above; rotating cycles through upper/lower texture and rotations. |
+| D8 Sides | One skin for both sides. |
+| D9 Facing | Property of the whole door. |
+| F1 Shapes | Full block first. |
+| F2 Matching | AND (e.g. only baby cows or only baby zombies); within a category group, any value is enough. |
+| F3 Categories | player, hostile, neutral, friendly, projectile, item, vehicle; child, adult; players by name. |
+| F4 Permissions | Owner and operators. |
+| F5 Pathfinding | Mobs always see a solid block: a trap or obstacle. |
+| F6 Light and view | Light like the skin; no suffocation overlay. |
+| T1 Build | Stonecutter like c0de, only `1.21.1-neoforge` active until sprint 14; geometry in `core`. |
+| T2 License | BSD 3-Clause. |
+| T3 Publishing | Modrinth and CurseForge, environment "client and server". |
+| T4 Languages | `en_us`, `de_de`. |
+| T5 Workflow | All c0de rules: sprint branches, prompt log, ✅ tracking, the shared VM. |

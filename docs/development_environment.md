@@ -1,0 +1,69 @@
+# Development environment
+
+This document describes how the development environment of yacc is set up. It follows the one of [c0de](https://github.com/joernott/minecraft-c0de/blob/main/docs/development_environment.md) and uses the same development VM. Development starts on NeoForge and Minecraft 1.21.1. Fabric (sprint 14) and newer Minecraft versions (sprint 15) are added later.
+
+## Overview
+
+| Place | Purpose |
+|---|---|
+| Windows workstation | Writing code, building with Gradle, unit tests, running the Minecraft client for manual tests |
+| Development VM (`doener@192.168.178.103`, Debian 13) | Linux builds, GameTests, the dedicated test server in Docker |
+| GitHub Actions | Build and test of every push and pull request, releases |
+
+## Toolchain decisions
+
+### Multi-loader and multi-version build
+
+The project uses **Stonecutter**, set up like c0de:
+
+  - Every combination of Minecraft version and loader is a Stonecutter node. Until sprint 14, the only node is `1.21.1-neoforge`. Its sources are the committed state (`vcsVersion`).
+  - NeoForge is built with **ModDevGradle**, Fabric later with **Fabric Loom**. No Architectury API is used, so players don't need an extra library mod.
+  - Version- and loader-specific code is switched with Stonecutter comments (`//? if neoforge {`). Loader-specific functionality (registration, networking, menus, rendering hooks) sits behind the platform interface in the package `de.joernott.yacc.platform`.
+
+The geometry of all blocks is a separate Gradle module **`core`** in plain Java without any Minecraft or loader dependency. Its sources are compiled into every node. It contains the face model, the shapes of all blocks, the UV mapping, the collision boxes, the door structure and the filter rules, and it is tested with plain JUnit.
+
+### Mappings and Java
+
+Mojang's official names with Parchment for parameter names. Java 21 for Minecraft 1.21.x, Java 25 for 26.x. The Gradle daemon runs on Java 25 (`gradle/gradle-daemon-jvm.properties`), like in c0de. Gradle downloads missing JDKs (foojay resolver).
+
+### Library versions
+
+The versions of Minecraft, NeoForge, Parchment and the Gradle plugins are pinned per node in `stonecutter.properties.toml`. Dependabot updates the GitHub Actions and the Gradle plugins. The versions of Minecraft, the loaders and Parchment are updated manually at the start of every sprint:
+
+  - NeoForge: <https://projects.neoforged.net/neoforged/neoforge>
+  - Parchment: <https://parchmentmc.org/docs/getting-started>
+
+## Windows workstation
+
+Software as for c0de: JDK 21, Git, GitHub CLI, an IDE (IntelliJ IDEA with "Minecraft Development" or VS Code with the Java extensions), Python 3.
+
+  - `./gradlew :core:test` runs the unit tests of the geometry.
+  - `./gradlew build` builds and tests the active nodes.
+  - `./gradlew :1.21.1-neoforge:runClient` starts Minecraft with the mod. The client can connect to the test server on the VM.
+  - `./gradlew :1.21.1-neoforge:runGameTestServer` runs the GameTests.
+
+## Development VM
+
+The VM is the one of doenerstag and c0de. It already has Temurin 21 and 25, Docker and xvfb (`contrib/setup_dev_vm.sh` of c0de).
+
+  - Builds and tests run in the native clone `~/src/minecraft-yacc` (Gradle doesn't work reliably on the VirtualBox shared folder). Branches are pushed to the clone from Windows over SSH (`receive.denyCurrentBranch=updateInstead`), so they can be tested before they are pushed to GitHub.
+  - `contrib/docker/compose.yaml` defines the test server `yacc-1.21.1-neoforge` (image `itzg/minecraft-server`, port **25580**; the c0de servers use 25565–25575). Fabric gets port 25581 in sprint 14.
+  - No test server runs permanently. Start it for a test and stop it afterwards: the VM has 16 GB of memory, and the c0de servers need about 2 GB each.
+  - `contrib/itest/smoke.sh` copies the built jar into `contrib/docker/mods/<node>/`, starts the server, checks via RCON and the log that the mod is loaded, and stops it again. `contrib/itest/deploy.sh` puts a new jar onto a running server and keeps its world (the test builds).
+  - `ONLINE_MODE=false`, so development clients can connect without a Microsoft account check.
+
+## GitHub Actions
+
+| Workflow | Trigger | Content |
+|---|---|---|
+| `build.yml` | Push, pull request | Build, unit tests of `core`, GameTests with `runGameTestServer`, jars as artifacts. A Windows job runs the `core` tests. |
+| `release.yml` | Tag `v*` (from sprint 9) | Builds all nodes, creates the GitHub release and publishes to Modrinth and CurseForge with the Mod Publish Plugin (environment "client and server"). Secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`. |
+
+## Running the tests on the VM
+
+```sh
+cd ~/src/minecraft-yacc
+./gradlew build
+./gradlew :1.21.1-neoforge:runGameTestServer
+contrib/itest/smoke.sh
+```
