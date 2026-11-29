@@ -1,0 +1,21 @@
+# Mod properties and dependency versions per node.
+# See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
+mod.id = "yacc"
+mod.name = "yacc"
+mod.group = "de.joernott.yacc"
+mod.version = "0.0.1"
+mod.description = "Yet another copycat: skinnable roofs, scalable doors and filter blocks."
+mod.authors = "Jörn Ott"
+mod.license = "BSD-3-Clause"
+mod.sources_url = "https://github.com/joernott/minecraft-yacc"
+mod.issues_url = "https://github.com/joernott/minecraft-yacc/issues"
+
+["1.21.1"]
+# Releases the mod is marked compatible with on Modrinth and CurseForge, separated by commas
+mod.mc_releases = "1.21.1"
+deps.parchment = "2024.11.17"
+
+[neoforge."1.21.1"]
+# Compatibility range in neoforge.mods.toml
+mod.mc_compat = "[1.21.1, 1.21.2)"
+deps.neo_loader = "21.1.264"
