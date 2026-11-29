@@ -69,3 +69,10 @@ From the screenshots, I have the following findings:
 ## 2026-11-29 – CurseForge ID and manual tests
 
 The numeric curseforge ID is 1840104. Before pushing: Is there a way, I can test in game manually?
+
+## 2026-11-29 – Findings of the first manual test
+
+Findings so far:
+- No icons in the inventory and the creative tab.
+- When right clicking a window frame with another block, the initial border block is not returned.
+- While the blocks are not skinned, I would prefer a metallic scaffolding look, pretty much like the create copycat block has

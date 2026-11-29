@@ -38,21 +38,40 @@ def from_map(rows, palette):
 
 
 def copycat_base():
-    """The neutral texture of empty skin slots: a light frame with a diagonal brace."""
-    dark, light, fill, brace = rgb("#5c4a3a"), rgb("#d8c2a2"), rgb("#b89c78"), rgb("#8a6f52")
+    """The texture of empty skin slots: metal scaffolding, a riveted steel frame with crossed braces over a dark
+    background (task 9.10)."""
+    outline = rgb("#3a3e43")
+    frame_light = rgb("#c4c9ce")
+    frame = rgb("#9ea4aa")
+    frame_dark = rgb("#6c7278")
+    back = rgb("#2b2f34")
+    back_light = rgb("#34393f")
+    brace = rgb("#8a9096")
+    brace_light = rgb("#b2b8be")
+    rivet = rgb("#e2e6ea")
     pixels = []
     for y in range(16):
         row = []
         for x in range(16):
             if x in (0, 15) or y in (0, 15):
-                row.append(dark)
-            elif x in (1, 14) or y in (1, 14):
-                row.append(light)
+                pixel = outline
+            elif y == 1 or x == 1:
+                pixel = frame_light
+            elif y == 14 or x == 14:
+                pixel = frame_dark
+            elif y == 2 or x == 2 or y == 13 or x == 13:
+                pixel = frame
             elif x == y or x == 15 - y:
-                row.append(brace)
+                pixel = brace_light
+            elif x == y + 1 or x == 14 - y:
+                pixel = brace
             else:
-                row.append(fill)
+                # A faint grid in the background, like the holes of a scaffolding plate
+                pixel = back_light if (x % 4 == 0 or y % 4 == 0) else back
+            row.append(pixel)
         pixels.append(row)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        pixels[y][x] = rivet
     return pixels
 
 
