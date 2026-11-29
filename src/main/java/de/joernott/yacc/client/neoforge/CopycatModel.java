@@ -65,6 +65,37 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             return originalModel.getQuads(state, side, rand, data, renderType);
         }
         Map<String, Skin> skins = skins(data);
+        Map<String, SkinKey> key = new java.util.HashMap<>();
+        skins.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
+        BlockState shapeState = state;
+        return cache.computeIfAbsent(
+                new QuadKey(state, key, side, renderType), k -> build(block, shapeState, skins, side, rand, renderType));
+    }
+
+    /**
+     * Baked quads per block state, skins, side and render type. Chunks are rebuilt often, and the same roof with the
+     * same skins is usually used many times. The cache belongs to the model, so a resource reload empties it.
+     */
+    private final Map<QuadKey, List<BakedQuad>> cache = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<QuadKey, List<BakedQuad>> eldest) {
+                    return size() > 20_000;
+                }
+            });
+
+    private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
+
+    private record QuadKey(
+            BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable RenderType renderType) {}
+
+    private List<BakedQuad> build(
+            CopycatBlock block,
+            BlockState state,
+            Map<String, Skin> skins,
+            @Nullable Direction side,
+            RandomSource rand,
+            @Nullable RenderType renderType) {
         List<SkinSlot> slots = block.slots();
         Side cull = side == null ? null : Side.values()[side.ordinal()];
         List<BakedQuad> quads = new ArrayList<>();
@@ -80,7 +111,7 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             TexturedFace textured = TexturedFace.of(face, skin.rotation(), skin.alternate());
             quads.add(bake(textured, skinState, slotIndex(slots, face.slot()), rand));
         }
-        return quads;
+        return List.copyOf(quads);
     }
 
     @Override

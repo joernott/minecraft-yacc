@@ -27,6 +27,7 @@ public final class YaccNeoForgeClient {
 
     public static void init(IEventBus modEventBus) {
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(YaccClient::init));
+        de.joernott.yacc.client.RenderCheck.benchmark = de.joernott.yacc.client.neoforge.ModelBenchmark::run;
         modEventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(YaccMenus.COPYCAT.get(), CopycatScreen::new));
         modEventBus.addListener(ModelEvent.ModifyBakingResult.class, YaccNeoForgeClient::wrapModels);
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, YaccNeoForgeClient::registerColors);

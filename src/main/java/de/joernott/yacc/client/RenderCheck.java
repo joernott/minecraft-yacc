@@ -27,7 +27,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * <p>With the Gradle property {@code renderServer=<host:port>}, the client joins that server instead, e.g. the
  * test server on the VM, so that the blocks are checked on a dedicated server.
  *
- * <p>Script lines: {@code /<command>} runs a command as the player; {@code wait <ticks>}; {@code screenshot
+ * <p>Script lines: {@code /<command>} runs a command as the player; {@code wait <ticks>}; {@code benchmark};
+ * {@code screenshot
  * <name>}; {@code quit}. Empty lines and lines starting with {@code #} are ignored. The script ends with quit.
  */
 public final class RenderCheck {
@@ -35,6 +36,8 @@ public final class RenderCheck {
     private static final int START_TICKS = 60;
 
     private static Deque<String> lines;
+    /** Measures the baking of the models (set by the loader-specific client code). */
+    public static Runnable benchmark = () -> {};
     private static boolean worldRequested;
     private static int waitTicks = START_TICKS;
 
@@ -117,6 +120,8 @@ public final class RenderCheck {
                 Screenshot.grab(minecraft.gameDirectory, name, minecraft.getMainRenderTarget(), message -> Yacc.LOGGER
                         .info("Render check: {}", message.getString()));
                 waitTicks = 5;
+            } else if (line.equals("benchmark")) {
+                benchmark.run();
             } else if (line.equals("quit")) {
                 lines = null;
                 minecraft.stop();

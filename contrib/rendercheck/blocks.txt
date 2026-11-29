@@ -256,3 +256,6 @@ screenshot sprint8-outer-closeup
 /tp @s -3.5 -57.5 55.5 135 30
 wait 40
 screenshot sprint8-inner-closeup
+
+# Task 9.2: time to bake the models of all states with skins, without and with the cache
+benchmark
