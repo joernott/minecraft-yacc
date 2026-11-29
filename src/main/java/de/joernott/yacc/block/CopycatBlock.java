@@ -94,6 +94,28 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         });
     }
 
+    /**
+     * Light is blocked by the shape, like stairs. Full blocks behave like normal full blocks, so that the light of
+     * a glowing skin leaves them like the light of glowstone.
+     */
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return !isFullCube();
+    }
+
+    /**
+     * True if every state of the block is a full cube. Minecraft asks for the light occlusion while it creates the
+     * block states, before the shapes can be computed, so the blocks declare it.
+     */
+    protected boolean isFullCube() {
+        return false;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return voxelShape(state);
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(
             ItemStack stack,
