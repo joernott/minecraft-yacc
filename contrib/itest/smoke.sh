@@ -62,7 +62,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# The test starts with new worlds
 "${COMPOSE[@]}" rm -sfv "${services[@]}" >/dev/null 2>&1 || true
+for node in "${NODES[@]}"; do
+    docker volume rm "yacc_neoforge-${node%-*}" >/dev/null 2>&1 || true
+done
 
 status=0
 for i in "${!services[@]}"; do

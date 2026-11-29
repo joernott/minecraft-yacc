@@ -1,6 +1,9 @@
 # Render check of the copycat framework (sprint 2): test cubes with different skins.
 # ./gradlew :1.21.1-neoforge:runRenderCheck, screenshots in run/neoforge-rendercheck/screenshots
 /time set noon
+# Servers keep their world: clear the area first
+/fill -10 -60 -6 16 -50 14 minecraft:air
+/kill @e[type=!minecraft:player]
 /setblock -4 -60 0 yacc:test_cube
 /setblock -2 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:grass_block",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}}}
 /setblock 0 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:1b},up:{item:{id:"minecraft:glowstone",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b}}}
