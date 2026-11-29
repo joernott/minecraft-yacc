@@ -45,6 +45,11 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     /** The skin slots of the block, in the order of the dialog. */
     public abstract List<SkinSlot> slots();
 
+    /** The block state that the item shows. */
+    public BlockState itemState() {
+        return defaultBlockState();
+    }
+
     /** The shape of a block state, turned and mirrored as the state requires. Computed once per state. */
     protected abstract Shape computeShape(BlockState state);
 

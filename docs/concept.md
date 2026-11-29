@@ -53,7 +53,7 @@ The roof blocks are:
 
 ### Shingled roofs
 
-Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible. The edges always show the side texture of the slope skin, a bit darker, so that they stand out. On outer corners, ridge tiles cover the crease where the two slopes meet, like on a real roof: half cylinders lying on the flat shingles, two per block. Each tile is a little wider at its lower end and reaches over the tile below; the first tile of a block reaches over the block boundary onto the ridge of the block below. Shingled top roofs have ridge tiles on their hips and along their open sides, so that the ridges of neighbouring top roofs continue each other. The ridge tiles are only drawn; walking on the roof follows the shingles. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
+Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible. The edges always show the side texture of the slope skin, a bit darker, so that they stand out. On outer corners, ridge tiles cover the crease where the two slopes meet, like on a real roof: half cylinders lying on the shingles, one per row, two per block. Each tile is a little wider at its lower end and reaches over the tile below; the first tile of a block starts at the block boundary, wider than the end of the ridge below, so that it looks like it overlaps it. Shingled top roofs have ridge tiles on their hips and on every ridge that falls to both sides, so that the ridges of neighbouring top roofs continue each other. The ridge tiles are lit evenly: Minecraft's smooth lighting gets faces wrong that reach beyond their block. The ridge tiles are only drawn; walking on the roof follows the shingles. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
 
 ### Placement
 
@@ -78,18 +78,19 @@ Upper halves form no mixed corners: they start above the eaves, so they never me
 
 ### Shape of top roofs
 
-A top roof is the cap of a roof of odd width. Each of its four sides either **slopes** down or is **open**. On an open side the ridge continues to the next top roof, or the cap ends with a vertical gable. One rule gives all shapes:
+A top roof is the cap of a roof of odd width. It slopes down only to the roofs that lead up to it: each of its four sides **slopes** down, and each of its corners is **low** where a roof rises only to that corner (like the inner corner of an L-shaped roof). Everywhere else the cap stays at the height of its ridge. One rule gives all shapes:
 
-| Sloped sides | Shape | Use |
-|---|---|---|
-| 2 opposite | ridge (^ shaped) | the ridge of a gable roof |
-| 3 | hip end | the end of a ridge where it meets a hip |
-| 4 | pyramid | the top of a pyramid roof |
-| 2 neighbouring | ridge corner | an L-shaped ridge |
-| 1 | T junction | three ridges meet |
-| none | crossing | four ridges meet |
+| Sloped sides | Low corners | Shape | Use |
+|---|---|---|---|
+| 2 opposite | | ridge (^ shaped) | the ridge of a gable roof |
+| 3 | | hip end | the end of a ridge where it meets a hip |
+| 4 | | pyramid | the top of a pyramid roof |
+| 2 neighbouring | the one opposite | ridge corner | an L-shaped ridge |
+| 1 | the two opposite | T junction | three ridges meet |
+| none | all four | crossing | four ridges meet |
+| 1 | none | one-sided | a roof with tiles on one side only: the cap rises to the middle and stays flat on the other side |
 
-A side slopes if a roof of the same pitch leads up to the cap from that side, i.e. its high side faces the cap:
+A side slopes if a roof of the same pitch rises along the whole side facing the cap: a straight roof whose high side faces the cap, or an inner corner, which is high on two sides. A corner is low if a roof rises only to that corner: an inner corner or a straight roof diagonally below the cap, or an outer corner. The roofs are looked for here:
 
   1. **Neighbours at the same height:** roofs next to the cap whose high side ends below the top of the block. This happens with wide roofs, whose lower half ends at half height: the cap of an odd-width wide roof sits at the same height as the lower halves and starts at half height.
   2. **Neighbours below (or above):** otherwise the roofs around the block below the cap (for an upside-down cap: above it). A 45° roof reaches the full height of its block at its high side, so its cap always sits one block higher, surrounded by air: a 3 blocks wide roof has roofs on both sides at height y, a full block in the middle at y and the cap above it at y + 1.

@@ -179,6 +179,21 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void innerCornersLeadUpOnBothSides(GameTestHelper helper) {
+        TopRoofTests.innerCornersLeadUpOnBothSides(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
+        TopRoofTests.diagonalInnerCornerMakesALowCorner(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void capOnOneSidedRoofIsFlatOnTheOtherSide(GameTestHelper helper) {
+        TopRoofTests.capOnOneSidedRoofIsFlatOnTheOtherSide(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void steepHalvesFormCornersWithTheirOwnHalf(GameTestHelper helper) {
         SteepRoofTests.steepHalvesFormCornersWithTheirOwnHalf(helper);
     }

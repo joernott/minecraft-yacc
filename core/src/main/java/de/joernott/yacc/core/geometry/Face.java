@@ -38,12 +38,30 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
 
     /** True for the slot of an edge face. */
     public static boolean isEdge(String slot) {
-        return slot.endsWith(EDGE);
+        return slot.contains(EDGE);
     }
 
-    /** The skin slot whose skin a face shows: the slot without the edge suffix. */
+    /**
+     * Suffix of the slot of faces that are lit evenly, without ambient occlusion (task 9.16): the ridge tiles, which
+     * reach beyond their block. Minecraft's smooth lighting extrapolates the light of such faces and gets wrong, dark
+     * or coloured results.
+     */
+    public static final String FLAT = ":flat";
+
+    /** The slot of a face of a slot that is lit evenly (see {@link #FLAT}). */
+    public static String flat(String slot) {
+        return isFlat(slot) ? slot : skinSlot(slot) + FLAT + (isEdge(slot) ? EDGE : "");
+    }
+
+    /** True for the slot of a face that is lit evenly. */
+    public static boolean isFlat(String slot) {
+        return slot.contains(FLAT);
+    }
+
+    /** The skin slot whose skin a face shows: the slot without the suffixes. */
     public static String skinSlot(String slot) {
-        return isEdge(slot) ? slot.substring(0, slot.length() - EDGE.length()) : slot;
+        int colon = slot.indexOf(':');
+        return colon < 0 ? slot : slot.substring(0, colon);
     }
 
     /** A face whose corners are given as positions. The face lies on side {@code cull} or inside the block. */

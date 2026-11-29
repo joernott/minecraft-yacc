@@ -232,7 +232,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         builder.setSprite(sprite);
         builder.setTintIndex(tint);
         builder.setShade(true);
-        builder.setHasAmbientOcclusion(true);
+        // Smooth lighting extrapolates the light of faces reaching beyond the block, with dark or coloured results
+        // (task 9.16): such faces, and the ridge tiles as a whole, are lit evenly
+        builder.setHasAmbientOcclusion(!Face.isFlat(face.slot()) && insideBlock(face));
         builder.setDirection(Direction.getNearest(normal.x(), normal.y(), normal.z()));
         List<Vec3> positions = face.positions();
         for (int i = 0; i < 4; i++) {
@@ -247,6 +249,16 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
                     .setNormal((float) normal.x(), (float) normal.y(), (float) normal.z());
         }
         return builder.bakeQuad();
+    }
+
+    private static boolean insideBlock(Face face) {
+        double e = 1e-4;
+        for (Vec3 p : face.positions()) {
+            if (p.x() < -e || p.x() > 1 + e || p.y() < -e || p.y() > 1 + e || p.z() < -e || p.z() > 1 + e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The first quad of the skin's model on that side, or of the unculled quads if there is none. */

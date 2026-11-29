@@ -159,7 +159,10 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
         }
     }
 
-    /** The top roofs that this roof may lead up to: above it on all four sides (below, if upside down). */
+    /**
+     * The top roofs that this roof may lead up to: above it on all four sides and diagonally (below, if upside
+     * down), and diagonally next to it (raised caps on wide roofs; the caps next to it are updated by Minecraft).
+     */
     private static void refreshTopRoofs(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide) {
             return;
@@ -167,6 +170,8 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
         BlockPos layer = state.getValue(HALF) == Half.BOTTOM ? pos.above() : pos.below();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             TopRoofBlock.refresh(level, layer.relative(side));
+            TopRoofBlock.refresh(level, layer.relative(side).relative(side.getClockWise()));
+            TopRoofBlock.refresh(level, pos.relative(side).relative(side.getClockWise()));
         }
     }
 

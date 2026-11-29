@@ -305,7 +305,8 @@ public final class RoofShapes {
         Vec3 to = crease(own, other, top, west);
         List<double[]> planes = List.of(alongZ(own), alongX(other, west));
         List<Face> faces = new ArrayList<>(shingles.faces());
-        faces.addAll(RidgeTiles.ridge(from, to, planes, RoofProfile.ROWS, SLOPE));
+        // One tile per row of shingles, lying on the row: its lower end is as high as the start of the row
+        faces.addAll(RidgeTiles.ridge(from, to, planes, RoofProfile.ROWS, RoofProfile.STEP, SLOPE));
         return new Shape(faces, shingles.boxes(), shingles.occlusion());
     }
 

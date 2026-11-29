@@ -103,3 +103,13 @@ There are still some issues:
 - The ridges of the corners end at the block boundaries. This way they don't look like they overlap. The visual model of the ridge should overlap the corner.
 
 When creating the surface of overlapping shingles, the shingles are just flat panes and the ridges are half cylinders lying on top of their corners, covering them. If there is a corner and some roof below, those ridges should overlap those slightly
+
+## 2026-11-29 – Findings of the fourth manual test
+
+Findings:
+-The lower ridge of the upper wide roof has some weird dark hue to it, unlike all the other edges
+- Something very similar happens to every second ridge of the regular roof
+- When looking at the bottom of a ridge, the texture is flickering as if two shapes at the same position
+- When there is no roof diagonally below a top roof, it defaults to a pyramid. It shows a ridge going in that direction. That is wrong if there are no roof tiles in the row bellow it. I built an asymmetric roof that has only tiles on one side and a roof tile at the top. This looks weird because every top roof tile assumes there is a roof orthogonally to it
+-I have built an inner corner with top roofs above. The one facing south above the corner displays the ridge correctly as a straight piece from east to west, the one facing east  displays the north-south ridge and one facing east, That happens with the regular roof, the wide roof and the steep roof
+The texture of the shingled steep top roof has some weird red overlaying texture on the ridge, even before right clicking it with a block

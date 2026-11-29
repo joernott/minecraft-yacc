@@ -25,11 +25,44 @@ public record TexturedFace(Face face, List<Uv> uvs, Side textureSide) {
      */
     public static TexturedFace of(Face face, int rotation, boolean alternate) {
         Side projection = face.projection();
-        List<Uv> uvs = new ArrayList<>();
+        List<double[]> raw = new ArrayList<>();
         for (Vec3 p : face.positions()) {
-            uvs.add(project(p, projection).rotate(rotation));
+            raw.add(projectRaw(p, projection));
+        }
+        // Faces reaching beyond the block (ridge tiles) are moved by whole blocks into the texture instead of being
+        // clamped onto its edge, where the neighbouring textures of the atlas bleed in (task 9.16)
+        double du = shift(raw, 0);
+        double dv = shift(raw, 1);
+        List<Uv> uvs = new ArrayList<>();
+        for (double[] uv : raw) {
+            uvs.add(new Uv(uv[0] + du, uv[1] + dv).rotate(rotation));
         }
         return new TexturedFace(face, uvs, textureSide(projection, alternate));
+    }
+
+    /** The whole number to add to coordinate {@code i} of all points so that they lie within 0 and 1, if they can. */
+    private static double shift(List<double[]> uvs, int i) {
+        double min = uvs.stream().mapToDouble(uv -> uv[i]).min().orElse(0);
+        double max = uvs.stream().mapToDouble(uv -> uv[i]).max().orElse(0);
+        double e = 1e-6;
+        if (min < -e) {
+            return Math.ceil(-min - e);
+        }
+        if (max > 1 + e) {
+            return -Math.ceil(max - 1 - e);
+        }
+        return 0;
+    }
+
+    private static double[] projectRaw(Vec3 p, Side side) {
+        return switch (side) {
+            case DOWN -> new double[] {p.x(), 1 - p.z()};
+            case UP -> new double[] {p.x(), p.z()};
+            case NORTH -> new double[] {1 - p.x(), 1 - p.y()};
+            case SOUTH -> new double[] {p.x(), 1 - p.y()};
+            case WEST -> new double[] {p.z(), 1 - p.y()};
+            case EAST -> new double[] {1 - p.z(), 1 - p.y()};
+        };
     }
 
     /** The side of the skin block whose texture a face with this projection shows. */

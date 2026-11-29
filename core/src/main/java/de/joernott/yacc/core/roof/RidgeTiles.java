@@ -8,8 +8,9 @@ import java.util.List;
 /**
  * Ridge tiles of shingled roofs (task 9.15): half cylinders lying on the crease where two slopes meet, covering the
  * edges of the shingles. A ridge consists of parts like the shingles: each part is a little wider at its lower end,
- * where it overlaps the part below, and the first part reaches a little beyond the start of the crease, so that it
- * also overlaps the ridge of the block below. The ridges are drawn only; the collision is that of the shingles.
+ * where it overlaps the part below. The first part starts at the block boundary, wider than the end of the ridge of
+ * the block below, so that it looks like it overlaps it without leaving the block (task 9.16). The ridges are drawn
+ * only, and evenly lit ({@link Face#flat}); the collision is that of the shingles.
  */
 public final class RidgeTiles {
     /** Radius of the ridge tiles. */
@@ -18,7 +19,7 @@ public final class RidgeTiles {
     /** How much wider a part is at its lower end, where it overlaps the part below. */
     public static final double FLARE = 1.0 / 16;
 
-    /** How far a part reaches below its start along the ridge. */
+    /** How far a part reaches below its start along the ridge, over the part below. */
     public static final double OVERLAP = 2.0 / 16;
 
     /** The angles of the corners of the half cylinder, from one side over the top to the other side. */
@@ -32,9 +33,16 @@ public final class RidgeTiles {
      * @param planes the two slopes as {@code {a, b, c}} with y = a + b·x + c·z; the lower edges of the ridge rest on
      *     them
      * @param parts the number of tiles
+     * @param lift how much higher than the planes the lower end of each tile lies: the shingles of a row start this
+     *     much above the slope and run out at its upper end
      */
-    public static List<Face> ridge(Vec3 from, Vec3 to, List<double[]> planes, int parts, String slot) {
+    public static List<Face> ridge(Vec3 from, Vec3 to, List<double[]> planes, int parts, double lift, String slot) {
+        slot = Face.flat(slot);
         List<Face> faces = new ArrayList<>();
+        List<double[]> lifted = new ArrayList<>();
+        for (double[] plane : planes) {
+            lifted.add(new double[] {plane[0] + lift, plane[1], plane[2]});
+        }
         Vec3 axis = to.subtract(from);
         double length = axis.length();
         if (length < 1e-6) {
@@ -48,19 +56,19 @@ public final class RidgeTiles {
         }
         Vec3 across = d.cross(n).normalize();
         for (int k = 0; k < parts; k++) {
-            double start = length * k / parts - (k == 0 ? OVERLAP : OVERLAP / 2);
+            double start = k == 0 ? 0 : length * k / parts - OVERLAP / 2;
             double end = length * (k + 1) / parts;
-            Vec3 lowEnd = from.add(d.scale(start));
+            Vec3 lowEnd = from.add(d.scale(start)).add(new Vec3(0, lift, 0));
             Vec3 highEnd = from.add(d.scale(end));
-            List<Vec3> low = section(lowEnd, n, across, RADIUS + FLARE, planes);
+            List<Vec3> low = section(lowEnd, n, across, RADIUS + FLARE, lifted);
             List<Vec3> high = section(highEnd, n, across, RADIUS, planes);
             for (int i = 0; i + 1 < low.size(); i++) {
                 Vec3 middle = low.get(i).add(low.get(i + 1)).scale(0.5).subtract(lowEnd);
                 faces.add(Face.facing(slot, null, middle, low.get(i), low.get(i + 1), high.get(i + 1), high.get(i)));
             }
             // The ends: the lower one is the visible edge of the tile
-            faces.addAll(cap(low, d.scale(-1), Face.edge(slot)));
-            faces.addAll(cap(high, d, Face.edge(slot)));
+            faces.addAll(cap(low, lowEnd, d.scale(-1), Face.edge(slot)));
+            faces.addAll(cap(high, highEnd, d, Face.edge(slot)));
         }
         return faces;
     }
@@ -101,20 +109,19 @@ public final class RidgeTiles {
         return plane[0] + plane[1] * p.x() + plane[2] * p.z();
     }
 
-    /** An end of a tile, split into convex parts of at most four corners. */
-    private static List<Face> cap(List<Vec3> section, Vec3 facing, String slot) {
+    /**
+     * An end of a tile: triangles from the point on the crease to the edge of the cross section. Its lower edge
+     * follows the slopes, so it never reaches below the shingles (where it would flicker with the side of the block,
+     * task 9.16).
+     */
+    private static List<Face> cap(List<Vec3> section, Vec3 crease, Vec3 facing, String slot) {
         List<Face> faces = new ArrayList<>();
-        for (int i = 1; i + 1 < section.size(); i += 2) {
-            List<Vec3> part = new ArrayList<>();
-            part.add(section.get(0));
-            part.add(section.get(i));
-            part.add(section.get(i + 1));
-            if (i + 2 < section.size()) {
-                part.add(section.get(i + 2));
-            }
-            Vec3 normal = part.get(1).subtract(part.get(0)).cross(part.get(2).subtract(part.get(0)));
+        for (int i = 0; i + 1 < section.size(); i++) {
+            Vec3 a = section.get(i);
+            Vec3 b = section.get(i + 1);
+            Vec3 normal = a.subtract(crease).cross(b.subtract(crease));
             if (normal.length() > 1e-9) {
-                faces.add(Face.facing(slot, null, facing, part.toArray(Vec3[]::new)));
+                faces.add(Face.facing(slot, null, facing, crease, a, b));
             }
         }
         return faces;

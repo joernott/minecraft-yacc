@@ -8,8 +8,10 @@ import de.joernott.yacc.core.geometry.Heightfield;
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
 import de.joernott.yacc.core.geometry.Vec3;
+import de.joernott.yacc.core.roof.TopRoofShapes.Corner;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class ShingleTest {
@@ -104,27 +106,29 @@ class ShingleTest {
             List<Face> ridge =
                     shape.faces().subList(plain.faces().size(), shape.faces().size());
             assertTrue(!ridge.isEmpty(), profile.toString());
-            // The tiles lie on the diagonal crease (x = z for a corner high in the north-west) and on top of it
             for (Face face : ridge) {
+                // Evenly lit, as the tiles reach beyond the block
+                assertTrue(Face.isFlat(face.slot()), face.slot());
+                assertEquals(RoofShapes.SLOPE, Face.skinSlot(face.slot()));
+                // The tiles lie on the diagonal crease (x = z for a corner high in the north-west)
                 for (Vec3 p : face.positions()) {
                     assertTrue(Math.abs(p.x() - p.z()) < 0.4, profile + " " + p);
                 }
             }
-            // The first tile reaches beyond the start of the crease, to overlap the ridge below
+            // The first tile starts at the start of the crease and does not hang beyond it
             double lowest = ridge.stream()
                     .flatMap(f -> f.positions().stream())
                     .mapToDouble(p -> p.x() + p.z())
                     .max()
                     .orElseThrow();
             double start = profile == RoofProfile.STEEP_UPPER ? 1 : 2;
-            assertTrue(lowest > start, profile + " ends at " + lowest);
+            assertTrue(lowest < start + 0.35, profile + " ends at " + lowest);
         }
     }
 
     @Test
     void steepUpperCornersHaveNoRidgeOverTheEmptyPart() {
         Shape shape = RoofShapes.shingledShape(RoofProfile.STEEP_UPPER, RoofProfile.STEEP_UPPER, RoofCorner.OUTER_LEFT);
-        // Only the overlap of the first tile reaches into the empty south-east quarter, near its corner
         assertTrue(shape.faces().stream()
                 .flatMap(f -> f.positions().stream())
                 .noneMatch(p -> p.x() > 0.75 && p.z() > 0.75));
@@ -141,33 +145,97 @@ class ShingleTest {
     @Test
     void shingledCapsHaveRidges() {
         // A ridge (^): tiles along x through the middle at half height
-        Shape ridge = TopRoofShapes.shape(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, true);
-        Shape plain = TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, true)
-                .shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
-        assertTrue(ridge.faces().size() > plain.faces().size());
+        assertTrue(ridgeFaces(EnumSet.of(Side.NORTH, Side.SOUTH), NONE).stream()
+                .allMatch(f -> f.positions().stream().allMatch(p -> Math.abs(p.z() - 0.5) < 0.3)));
         // A pyramid: four hips from the corners to the middle
-        Shape pyramid = TopRoofShapes.shape(EnumSet.allOf(Side.class), 1, 0, true);
-        assertTrue(pyramid.faces().stream().flatMap(f -> f.positions().stream()).anyMatch(p -> p.x() < 0 && p.z() < 0));
+        List<Face> pyramid = ridgeFaces(EnumSet.of(Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST), NONE);
+        for (double[] corner : new double[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}) {
+            assertTrue(pyramid.stream()
+                    .flatMap(f -> f.positions().stream())
+                    .anyMatch(p -> Math.abs(p.x() - corner[0]) < 0.25 && Math.abs(p.z() - corner[1]) < 0.25));
+        }
         // Plain caps have none
         assertEquals(
-                TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, false)
+                TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), NONE, 1, 0, false)
                         .shape(RoofShapes.BOTTOM, RoofShapes.SIDE)
                         .faces()
                         .size(),
-                TopRoofShapes.shape(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, false)
+                TopRoofShapes.shape(EnumSet.of(Side.NORTH, Side.SOUTH), NONE, 1, 0, false)
                         .faces()
                         .size());
     }
 
     @Test
+    void capsHaveRidgesOnlyWhereTheyFallToBothSides() {
+        // A cap on a roof with tiles on one side only: no ridge tiles, it is flat on the other side
+        assertTrue(ridgeFaces(EnumSet.of(Side.SOUTH), NONE).isEmpty());
+        // The corner of an L-shaped roof: a hip in the north-west and ridges to the south and east
+        List<Face> corner = ridgeFaces(EnumSet.of(Side.NORTH, Side.WEST), EnumSet.of(Corner.SOUTH_EAST));
+        assertTrue(reaches(corner, 0.5, 1));
+        assertTrue(reaches(corner, 1, 0.5));
+        assertTrue(reaches(corner, 0, 0));
+        // Without the inner corner below, there is no ridge to the south or east
+        List<Face> open = ridgeFaces(EnumSet.of(Side.NORTH, Side.WEST), NONE);
+        assertTrue(!reaches(open, 0.5, 1) && !reaches(open, 1, 0.5));
+        // A T junction: ridges to the west, east and south
+        List<Face> t = ridgeFaces(EnumSet.of(Side.NORTH), EnumSet.of(Corner.SOUTH_WEST, Corner.SOUTH_EAST));
+        assertTrue(reaches(t, 0, 0.5) && reaches(t, 1, 0.5) && reaches(t, 0.5, 1) && !reaches(t, 0.5, 0));
+    }
+
+    @Test
+    void ridgeTilesNeverReachBelowTheShingles() {
+        // Below the shingles, the ends of the tiles would flicker with the sides of the block
+        for (double pitch : new double[] {0.5, 1, 2}) {
+            Set<Side> slopes = EnumSet.of(Side.NORTH, Side.SOUTH);
+            for (Face face : ridgeFaces(slopes, NONE, pitch)) {
+                for (Vec3 p : face.positions()) {
+                    if (p.x() < 0 || p.x() > 1 || p.z() < 0 || p.z() > 1) {
+                        continue;
+                    }
+                    double surface = TopRoofShapes.shingledHeight(p.x(), p.z(), slopes, NONE, pitch, 0);
+                    assertTrue(p.y() > surface - 1e-6, pitch + " " + p + " below " + surface);
+                }
+            }
+        }
+    }
+
+    @Test
+    void steepCapRidgesAreEvenlyLit() {
+        // The ridge of the steep cap lies above the block: its tiles must not use smooth lighting
+        List<Face> ridge = ridgeFaces(EnumSet.of(Side.NORTH, Side.SOUTH), NONE, 2);
+        assertTrue(!ridge.isEmpty());
+        assertTrue(ridge.stream().allMatch(f -> Face.isFlat(f.slot())));
+    }
+
+    @Test
     void shingledCapsStartWithAStep() {
-        Heightfield ridge = TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), 1, 0, true);
+        Heightfield ridge = TopRoofShapes.cap(EnumSet.of(Side.NORTH, Side.SOUTH), NONE, 1, 0, true);
         assertEquals(RoofProfile.STEP, ridge.height(0.5, 0), E);
         assertEquals(0.5, ridge.height(0.5, 0.5), E);
-        for (var slopes : List.of(EnumSet.noneOf(Side.class), EnumSet.allOf(Side.class))) {
-            Shape shape = TopRoofShapes.cap(slopes, 2, 0, true).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        for (var slopes :
+                List.of(EnumSet.noneOf(Side.class), EnumSet.of(Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST))) {
+            Shape shape = TopRoofShapes.cap(slopes, NONE, 2, 0, true).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
             assertTrue(shape.faces().stream()
                     .allMatch(f -> f.positions().stream().allMatch(p -> p.y() <= 1 + E)));
         }
+    }
+
+    private static final Set<Corner> NONE = EnumSet.noneOf(Corner.class);
+
+    private static List<Face> ridgeFaces(Set<Side> slopes, Set<Corner> low) {
+        return ridgeFaces(slopes, low, 1);
+    }
+
+    private static List<Face> ridgeFaces(Set<Side> slopes, Set<Corner> low, double pitch) {
+        return TopRoofShapes.shape(slopes, low, pitch, 0, true).faces().stream()
+                .filter(f -> Face.isFlat(f.slot()))
+                .toList();
+    }
+
+    /** True if a ridge tile reaches the point of the floor. */
+    private static boolean reaches(List<Face> ridge, double x, double z) {
+        return ridge.stream()
+                .flatMap(f -> f.positions().stream())
+                .anyMatch(p -> Math.abs(p.x() - x) < 0.1 && Math.abs(p.z() - z) < 0.1);
     }
 }
