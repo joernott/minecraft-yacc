@@ -89,7 +89,7 @@ public interface Platform {
     /** The light set with {@link #setDynamicLight}, or 0. */
     int dynamicLight(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos);
 
-    /** On the client: the block entity's model data changed, the block must be rendered again. */
+    /** On the client: the block entity's model data changed; the block is rendered again. */
     void refreshModel(net.minecraft.world.level.block.entity.BlockEntity entity);
 
     /** Creates the client side of a menu from the data sent by the server. */
