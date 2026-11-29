@@ -64,23 +64,23 @@ Corners also work where **different roof types** meet, e.g. a steep roof against
 
 ### Shape of top roofs
 
-A top roof takes its shape from the roof blocks around it:
+A top roof is the cap of a roof of odd width. Each of its four sides either **slopes** down or is **open**. On an open side the ridge continues to the next top roof, or the cap ends with a vertical gable. One rule gives all shapes:
 
-  1. **Neighbours at the same height:** roof blocks of the same type and `half` next to the top roof, whose slopes rise towards it, determine its shape. This is the case of an odd-width roof whose ridge runs between the two roof slopes.
-  2. **Neighbours below (or above):** if no roof block surrounds the top roof at its own height, the roof blocks around the block below it determine its shape (for an upside-down top roof: the block above). This is the case of a roof that ends with a single top roof block surrounded by air, sitting on top of the slopes of the level below.
-
-The shapes are:
-
-| Shape | Slopes | Use |
+| Sloped sides | Shape | Use |
 |---|---|---|
-| `ridge` | 2 (^ shaped) | the ridge of a gable roof |
-| `hip_end` | 3 | the end of a ridge where it meets a hip |
-| `pyramid` | 4 | the top of a pyramid roof |
-| `ridge_corner` | 2, turned | an L-shaped ridge |
-| `ridge_t` | 3, joined | a T junction of ridges |
-| `ridge_cross` | 4, joined | a crossing of ridges |
+| 2 opposite | ridge (^ shaped) | the ridge of a gable roof |
+| 3 | hip end | the end of a ridge where it meets a hip |
+| 4 | pyramid | the top of a pyramid roof |
+| 2 neighbouring | ridge corner | an L-shaped ridge |
+| 1 | T junction | three ridges meet |
+| none | crossing | four ridges meet |
 
-The shape is updated when a neighbouring roof block is placed or removed, like stairs update their corners.
+A side slopes if a roof of the same pitch leads up to the cap from that side, i.e. its high side faces the cap:
+
+  1. **Neighbours at the same height:** roofs next to the cap whose high side ends below the top of the block. This happens with wide roofs, whose lower half ends at half height: the cap of an odd-width wide roof sits at the same height as the lower halves and starts at half height.
+  2. **Neighbours below (or above):** otherwise the roofs around the block below the cap (for an upside-down cap: above it). A 45° roof reaches the full height of its block at its high side, so its cap always sits one block higher, surrounded by air: a 3 blocks wide roof has roofs on both sides at height y, a full block in the middle at y and the cap above it at y + 1.
+
+The cap continues the pitch of its roofs: the 45° cap is half a block high in the middle, the steep cap a full block, the wide cap a quarter block. Its shape is updated whenever one of these roofs is placed, removed or turned.
 
 ### Collision
 
