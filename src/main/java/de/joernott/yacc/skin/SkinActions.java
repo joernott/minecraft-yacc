@@ -59,9 +59,10 @@ public final class SkinActions {
             entity.setSkin(slot.id(), old.withItem(applied));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
-                if (!old.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(old.item());
-                }
+            }
+            // The replaced skin goes back to the player, also in creative mode
+            if (!old.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(old.item());
             }
             playSound(level, pos, applied);
         }

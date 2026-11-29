@@ -242,5 +242,10 @@ public class NeoForgeGameTests {
     public static void shinglesStandOutOfTheSlope(GameTestHelper helper) {
         ShingleTests.shinglesStandOutOfTheSlope(helper);
     }
+
+    @GameTest(template = "empty")
+    public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
+        SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
+    }
 }
 //?}

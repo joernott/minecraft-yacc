@@ -90,6 +90,20 @@ public final class SkinTests {
         helper.succeed();
     }
 
+    public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.BRICKS)));
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
+        BlockPos pos = helper.absolutePos(CUBE);
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top);
+        helper.assertTrue(cube.skin("up").item().is(Items.STONE), "The top has no stone skin");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "Creative mode used up the stone");
+        helper.assertTrue(player.getInventory().countItem(Items.BRICKS) == 1, "The bricks were not given back");
+        helper.succeed();
+    }
+
     public static void slotsTurnWithTheBlock(GameTestHelper helper) {
         CopycatBlockEntity cube = placeCube(helper);
         BlockPos pos = helper.absolutePos(CUBE);
