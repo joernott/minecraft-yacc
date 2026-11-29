@@ -143,6 +143,41 @@ public final class RoofShapes {
     }
 
     /**
+     * A roof block that joins two roofs: its own profile along its slope (high side in the north) and the profile of
+     * the roof on the other side of the corner along the other axis. An outer corner is the lower, an inner corner
+     * the higher of both. With two equal profiles, these are the corners of that roof; with two different
+     * profiles, the mixed corners where roofs of different pitch meet.
+     */
+    public static Heightfield corner(RoofProfile self, RoofProfile partner, RoofCorner corner) {
+        List<double[]> planes = new ArrayList<>();
+        // Own slope: u = 1 - z
+        for (double[] piece : self.pieces()) {
+            planes.add(new double[] {piece[0] + piece[1], 0, -piece[1]});
+        }
+        if (corner != RoofCorner.STRAIGHT) {
+            boolean west = corner == RoofCorner.OUTER_LEFT || corner == RoofCorner.INNER_LEFT;
+            for (double[] piece : partner.pieces()) {
+                // The other roof rises towards the west (u = 1 - x) or towards the east (u = x)
+                planes.add(
+                        west ? new double[] {piece[0] + piece[1], -piece[1], 0} : new double[] {piece[0], piece[1], 0});
+            }
+        }
+        return Heightfield.arrangement(SLOPE, (x, z) -> cornerHeight(self, partner, corner, x, z), planes);
+    }
+
+    /** The height of {@link #corner} at a point of the floor. */
+    public static double cornerHeight(RoofProfile self, RoofProfile partner, RoofCorner corner, double x, double z) {
+        double own = self.height(1 - z);
+        return switch (corner) {
+            case STRAIGHT -> own;
+            case OUTER_LEFT -> Math.min(own, partner.height(1 - x));
+            case OUTER_RIGHT -> Math.min(own, partner.height(x));
+            case INNER_LEFT -> Math.max(own, partner.height(1 - x));
+            case INNER_RIGHT -> Math.max(own, partner.height(x));
+        };
+    }
+
+    /**
      * The lower half of the steep roof (1:2): two blocks on top of each other form the slope. It rises from the
      * eaves to the top of the block at half depth and is full behind.
      */

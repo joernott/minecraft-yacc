@@ -31,6 +31,102 @@ public final class Heightfield {
         double height(double x, double z);
     }
 
+    /**
+     * A surface whose height is, at every point, one of the given planes {@code {a, b, c}} (y = a + b·x + c·z),
+     * e.g. a minimum or maximum of them. The floor is cut along every line where two planes are equal; within each
+     * cell the order of the planes is fixed, so the surface is flat there.
+     */
+    public static Heightfield arrangement(String slot, HeightFunction function, List<double[]> planes) {
+        List<List<double[]>> cells = new ArrayList<>();
+        cells.add(List.of(new double[] {0, 0}, new double[] {1, 0}, new double[] {1, 1}, new double[] {0, 1}));
+        for (int i = 0; i < planes.size(); i++) {
+            for (int j = i + 1; j < planes.size(); j++) {
+                double[] p = planes.get(i);
+                double[] q = planes.get(j);
+                double a = p[0] - q[0];
+                double b = p[1] - q[1];
+                double c = p[2] - q[2];
+                if (Math.abs(b) < E && Math.abs(c) < E) {
+                    continue;
+                }
+                List<List<double[]>> split = new ArrayList<>();
+                for (List<double[]> cell : cells) {
+                    for (int sign : new int[] {1, -1}) {
+                        List<double[]> part = clip(cell, sign * a, sign * b, sign * c);
+                        if (area(part) > 1e-9) {
+                            split.add(part);
+                        }
+                    }
+                }
+                cells = split;
+            }
+        }
+        List<Piece> pieces = new ArrayList<>();
+        for (List<double[]> cell : cells) {
+            pieces.add(pieceOf(slot, function, cell));
+        }
+        return new Heightfield(pieces);
+    }
+
+    /** The part of a convex polygon where a + b·x + c·z >= 0. */
+    private static List<double[]> clip(List<double[]> polygon, double a, double b, double c) {
+        List<double[]> result = new ArrayList<>();
+        for (int i = 0; i < polygon.size(); i++) {
+            double[] p = polygon.get(i);
+            double[] q = polygon.get((i + 1) % polygon.size());
+            double vp = a + b * p[0] + c * p[1];
+            double vq = a + b * q[0] + c * q[1];
+            if (vp >= -E) {
+                result.add(p);
+            }
+            if ((vp > E && vq < -E) || (vp < -E && vq > E)) {
+                double t = vp / (vp - vq);
+                result.add(new double[] {p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])});
+            }
+        }
+        return result;
+    }
+
+    private static double area(List<double[]> polygon) {
+        double sum = 0;
+        for (int i = 0; i < polygon.size(); i++) {
+            double[] p = polygon.get(i);
+            double[] q = polygon.get((i + 1) % polygon.size());
+            sum += p[0] * q[1] - q[0] * p[1];
+        }
+        return Math.abs(sum) / 2;
+    }
+
+    /** A flat piece over a cell, through the heights of the function at its corners. */
+    private static Piece pieceOf(String slot, HeightFunction function, List<double[]> cell) {
+        List<double[]> corners = new ArrayList<>();
+        for (double[] p : cell) {
+            double x = Math.round(p[0] * 1e9) / 1e9;
+            double z = Math.round(p[1] * 1e9) / 1e9;
+            if (corners.stream().noneMatch(q -> Math.abs(q[0] - x) < 1e-7 && Math.abs(q[2] - z) < 1e-7)) {
+                corners.add(new double[] {x, function.height(x, z), z});
+            }
+        }
+        // Start with the three corners that span the largest triangle, so that they define the plane well
+        int best = 0;
+        double bestArea = -1;
+        for (int i = 0; i < corners.size(); i++) {
+            double[] p = corners.get(i);
+            double[] q = corners.get((i + 1) % corners.size());
+            double[] r = corners.get((i + 2) % corners.size());
+            double triangle = Math.abs((q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]));
+            if (triangle > bestArea) {
+                bestArea = triangle;
+                best = i;
+            }
+        }
+        double[][] ordered = new double[corners.size()][];
+        for (int i = 0; i < corners.size(); i++) {
+            ordered[i] = corners.get((best + i) % corners.size());
+        }
+        return Piece.through(slot, ordered);
+    }
+
     /** The center, the corners and the middles of the sides of the floor. */
     private static final double[][] RING = {{0, 0}, {0.5, 0}, {1, 0}, {1, 0.5}, {1, 1}, {0.5, 1}, {0, 1}, {0, 0.5}};
 
