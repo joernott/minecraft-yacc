@@ -122,12 +122,53 @@ def nugget():
     return from_map(rows, {".": None, "l": rgb("#f3a27b"), "m": rgb("#c26a3d"), "d": rgb("#7d3a1e")})
 
 
+def logo():
+    """The icon of the mod: a house with a steep roof and a skylight, 16 x 16 pixels."""
+    rows = [
+        "................",
+        ".......rr.......",
+        "......rRRr......",
+        ".....rRRRRr.....",
+        "....rRRggRRr....",
+        "...rRRRggRRRr...",
+        "..rRRRRRRRRRRr..",
+        ".rRRRRRRRRRRRRr.",
+        "rrrrrrrrrrrrrrrr",
+        "..wwwwwwwwwwww..",
+        "..wwbbwwwwbbww..",
+        "..wwbbwwwwbbww..",
+        "..wwwwwddwwwww..",
+        "..wwwwwddwwwww..",
+        "..wwwwwddwwwww..",
+        "gggggggggggggggg",
+    ]
+    palette = {
+        ".": None,
+        "r": rgb("#7d3a1e"),
+        "R": rgb("#c26a3d"),
+        "g": rgb("#6fbf4a"),
+        "w": rgb("#e8dcc0"),
+        "b": rgb("#7fb6d9"),
+        "d": rgb("#6e4436"),
+    }
+    small = from_map(rows, palette)
+    # The skylight in the roof is blue glass, the ground green
+    for y, x in ((4, 7), (4, 8), (5, 7), (5, 8)):
+        small[y][x] = rgb("#9fd3f0")
+    return [[small[y // 16][x // 16] for x in range(256)] for y in range(256)]
+
+
 def main():
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
     png(TEXTURES / "item/granite_alloy.png", ingot("#d9a08a", "#a8705c", "#6e4436"))
     png(TEXTURES / "item/stone_alloy.png", ingot("#d6d6d6", "#a0a0a0", "#646464"))
     png(TEXTURES / "item/copper_nugget.png", nugget())
+    icon = logo()
+    png(ROOT / "src/main/resources/assets/yacc/icon.png", icon)
+    png(ROOT / "docs/images/logo.png", icon)
+    # CurseForge needs a logo of at least 400 x 400 pixels
+    png(ROOT / "docs/images/logo-400.png", [[icon[y * 256 // 400][x * 256 // 400] for x in range(400)] for y in range(400)])
 
 
 if __name__ == "__main__":

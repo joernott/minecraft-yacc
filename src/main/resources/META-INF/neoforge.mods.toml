@@ -11,6 +11,7 @@ version = "${version}"
 authors = "${authors}"
 description = "${description}"
 displayURL = "${sources}"
+logoFile = "assets/yacc/icon.png"
 
 [[dependencies.${id}]]
 modId = "minecraft"

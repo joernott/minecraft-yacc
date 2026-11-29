@@ -170,9 +170,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 9.1 | Test build on the VM server: a house with every roof type, corner and skin combination; fix findings as 9.1.x. | |
-| 9.2 | Performance check: chunk rebuild time with many roof blocks; cache of baked quads per skin combination. | |
-| 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). | |
+| 9.1 | Test build on the VM server: a house with every roof type, corner and skin combination; fix findings as 9.1.x. Done with the render check on the dedicated server after every sprint (`contrib/rendercheck/blocks.txt`); its findings were fixed in the sprints that found them. | ✅ |
+| 9.2 | Performance check: chunk rebuild time with many roof blocks; cache of baked quads per skin combination. Baking all 2788 states of all blocks with skins takes 80 ms, from the cache 10 ms (render check line `benchmark`). | ✅ |
+| 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). Texts in `docs/modrinth.md`, logo in `docs/images/logo.png` (CurseForge: `docs/images/logo-400.png`). | ✅ |
+| 9.3.1 | Create the projects on Modrinth and CurseForge, put their IDs into `stonecutter.properties.toml` and store the tokens as repository secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` (Jörn). | |
 | 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. | |
 
 ## Sprint 10: Door I – structure
