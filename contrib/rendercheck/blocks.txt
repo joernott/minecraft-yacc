@@ -16,3 +16,39 @@ screenshot sprint2-side
 /tp @s 1 -52 -6 0 55
 wait 40
 screenshot sprint2-top
+
+# Sprint 3: a ring of 45° roofs with outer corners around a stone block
+/setblock -1 -60 5 yacc:roof[facing=south,shape=outer_left,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -60 5 yacc:roof[facing=south,shape=straight,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 1 -60 5 yacc:roof[facing=south,shape=outer_right,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -1 -60 6 yacc:roof[facing=east,shape=straight,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -60 6 minecraft:stone
+/setblock 1 -60 6 yacc:roof[facing=west,shape=straight,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock -1 -60 7 yacc:roof[facing=north,shape=outer_right,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 0 -60 7 yacc:roof[facing=north,shape=straight,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 1 -60 7 yacc:roof[facing=north,shape=outer_left,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+# Every corner shape facing north, with the default skins and with skins, and upside down above
+/setblock 4 -60 6 yacc:roof[facing=north,shape=straight,half=bottom]
+/setblock 4 -60 8 yacc:roof[facing=north,shape=straight,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 4 -58 8 yacc:roof[facing=north,shape=straight,half=top]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 6 -60 6 yacc:roof[facing=north,shape=inner_left,half=bottom]
+/setblock 6 -60 8 yacc:roof[facing=north,shape=inner_left,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 6 -58 8 yacc:roof[facing=north,shape=inner_left,half=top]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 8 -60 6 yacc:roof[facing=north,shape=inner_right,half=bottom]
+/setblock 8 -60 8 yacc:roof[facing=north,shape=inner_right,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 8 -58 8 yacc:roof[facing=north,shape=inner_right,half=top]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -60 6 yacc:roof[facing=north,shape=outer_left,half=bottom]
+/setblock 10 -60 8 yacc:roof[facing=north,shape=outer_left,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 10 -58 8 yacc:roof[facing=north,shape=outer_left,half=top]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 12 -60 6 yacc:roof[facing=north,shape=outer_right,half=bottom]
+/setblock 12 -60 8 yacc:roof[facing=north,shape=outer_right,half=bottom]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 12 -58 8 yacc:roof[facing=north,shape=outer_right,half=top]{skins:{slope:{item:{id:"minecraft:dark_oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/tp @s 0.5 -57 1.5 0 35
+wait 60
+screenshot sprint3-ring
+/tp @s 8 -56.5 2 0 30
+wait 40
+screenshot sprint3-corners
+/tp @s 8 -57 12.5 180 15
+wait 40
+screenshot sprint3-corners-back

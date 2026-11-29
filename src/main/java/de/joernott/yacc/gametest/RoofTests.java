@@ -1,0 +1,154 @@
+package de.joernott.yacc.gametest;
+
+import de.joernott.yacc.Yacc;
+import de.joernott.yacc.block.RoofBlock;
+import de.joernott.yacc.block.RoofCornerState;
+import de.joernott.yacc.blockentity.CopycatBlockEntity;
+import de.joernott.yacc.content.YaccBlocks;
+import de.joernott.yacc.skin.SkinActions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** GameTests of the 45° roof (sprint 3). */
+public final class RoofTests {
+    private static final BlockPos CENTER = new BlockPos(3, 1, 3);
+
+    private RoofTests() {}
+
+    public static void outerCornersFormLikeStairs(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        // The roof behind (north) faces west, counterclockwise of north: outer left
+        place(helper, CENTER.north(), Direction.WEST, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.OUTER_LEFT);
+        place(helper, CENTER.north(), Direction.EAST, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.OUTER_RIGHT);
+        helper.succeed();
+    }
+
+    public static void innerCornersFormLikeStairs(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        // The roof in front (south) faces west: inner left
+        place(helper, CENTER.south(), Direction.WEST, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.INNER_LEFT);
+        place(helper, CENTER.south(), Direction.EAST, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.INNER_RIGHT);
+        helper.succeed();
+    }
+
+    public static void roofsOfDifferentHalvesDontJoin(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        place(helper, CENTER.north(), Direction.WEST, Half.TOP);
+        assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
+        place(helper, CENTER.south(), Direction.WEST, Half.TOP);
+        assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
+        helper.succeed();
+    }
+
+    public static void aRoofInARowStaysStraight(GameTestHelper helper) {
+        place(helper, CENTER.west(), Direction.NORTH, Half.BOTTOM);
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        place(helper, CENTER.east(), Direction.NORTH, Half.BOTTOM);
+        place(helper, CENTER.north(), Direction.NORTH, Half.BOTTOM);
+        assertCorner(helper, CENTER, RoofCornerState.STRAIGHT);
+        helper.succeed();
+    }
+
+    public static void shapeFollowsFacingAndHalf(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        VoxelShape bottom = shape(helper, CENTER);
+        // High at the north side, low at the south side
+        helper.assertTrue(bottom.bounds().maxY == 1 && bottom.bounds().minY == 0, "Bounds " + bottom.bounds());
+        helper.assertTrue(
+                topAt(bottom, 0.5, 0.05) > 0.8 && topAt(bottom, 0.5, 0.95) < 0.3,
+                "Not high in the north: " + topAt(bottom, 0.5, 0.05) + " / " + topAt(bottom, 0.5, 0.95));
+        place(helper, CENTER, Direction.NORTH, Half.TOP);
+        VoxelShape top = shape(helper, CENTER);
+        // Upside down: the full face is at the top
+        helper.assertTrue(
+                bottomAt(top, 0.5, 0.95) > 0.7 && bottomAt(top, 0.5, 0.05) < 0.2,
+                "Not upside down: " + bottomAt(top, 0.5, 0.05) + " / " + bottomAt(top, 0.5, 0.95));
+        helper.succeed();
+    }
+
+    public static void roofsCanBeWaterlogged(GameTestHelper helper) {
+        helper.setBlock(CENTER, state(Direction.NORTH, Half.BOTTOM).setValue(RoofBlock.WATERLOGGED, true));
+        helper.assertTrue(
+                helper.getLevel().getFluidState(helper.absolutePos(CENTER)).is(Fluids.WATER), "No water in the roof");
+        helper.succeed();
+    }
+
+    public static void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        BlockPos pos = helper.absolutePos(CENTER);
+        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(CENTER);
+        helper.assertTrue(entity.slots().size() == 3, "A roof has not three skins");
+        BlockHitResult slope =
+                new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0.5), Direction.UP, pos, false);
+        BlockHitResult back = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0), Direction.NORTH, pos, false);
+        BlockHitResult under = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0, 0.5), Direction.DOWN, pos, false);
+        helper.assertTrue(slot(helper, pos, slope).equals("slope"), "slope: " + slot(helper, pos, slope));
+        helper.assertTrue(slot(helper, pos, back).equals("side"), "back: " + slot(helper, pos, back));
+        helper.assertTrue(slot(helper, pos, under).equals("bottom"), "bottom: " + slot(helper, pos, under));
+        helper.succeed();
+    }
+
+    public static void roofRecipesExist(GameTestHelper helper) {
+        var recipes = helper.getLevel().getRecipeManager();
+        helper.assertTrue(recipes.byKey(Yacc.id("roof_from_granite_alloy")).isPresent(), "granite alloy");
+        helper.assertTrue(recipes.byKey(Yacc.id("roof_from_stone_alloy")).isPresent(), "stone alloy");
+        helper.assertTrue(
+                recipes.byKey(Yacc.id("roof_from_andesite_alloy")).isPresent()
+                        == de.joernott.yacc.platform.Platform.INSTANCE.isModLoaded("create"),
+                "andesite alloy without Create");
+        helper.succeed();
+    }
+
+    private static String slot(GameTestHelper helper, BlockPos pos, BlockHitResult hit) {
+        return SkinActions.slotAt(helper.getLevel(), pos, hit).map(s -> s.id()).orElse("none");
+    }
+
+    private static BlockState state(Direction facing, Half half) {
+        return YaccBlocks.ROOF.get().defaultBlockState().setValue(RoofBlock.FACING, facing).setValue(RoofBlock.HALF, half);
+    }
+
+    /** Places a roof like setblock does: the neighbours update their corners, the placed roof keeps its state. */
+    private static void place(GameTestHelper helper, BlockPos pos, Direction facing, Half half) {
+        helper.setBlock(pos, state(facing, half));
+    }
+
+    private static void assertCorner(GameTestHelper helper, BlockPos pos, RoofCornerState expected) {
+        RoofCornerState actual = helper.getBlockState(pos).getValue(RoofBlock.SHAPE);
+        helper.assertTrue(actual == expected, "Expected " + expected + " at " + pos + ", was " + actual);
+    }
+
+    private static VoxelShape shape(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos)
+                .getShape(helper.getLevel(), helper.absolutePos(pos), CollisionContext.empty());
+    }
+
+    /** The highest point of the shape above a point of the floor. */
+    private static double topAt(VoxelShape shape, double x, double z) {
+        return shape.toAabbs().stream()
+                .filter(b -> b.minX <= x && x <= b.maxX && b.minZ <= z && z <= b.maxZ)
+                .mapToDouble(b -> b.maxY)
+                .max()
+                .orElse(0);
+    }
+
+    /** The lowest point of the shape above a point of the floor. */
+    private static double bottomAt(VoxelShape shape, double x, double z) {
+        return shape.toAabbs().stream()
+                .filter(b -> b.minX <= x && x <= b.maxX && b.minZ <= z && z <= b.maxZ)
+                .mapToDouble(b -> b.minY)
+                .min()
+                .orElse(1);
+    }
+}
