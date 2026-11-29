@@ -155,6 +155,19 @@ public final class RoofShapes {
         return Heightfield.fan(SLOPE, (x, z) -> clamp(2 * slope(corner, x, z) - 1));
     }
 
+    /**
+     * The lower half of the wide roof (2:1): two blocks next to each other form the slope. It fills the bottom of the
+     * block and rises to half height at the high side.
+     */
+    public static Heightfield wideLower(RoofCorner corner) {
+        return Heightfield.fan(SLOPE, (x, z) -> 0.5 * slope(corner, x, z));
+    }
+
+    /** The upper half of the wide roof: from half height at the eaves side to full height at the high side. */
+    public static Heightfield wideUpper(RoofCorner corner) {
+        return Heightfield.fan(SLOPE, (x, z) -> 0.5 + 0.5 * slope(corner, x, z));
+    }
+
     private static double clamp(double value) {
         return Math.max(0, Math.min(1, value));
     }

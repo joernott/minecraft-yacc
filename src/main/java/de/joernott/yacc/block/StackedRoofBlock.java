@@ -4,6 +4,7 @@ import de.joernott.yacc.core.geometry.Heightfield;
 import de.joernott.yacc.core.roof.RoofCorner;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -39,8 +40,11 @@ public class StackedRoofBlock extends RoofBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
-        if (state == null || !vertical) {
+        if (state == null) {
             return state;
+        }
+        if (!vertical) {
+            return alignedNextTo(state, context);
         }
         // Upside down, the upper half hangs below the lower half
         boolean up = upper == (state.getValue(HALF) == Half.TOP);
@@ -51,6 +55,29 @@ public class StackedRoofBlock extends RoofBlock {
                 && partner.getValue(HALF) == state.getValue(HALF)) {
             BlockState aligned = state.setValue(FACING, partner.getValue(FACING));
             return aligned.setValue(SHAPE, corner(aligned, context.getLevel(), context.getClickedPos()));
+        }
+        return state;
+    }
+
+    /**
+     * A wide half placed next to its other half takes over its facing: the upper half lies on the high side of the
+     * lower half.
+     */
+    private BlockState alignedNextTo(BlockState state, BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockState partner = context.getLevel().getBlockState(pos.relative(side));
+            if (partner.getBlock() instanceof RoofBlock roof
+                    && roof.family().equals(partnerFamily)
+                    && partner.getValue(HALF) == state.getValue(HALF)) {
+                Direction facing = partner.getValue(FACING);
+                // A lower half next to it has its high side here, an upper half its low side
+                Direction towardsUs = upper ? facing : facing.getOpposite();
+                if (towardsUs == side.getOpposite()) {
+                    BlockState aligned = state.setValue(FACING, facing);
+                    return aligned.setValue(SHAPE, corner(aligned, context.getLevel(), pos));
+                }
+            }
         }
         return state;
     }

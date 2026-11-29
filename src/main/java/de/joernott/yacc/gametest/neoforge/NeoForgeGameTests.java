@@ -7,6 +7,7 @@ import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
 import de.joernott.yacc.gametest.SteepRoofTests;
 import de.joernott.yacc.gametest.TopRoofTests;
+import de.joernott.yacc.gametest.WideRoofTests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -188,6 +189,26 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void steepCapIsAFullBlockHigh(GameTestHelper helper) {
         SteepRoofTests.steepCapIsAFullBlockHigh(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void theUpperHalfTakesTheFacingOfTheLowerHalfNextToIt(GameTestHelper helper) {
+        WideRoofTests.theUpperHalfTakesTheFacingOfTheLowerHalfNextToIt(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void outerCornersOfBothRings(GameTestHelper helper) {
+        WideRoofTests.outerCornersOfBothRings(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void wideCapBetweenLowerHalvesIsRaised(GameTestHelper helper) {
+        WideRoofTests.wideCapBetweenLowerHalvesIsRaised(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void wideCapAboveUpperHalves(GameTestHelper helper) {
+        WideRoofTests.wideCapAboveUpperHalves(helper);
     }
 }
 //?}

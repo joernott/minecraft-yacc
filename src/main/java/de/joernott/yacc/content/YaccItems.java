@@ -24,6 +24,9 @@ public final class YaccItems {
     public static Supplier<Item> STEEP_ROOF_LOWER;
     public static Supplier<Item> STEEP_ROOF_UPPER;
     public static Supplier<Item> STEEP_TOP_ROOF;
+    public static Supplier<Item> WIDE_ROOF_LOWER;
+    public static Supplier<Item> WIDE_ROOF_UPPER;
+    public static Supplier<Item> WIDE_TOP_ROOF;
 
     private YaccItems() {}
 
@@ -39,6 +42,9 @@ public final class YaccItems {
         STEEP_ROOF_LOWER = blockItem("steep_roof_lower", YaccBlocks.STEEP_ROOF_LOWER);
         STEEP_ROOF_UPPER = blockItem("steep_roof_upper", YaccBlocks.STEEP_ROOF_UPPER);
         STEEP_TOP_ROOF = blockItem("steep_top_roof", YaccBlocks.STEEP_TOP_ROOF);
+        WIDE_ROOF_LOWER = blockItem("wide_roof_lower", YaccBlocks.WIDE_ROOF_LOWER);
+        WIDE_ROOF_UPPER = blockItem("wide_roof_upper", YaccBlocks.WIDE_ROOF_UPPER);
+        WIDE_TOP_ROOF = blockItem("wide_top_roof", YaccBlocks.WIDE_TOP_ROOF);
 
         YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WINDOW_ROOF, () -> true);
@@ -46,6 +52,9 @@ public final class YaccItems {
         YaccCreativeTab.add(STEEP_ROOF_LOWER, () -> true);
         YaccCreativeTab.add(STEEP_ROOF_UPPER, () -> true);
         YaccCreativeTab.add(STEEP_TOP_ROOF, () -> true);
+        YaccCreativeTab.add(WIDE_ROOF_LOWER, () -> true);
+        YaccCreativeTab.add(WIDE_ROOF_UPPER, () -> true);
+        YaccCreativeTab.add(WIDE_TOP_ROOF, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

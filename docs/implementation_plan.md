@@ -42,7 +42,7 @@ A task is done when
 | 4 | Roof with window | Skylight roof with a translucent glass skin | ✅ |
 | 5 | Top roof | Ridge, hip end, pyramid and ridge junctions that finish an odd-width 45° roof | ✅ |
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
-| 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | |
+| 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
 | 8 | Mixed corners | Corners where different roof types meet | |
 | 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
@@ -148,10 +148,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 7.1 | `core`: shapes of the wide roof lower half (slope from 0 to half height) and upper half (from half to full height), with all corners and both `half` values. | |
-| 7.2 | Blocks `wide_roof_lower` and `wide_roof_upper`; corner detection; placement helper as in 6.2. | |
-| 7.3 | Block `wide_top_roof` with the shapes and rules of sprint 5. | |
-| 7.4 | Recipes, data generation, GameTests. | |
+| 7.1 | `core`: shapes of the wide roof lower half (slope from 0 to half height) and upper half (from half to full height), with all corners and both `half` values. | ✅ |
+| 7.2 | Blocks `wide_roof_lower` and `wide_roof_upper`; corner detection; placement helper as in 6.2. | ✅ |
+| 7.3 | Block `wide_top_roof` with the shapes and rules of sprint 5. | ✅ |
+| 7.4 | Recipes, data generation, GameTests. | ✅ |
 
 ## Sprint 8: Mixed corners
 
