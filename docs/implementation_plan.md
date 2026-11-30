@@ -46,7 +46,7 @@ A task is done when
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
 | 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | ✅ |
-| 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle |✅ |
+| 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | ✅ |
 | 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
