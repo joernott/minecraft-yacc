@@ -1,6 +1,6 @@
 # yacc – yet another copycat
 
-**Roofs that look like any block.** yacc adds roof blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps and skylights, which also fit together where different pitches meet.
+**Roofs and doors that look like any block.** yacc adds roof blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps and skylights, which also fit together where different pitches meet – and doors of any size and shape that swing open around their hinges.
 
 > This is an early version. Expect rough edges, and please report bugs and ideas on GitHub.
 
@@ -13,23 +13,26 @@
 - **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and overlapping ridge tiles on the hips of outer corners.
 - **Skylights**: the roof with window is a diagonal pane with a slim frame that shows any glass, stained glass or glass pane and lets light through.
 - **Three skins per roof**: slope, bottom and side. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log). Grass and leaves keep their colour, glowstone glows.
+- **Doors of any shape**: hinges and extensions build doors up to 16 × 16 blocks, also round ones. They swing open by hand or redstone, as one wing or two, or up and down as garage doors and drawbridges.
+- **Door skins**: any full block, or a door, trapdoor, glass pane or iron bars. A door skin shows its lower half at the bottom and its upper half above.
 - **No other mods needed.** If Create is installed, its andesite alloy works in the recipes too.
 
 ## How to use
 
 1. Craft **granite alloy** (two copper nuggets and two granite) or **stone alloy** (two smooth stone and two iron nuggets).
-2. Cut the alloy in a **stonecutter** into the roof block you need: two roof blocks per alloy.
+2. Cut the alloy in a **stonecutter** into the block you need: two roof blocks or three door blocks per alloy.
 3. Place the roofs like stairs. Corners and top roofs shape themselves.
-4. **Right-click** a face with any full block to give it that block's texture.
-5. **Shift-right-click** with an empty hand opens the dialog: skins, rotation of the block, rotation and choice of the textures.
-6. **Shift-left-click** with an empty hand, or right-click with any wrench, turns the texture of a face. Shift-right-click with a wrench turns the block.
+4. For a door, place a **door hinge** against a block (the hinge sits on that side), then **door extensions** next to it. A second hinge on the opposite side makes two wings. Right-click the door with an empty hand, or power it with redstone, to open it.
+5. **Right-click** a face with any full block to give it that block's texture.
+6. **Shift-right-click** with an empty hand opens the dialog: skins, rotation of the block, rotation and choice of the textures.
+7. **Shift-left-click** with an empty hand, or right-click with any wrench, turns the texture of a face. Shift-right-click with a wrench turns the block.
 
 ## Configuration
 
-`config/yacc.properties`: `skinWhitelist` and `skinBlacklist` (block IDs and `#tags`), `lightFromSkins`, `enableWrench`, `enableGraniteAlloy`, `enableStoneAlloy`.
+`config/yacc.properties`: `skinWhitelist`, `skinBlacklist` and `doorSkins` (block IDs and `#tags`), `lightFromSkins`, `enableWrench`, `enableGraniteAlloy`, `enableStoneAlloy`, `maxDoorSize`.
 
 ## Coming next
 
-Scalable doors of any shape (even round ones), and filter blocks that let only certain entities pass.
+Filter blocks that let only certain entities pass.
 
 yacc must be installed on the server and on every client. Source code and license (BSD 3-Clause): https://github.com/joernott/minecraft-yacc
