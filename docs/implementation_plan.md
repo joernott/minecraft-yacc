@@ -46,7 +46,7 @@ A task is done when
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
 | 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | ✅ |
-| 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
+| 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle |✅ |
 | 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
@@ -211,13 +211,14 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 11.1 | `core`: geometry of the open door: hinge axis, the space the door swings through, the open position of every block, splitting the middle block of doors with two hinges and an odd width (heh: two wings of 1.5 blocks). Unit tests. | |
-| 11.2 | Opening and closing by right-click and redstone, sounds. | |
-| 11.3 | Check of the swing space; a blocked door does not open and tells the player why. | |
-| 11.4 | Animation with a block entity renderer; the static model is hidden while the door moves. | |
-| 11.5 | The open door: its blocks move to their open positions (collision there), the closed positions become free; entities in the swing space are pushed out. | |
-| 11.6 | Doors with hinges at the top and bottom edge (garage door, drawbridge). | |
-| 11.7 | GameTests: open and closed collision, redstone, blocked doors, split middle block. | |
+| 11.1 | `core`: geometry of the open door: hinge axis, the space the door swings through, the open position of every block, splitting the middle block of doors with two hinges and an odd width (heh: two wings of 1.5 blocks). Unit tests. The axis runs along the middle of the panel, so the open door is the closed door turned exactly; the sweep is a quarter ring per block. | ✅ |
+| 11.2 | Opening and closing by right-click and redstone, sounds. The open door checks every half second whether the signal at its (empty) closed positions has ended. | ✅ |
+| 11.3 | Check of the swing space; a blocked door does not open and tells the player why. Closing checks the same. | ✅ |
+| 11.4 | Animation with a block entity renderer; the static model is hidden while the door moves. Door blocks have their own block entity type, so the renderer only runs for them. | ✅ |
+| 11.5 | The open door: its blocks move to their open positions (collision there), the closed positions become free; entities in the swing space are pushed out. The copy half of a split block drops nothing. | ✅ |
+| 11.6 | Doors with hinges at the top and bottom edge (garage door, drawbridge). | ✅ |
+| 11.7 | GameTests: open and closed collision, redstone, blocked doors, split middle block, garage door. Render check: doors opened by redstone, while swinging, open and closed again. | ✅ |
+| 11.8 | Request from the test of sprint 10: an extension placed against any block (wall, floor) joins a closed door block next to it in the plane of that door. | ✅ |
 
 ## Sprint 12: Door III – special skins, release 0.2.0
 
