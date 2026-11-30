@@ -24,7 +24,7 @@ for node in "${NODES[@]}"; do
     mkdir -p "contrib/docker/mods/$node"
     rm -f "contrib/docker/mods/$node"/*.jar
     cp "$jar" "contrib/docker/mods/$node/"
-    "${COMPOSE[@]}" up -d "yacc-$node"
-    "${COMPOSE[@]}" restart "yacc-$node"
+    # Recreating (not restarting right after starting) keeps the first installation of NeoForge on a new volume intact
+    "${COMPOSE[@]}" up -d --force-recreate "yacc-$node"
     echo "yacc-$node: $(basename "$jar")"
 done

@@ -33,5 +33,13 @@
   "block.yacc.steep_top_roof": "Steep Top Roof",
   "block.yacc.wide_roof_lower": "Wide Roof, Lower Half",
   "block.yacc.wide_roof_upper": "Wide Roof, Upper Half",
-  "block.yacc.wide_top_roof": "Wide Top Roof"
+  "block.yacc.wide_top_roof": "Wide Top Roof",
+  "block.yacc.shingled_roof": "Shingled Roof",
+  "block.yacc.shingled_top_roof": "Shingled Top Roof",
+  "block.yacc.shingled_steep_roof_lower": "Shingled Steep Roof, Lower Half",
+  "block.yacc.shingled_steep_roof_upper": "Shingled Steep Roof, Upper Half",
+  "block.yacc.shingled_steep_top_roof": "Shingled Steep Top Roof",
+  "block.yacc.shingled_wide_roof_lower": "Shingled Wide Roof, Lower Half",
+  "block.yacc.shingled_wide_roof_upper": "Shingled Wide Roof, Upper Half",
+  "block.yacc.shingled_wide_top_roof": "Shingled Wide Top Roof"
 }

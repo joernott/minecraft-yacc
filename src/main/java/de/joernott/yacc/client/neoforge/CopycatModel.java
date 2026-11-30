@@ -51,6 +51,31 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         this.itemState = itemState;
     }
 
+    /**
+     * Items are drawn with the model that this method returns; the wrapped model applies the transform of the
+     * display context (GUI, hand, frame) and would return itself (empty) instead of this one.
+     */
+    @Override
+    public BakedModel applyTransform(
+            net.minecraft.world.item.ItemDisplayContext context,
+            com.mojang.blaze3d.vertex.PoseStack poseStack,
+            boolean applyLeftHandTransform) {
+        originalModel.applyTransform(context, poseStack, applyLeftHandTransform);
+        return this;
+    }
+
+    /** Items are drawn in passes; the wrapped model would draw itself (empty) instead of this one. */
+    @Override
+    public List<BakedModel> getRenderPasses(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+        return List.of(this);
+    }
+
+    /** Items ask for their quads without model data; they get the shape without skins. */
+    @Override
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return getQuads(state, side, rand, ModelData.EMPTY, null);
+    }
+
     @Override
     public List<BakedQuad> getQuads(
             @Nullable BlockState state,
@@ -65,6 +90,37 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             return originalModel.getQuads(state, side, rand, data, renderType);
         }
         Map<String, Skin> skins = skins(data);
+        Map<String, SkinKey> key = new java.util.HashMap<>();
+        skins.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
+        BlockState shapeState = state;
+        return cache.computeIfAbsent(
+                new QuadKey(state, key, side, renderType), k -> build(block, shapeState, skins, side, rand, renderType));
+    }
+
+    /**
+     * Baked quads per block state, skins, side and render type. Chunks are rebuilt often, and the same roof with the
+     * same skins is usually used many times. The cache belongs to the model, so a resource reload empties it.
+     */
+    private final Map<QuadKey, List<BakedQuad>> cache = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<QuadKey, List<BakedQuad>> eldest) {
+                    return size() > 20_000;
+                }
+            });
+
+    private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
+
+    private record QuadKey(
+            BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable RenderType renderType) {}
+
+    private List<BakedQuad> build(
+            CopycatBlock block,
+            BlockState state,
+            Map<String, Skin> skins,
+            @Nullable Direction side,
+            RandomSource rand,
+            @Nullable RenderType renderType) {
         List<SkinSlot> slots = block.slots();
         Side cull = side == null ? null : Side.values()[side.ordinal()];
         List<BakedQuad> quads = new ArrayList<>();
@@ -72,15 +128,33 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             if (face.cull() != cull) {
                 continue;
             }
-            Skin skin = skins.getOrDefault(face.slot(), Skin.EMPTY);
+            String slot = Face.skinSlot(face.slot());
+            boolean edge = Face.isEdge(face.slot());
+            Skin skin = skins.getOrDefault(slot, Skin.EMPTY);
             BlockState skinState = skin.blockState();
             if (renderType != null && renderType != renderType(skinState, rand)) {
                 continue;
             }
-            TexturedFace textured = TexturedFace.of(face, skin.rotation(), skin.alternate());
-            quads.add(bake(textured, skinState, slotIndex(slots, face.slot()), rand));
+            int index = slotIndex(slots, slot);
+            if (edge) {
+                // The edges of shingles and ridges always show the side texture, darker
+                TexturedFace textured = TexturedFace.of(face, skin.rotation(), false);
+                if (!textured.textureSide().isHorizontal()) {
+                    textured = new TexturedFace(face, textured.uvs(), Side.NORTH);
+                }
+                quads.add(bake(textured, skinState, index, rand, EDGE_SHADE));
+            } else {
+                quads.add(bake(TexturedFace.of(face, skin.rotation(), skin.alternate()), skinState, index, rand, 255));
+            }
+            if (skinState == null) {
+                // The wireframe of an empty slot is seen through: its faces are drawn from both sides
+                java.util.List<Vec3> corners = new java.util.ArrayList<>(face.positions());
+                java.util.Collections.reverse(corners);
+                Face back = Face.of(face.slot(), face.cull(), corners.toArray(Vec3[]::new));
+                quads.add(bake(TexturedFace.of(back, skin.rotation(), false), null, index, rand, 255));
+            }
         }
-        return quads;
+        return List.copyOf(quads);
     }
 
     @Override
@@ -88,6 +162,8 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         Map<String, Skin> skins = skins(data);
         List<RenderType> types = new ArrayList<>();
         types.add(RenderType.solid());
+        // The wireframe of empty slots
+        types.add(RenderType.cutout());
         for (Skin skin : skins.values()) {
             types.add(renderType(skin.blockState(), rand));
         }
@@ -119,10 +195,10 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         return 0;
     }
 
-    /** The render type of a skin: the first chunk render type of its model; solid for empty slots. */
+    /** The render type of a skin: the first chunk render type of its model; cutout for the wireframe of empty slots. */
     private static RenderType renderType(@Nullable BlockState skin, RandomSource rand) {
         if (skin == null) {
-            return RenderType.solid();
+            return RenderType.cutout();
         }
         List<RenderType> types = modelOf(skin).getRenderTypes(skin, rand, ModelData.EMPTY).asList();
         return types.isEmpty() ? RenderType.solid() : types.get(0);
@@ -132,7 +208,11 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
     }
 
-    private BakedQuad bake(TexturedFace textured, @Nullable BlockState skin, int slotIndex, RandomSource rand) {
+    /** Brightness of the edges of shingles and ridges (255 is the normal brightness). */
+    private static final int EDGE_SHADE = 165;
+
+    private BakedQuad bake(
+            TexturedFace textured, @Nullable BlockState skin, int slotIndex, RandomSource rand, int brightness) {
         TextureAtlasSprite sprite = originalModel.getParticleIcon(ModelData.EMPTY);
         int tint = -1;
         if (skin != null) {
@@ -152,7 +232,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         builder.setSprite(sprite);
         builder.setTintIndex(tint);
         builder.setShade(true);
-        builder.setHasAmbientOcclusion(true);
+        // Smooth lighting extrapolates the light of faces reaching beyond the block, with dark or coloured results
+        // (task 9.16): such faces, and the ridge tiles as a whole, are lit evenly
+        builder.setHasAmbientOcclusion(!Face.isFlat(face.slot()) && insideBlock(face));
         builder.setDirection(Direction.getNearest(normal.x(), normal.y(), normal.z()));
         List<Vec3> positions = face.positions();
         for (int i = 0; i < 4; i++) {
@@ -161,12 +243,22 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
             Vec3 p = positions.get(corner);
             TexturedFace.Uv uv = textured.uvs().get(corner);
             builder.addVertex((float) p.x(), (float) p.y(), (float) p.z())
-                    .setColor(255, 255, 255, 255)
+                    .setColor(brightness, brightness, brightness, 255)
                     .setUv(sprite.getU((float) uv.u()), sprite.getV((float) uv.v()))
                     .setUv2(0, 0)
                     .setNormal((float) normal.x(), (float) normal.y(), (float) normal.z());
         }
         return builder.bakeQuad();
+    }
+
+    private static boolean insideBlock(Face face) {
+        double e = 1e-4;
+        for (Vec3 p : face.positions()) {
+            if (p.x() < -e || p.x() > 1 + e || p.y() < -e || p.y() > 1 + e || p.z() < -e || p.z() > 1 + e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The first quad of the skin's model on that side, or of the unculled quads if there is none. */

@@ -57,3 +57,78 @@ T4: Yes
 T5: Yes
 
 I have initialized the github repository. When you processed my answers, create the initial commit with the resulting documents on the main branch as it is still completely empty. Then start with the sprints. Only pause if you need something from me.
+
+## 2026-11-29 – Publishing after 0.3.0, window roof and shingled roofs
+
+The modrinth project ID is jj78gtrh. The curseforge slug is yacc. Before pushing anything to the sites, I would like to reach v0.3.0 first and not spam the sites with dev releases. I have added the tokens but please disable the pushing to the sites until we are finished with v0.3.0 in the current implementation plan
+
+From the screenshots, I have the following findings:
+- The window block should have a border around the glass and should just be a diagonal pane. The sides (apart from the width of the border and the back should be invisible and the border should be about as wide as a door.
+- For every block variant, I would like to have a shingled version. One thing I like about Macaws Rofs is that you have two rows per block that look like overlapping tiles. That version should also have raised edges on outer corners. A good illustration can be found here: https://media.forgecdn.net/attachments/492/455/2022-09-02_17.jpg
+
+## 2026-11-29 – CurseForge ID and manual tests
+
+The numeric curseforge ID is 1840104. Before pushing: Is there a way, I can test in game manually?
+
+## 2026-11-29 – Findings of the first manual test
+
+Findings so far:
+- No icons in the inventory and the creative tab.
+- When right clicking a window frame with another block, the initial border block is not returned.
+- While the blocks are not skinned, I would prefer a metallic scaffolding look, pretty much like the create copycat block has
+
+## 2026-11-29 – Findings of the second manual test
+
+More findings after the test with the updates:
+-Yes, transparent wireframes like in create are preferred.
+- The ridges between the upper and lower shingle for the shingled blocks need more contrast. They should always use the side texture of the block we place on the slope.
+- The corners on shingled roofs should be more pronounced on the regular roof.
+- The ridges of corners on the regular roof don't connect properly. There is a 1 pixel big gap between them. Ideally, thes should appear as if they would overlap as well.
+- There is a bug in the corner of the upper steep roof. When placing outer corners, there is an additional square diagonally opposite of the blocks floor
+- The ridge on the steep roof should be a bit wider and higher. They also need to use the side textures on the sides to show that they are overlapping the corners
+-The ridges on the wide roof have the right width, but should be a bit higher, too and also use the side textures
+- The ridges on the wide roof end in a triangle in both directions, they should also look like they overlap.
+- All ridges should consist of w parts like the shingles. The idea is that a ridge covers the edges, where two shingles meet in a corner to prevent water from getting through there. That is also the reason why the upper shingles overlap the lower ones, and the same applies to the ridge shingles. They overlap the edge and the ridge below it.
+
+## 2026-11-29 – Server checks and silent clients
+
+The VM is back at 192.168.178.103, please run the server checks and please turn off the music when running local clients
+
+## 2026-11-29 – Findings of the third manual test
+
+There are still some issues:
+- The top roofs don't have ridges but they should
+- The upper half of the corners of a lower steep roof don't align properly with the neighboring tiles but instead with their own ridge.
+- The corners of the lower shingle of every shingled roof have a small triangle connecting the shingle to the upper corner of the ridge. That should not be possible, as the ridge is lying on top of that shingle.
+- The ridges of the corners end at the block boundaries. This way they don't look like they overlap. The visual model of the ridge should overlap the corner.
+
+When creating the surface of overlapping shingles, the shingles are just flat panes and the ridges are half cylinders lying on top of their corners, covering them. If there is a corner and some roof below, those ridges should overlap those slightly
+
+## 2026-11-29 – Findings of the fourth manual test
+
+Findings:
+-The lower ridge of the upper wide roof has some weird dark hue to it, unlike all the other edges
+- Something very similar happens to every second ridge of the regular roof
+- When looking at the bottom of a ridge, the texture is flickering as if two shapes at the same position
+- When there is no roof diagonally below a top roof, it defaults to a pyramid. It shows a ridge going in that direction. That is wrong if there are no roof tiles in the row bellow it. I built an asymmetric roof that has only tiles on one side and a roof tile at the top. This looks weird because every top roof tile assumes there is a roof orthogonally to it
+-I have built an inner corner with top roofs above. The one facing south above the corner displays the ridge correctly as a straight piece from east to west, the one facing east  displays the north-south ridge and one facing east, That happens with the regular roof, the wide roof and the steep roof
+The texture of the shingled steep top roof has some weird red overlaying texture on the ridge, even before right clicking it with a block
+
+## 2026-11-30 – Findings of the fifth manual test
+
+I just tested it and there are a couple of new bugs:
+- On the regular roof with an L shape, the ridge disappears completely, when there are no rof tiles below one of the sides. The ridge should still be there see screenshots/2026-11-30_18.21.08.png
+- The ridges are gone on the steep roof top there as well for tiles that were already there (same issue). Newly placed steep roof top tiles just look like cubes
+- Flat roof top tiles behave like the regular ones, the ridge is missing even though there are roofs on one side below it
+- On the outer corners, there is a 1 pixel gap again between the ridges of the tiles and a tinier gap between the upper and lower ridge of the same tile. This is especially pronounced on the steep roofs (Screenshots 2026-11-30_18.31.07 and 2026-11-30_18.32.32
+
+## 2026-11-30 – Findings of the sixth manual test
+
+I tested again:
+- There is still a bug with the regular  top roof coner in an L shape. It does not show any ridge even though there are top roofs east and south of it (Screenshot 2026-11-30_19.40.20.png)
+- The steep roof corner's outer sides are not sloped, the inner slope does not match the surrounding tiles and there is no ridge (2026-11-30_19.43.33.png)
+- On the wide roof, there is only a ridge facing south and none facing east
+
+## 2026-11-30 – Release tag
+
+That looks OK for now but there is no v0.1.0 tag for me to push

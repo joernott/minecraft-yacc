@@ -25,6 +25,45 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
         }
     }
 
+    /** Suffix of the slot of edge faces: the edges of shingles and ridges (see {@link #edge}). */
+    public static final String EDGE = ":edge";
+
+    /**
+     * The slot of an edge face of a slot: it shows the skin of the slot, but always its side texture and a bit
+     * darker, so that the edges of shingles and ridges stand out.
+     */
+    public static String edge(String slot) {
+        return isEdge(slot) ? slot : slot + EDGE;
+    }
+
+    /** True for the slot of an edge face. */
+    public static boolean isEdge(String slot) {
+        return slot.contains(EDGE);
+    }
+
+    /**
+     * Suffix of the slot of faces that are lit evenly, without ambient occlusion (task 9.16): the ridge tiles, which
+     * reach beyond their block. Minecraft's smooth lighting extrapolates the light of such faces and gets wrong, dark
+     * or coloured results.
+     */
+    public static final String FLAT = ":flat";
+
+    /** The slot of a face of a slot that is lit evenly (see {@link #FLAT}). */
+    public static String flat(String slot) {
+        return isFlat(slot) ? slot : skinSlot(slot) + FLAT + (isEdge(slot) ? EDGE : "");
+    }
+
+    /** True for the slot of a face that is lit evenly. */
+    public static boolean isFlat(String slot) {
+        return slot.contains(FLAT);
+    }
+
+    /** The skin slot whose skin a face shows: the slot without the suffixes. */
+    public static String skinSlot(String slot) {
+        int colon = slot.indexOf(':');
+        return colon < 0 ? slot : slot.substring(0, colon);
+    }
+
     /** A face whose corners are given as positions. The face lies on side {@code cull} or inside the block. */
     public static Face of(String slot, Side cull, Vec3... corners) {
         List<Vertex> vertices = new ArrayList<>();

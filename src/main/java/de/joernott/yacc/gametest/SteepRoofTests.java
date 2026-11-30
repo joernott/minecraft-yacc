@@ -75,11 +75,11 @@ public final class SteepRoofTests {
                 .maxY;
         // The collision steps are 1/8 block high, the sharp ridge itself is not part of them
         helper.assertTrue(top > 0.85, "The steep cap is not a full block high: " + top);
-        // A 45° cap ignores steep roofs
+        // A 45° cap ignores steep roofs: nothing leads up to it, so it is a pyramid (task 9.17) instead of a ridge
         helper.setBlock(cap, YaccBlocks.TOP_ROOF.get().defaultBlockState());
-        helper.assertFalse(
-                helper.getBlockState(cap).getValue(TopRoofBlock.SLOPES.get(Direction.NORTH)),
-                "A 45° cap slopes to a steep roof");
+        helper.assertTrue(
+                helper.getBlockState(cap).getValue(TopRoofBlock.SLOPES.get(Direction.EAST)),
+                "A 45° cap follows a steep roof");
         helper.succeed();
     }
 

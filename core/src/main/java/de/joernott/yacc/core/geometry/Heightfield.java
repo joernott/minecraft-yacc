@@ -16,9 +16,24 @@ public final class Heightfield {
     private static final double E = 1e-9;
 
     private final List<Piece> pieces;
+    /** The surface without shingles, or null; the sides above it belong to the shingles. */
+    private final HeightFunction plain;
 
     public Heightfield(List<Piece> pieces) {
+        this(pieces, null);
+    }
+
+    private Heightfield(List<Piece> pieces, HeightFunction plain) {
         this.pieces = List.copyOf(pieces);
+        this.plain = plain;
+    }
+
+    /**
+     * The same surface, with the surface without shingles: where the sides of the block reach above it, they show
+     * the edges of the shingles in the slot of the slope instead of the slot of the sides.
+     */
+    public Heightfield withPlain(HeightFunction plain) {
+        return new Heightfield(pieces, plain);
     }
 
     public static Heightfield of(Piece... pieces) {
@@ -37,29 +52,55 @@ public final class Heightfield {
      * cell the order of the planes is fixed, so the surface is flat there.
      */
     public static Heightfield arrangement(String slot, HeightFunction function, List<double[]> planes) {
-        List<List<double[]>> cells = new ArrayList<>();
-        cells.add(List.of(new double[] {0, 0}, new double[] {1, 0}, new double[] {1, 1}, new double[] {0, 1}));
+        return cut(slot, function, equalities(planes));
+    }
+
+    /** The lines {@code {a, b, c}} (a + b·x + c·z = 0) on which two of the planes are equal. */
+    public static List<double[]> equalities(List<double[]> planes) {
+        List<double[]> lines = new ArrayList<>();
         for (int i = 0; i < planes.size(); i++) {
             for (int j = i + 1; j < planes.size(); j++) {
                 double[] p = planes.get(i);
                 double[] q = planes.get(j);
-                double a = p[0] - q[0];
-                double b = p[1] - q[1];
-                double c = p[2] - q[2];
-                if (Math.abs(b) < E && Math.abs(c) < E) {
-                    continue;
-                }
-                List<List<double[]>> split = new ArrayList<>();
-                for (List<double[]> cell : cells) {
-                    for (int sign : new int[] {1, -1}) {
-                        List<double[]> part = clip(cell, sign * a, sign * b, sign * c);
-                        if (area(part) > 1e-9) {
-                            split.add(part);
-                        }
+                lines.add(new double[] {p[0] - q[0], p[1] - q[1], p[2] - q[2]});
+            }
+        }
+        return lines;
+    }
+
+    /**
+     * A surface that is flat between the given lines {@code {a, b, c}} (a + b·x + c·z = 0). The surface may jump on
+     * the lines (shingles); each cell takes the height of the function inside it.
+     */
+    public static Heightfield cut(String slot, HeightFunction function, List<double[]> lines) {
+        List<List<double[]>> cells = new ArrayList<>();
+        cells.add(List.of(new double[] {0, 0}, new double[] {1, 0}, new double[] {1, 1}, new double[] {0, 1}));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (double[] line : lines) {
+            double a = line[0];
+            double b = line[1];
+            double c = line[2];
+            double norm = Math.hypot(b, c);
+            if (norm < E) {
+                continue;
+            }
+            // The same line given twice (or scaled) cuts only once
+            double sign = Math.abs(b) > E ? Math.signum(b) : Math.signum(c);
+            String key = Math.round(a / norm * sign * 1e7) + "," + Math.round(b / norm * sign * 1e7) + ","
+                    + Math.round(c / norm * sign * 1e7);
+            if (!seen.add(key)) {
+                continue;
+            }
+            List<List<double[]>> split = new ArrayList<>();
+            for (List<double[]> cell : cells) {
+                for (int s : new int[] {1, -1}) {
+                    List<double[]> part = clip(cell, s * a, s * b, s * c);
+                    if (area(part) > 1e-9) {
+                        split.add(part);
                     }
                 }
-                cells = split;
             }
+            cells = split;
         }
         List<Piece> pieces = new ArrayList<>();
         for (List<double[]> cell : cells) {
@@ -97,15 +138,31 @@ public final class Heightfield {
         return Math.abs(sum) / 2;
     }
 
-    /** A flat piece over a cell, through the heights of the function at its corners. */
+    /**
+     * A flat piece over a cell. The plane is measured slightly inside the cell, because the surface may jump on its
+     * border; the corners get the heights of that plane.
+     */
     private static Piece pieceOf(String slot, HeightFunction function, List<double[]> cell) {
-        List<double[]> corners = new ArrayList<>();
+        List<double[]> flat = new ArrayList<>();
         for (double[] p : cell) {
             double x = Math.round(p[0] * 1e9) / 1e9;
             double z = Math.round(p[1] * 1e9) / 1e9;
-            if (corners.stream().noneMatch(q -> Math.abs(q[0] - x) < 1e-7 && Math.abs(q[2] - z) < 1e-7)) {
-                corners.add(new double[] {x, function.height(x, z), z});
+            if (flat.stream().noneMatch(q -> Math.abs(q[0] - x) < 1e-7 && Math.abs(q[1] - z) < 1e-7)) {
+                flat.add(new double[] {x, z});
             }
+        }
+        double cx = flat.stream().mapToDouble(p -> p[0]).average().orElse(0.5);
+        double cz = flat.stream().mapToDouble(p -> p[1]).average().orElse(0.5);
+        double[][] inside = new double[flat.size()][];
+        for (int i = 0; i < flat.size(); i++) {
+            double x = flat.get(i)[0] + (cx - flat.get(i)[0]) * 1e-3;
+            double z = flat.get(i)[1] + (cz - flat.get(i)[1]) * 1e-3;
+            inside[i] = new double[] {x, function.height(x, z), z};
+        }
+        double[] plane = planeOf(inside);
+        List<double[]> corners = new ArrayList<>();
+        for (double[] p : flat) {
+            corners.add(new double[] {p[0], plane[0] + plane[1] * p[0] + plane[2] * p[1], p[1]});
         }
         // Start with the three corners that span the largest triangle, so that they define the plane well
         int best = 0;
@@ -125,6 +182,29 @@ public final class Heightfield {
             ordered[i] = corners.get((best + i) % corners.size());
         }
         return Piece.through(slot, ordered);
+    }
+
+    /** The plane {a, b, c} through the three points that span the largest triangle. */
+    private static double[] planeOf(double[][] points) {
+        double best = -1;
+        double[] plane = {points[0][1], 0, 0};
+        for (int i = 0; i < points.length; i++) {
+            for (int j = i + 1; j < points.length; j++) {
+                for (int k = j + 1; k < points.length; k++) {
+                    double[] p = points[i];
+                    double[] q = points[j];
+                    double[] r = points[k];
+                    double det = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+                    if (Math.abs(det) > best) {
+                        best = Math.abs(det);
+                        double b = ((q[1] - p[1]) * (r[2] - p[2]) - (r[1] - p[1]) * (q[2] - p[2])) / det;
+                        double c = ((q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1])) / det;
+                        plane = new double[] {p[1] - b * p[0] - c * p[2], b, c};
+                    }
+                }
+            }
+        }
+        return plane;
     }
 
     /** The center, the corners and the middles of the sides of the floor. */
@@ -168,7 +248,8 @@ public final class Heightfield {
      */
     public Shape shape(String bottomSlot, String sideSlot) {
         List<Face> faces = new ArrayList<>();
-        for (Piece piece : pieces) {
+        // Neighbouring pieces in the same plane become one face, so that the lighting has no seams between them
+        for (Piece piece : merged(pieces)) {
             if (piece.isEmpty()) {
                 continue;
             }
@@ -179,14 +260,114 @@ public final class Heightfield {
                 bottom.add(new Vec3(corner[0], 0, corner[1]));
             }
             boolean flatTop = Math.abs(piece.b) < E && Math.abs(piece.c) < E && Math.abs(piece.a - 1) < E;
-            faces.add(oriented(piece.slot, flatTop ? Side.UP : null, Side.UP.normal(), dedupe(top)));
-            faces.add(oriented(bottomSlot, Side.DOWN, Side.DOWN.normal(), bottom));
+            for (List<Vec3> part : convexParts(dedupe(top))) {
+                faces.add(oriented(piece.slot, flatTop ? Side.UP : null, Side.UP.normal(), part));
+            }
+            for (List<Vec3> part : convexParts(dedupe(bottom))) {
+                faces.add(oriented(bottomSlot, Side.DOWN, Side.DOWN.normal(), part));
+            }
         }
+        faces.addAll(stepFaces());
         for (Side side : List.of(Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST)) {
             faces.addAll(sideFaces(side, sideSlot));
         }
         List<Box> boxes = Voxelizer.boxes((x, y, z) -> y <= height(x, z) + E, Voxelizer.STEPS);
         return new Shape(faces, boxes);
+    }
+
+    /**
+     * The vertical faces where two neighbouring pieces have different heights along their common edge (the edges of
+     * shingles and of raised hips). They face the lower piece and show the slot of the higher one.
+     */
+    private List<Face> stepFaces() {
+        List<Face> faces = new ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            Piece first = pieces.get(i);
+            for (int j = i + 1; j < pieces.size(); j++) {
+                Piece second = pieces.get(j);
+                for (double[][] edge : edges(first)) {
+                    for (double[][] other : edges(second)) {
+                        double[][] common = overlap(edge, other);
+                        if (common != null) {
+                            addStep(faces, first, second, common[0], common[1]);
+                        }
+                    }
+                }
+            }
+        }
+        return faces;
+    }
+
+    private static List<double[][]> edges(Piece piece) {
+        List<double[][]> edges = new ArrayList<>();
+        List<double[]> corners = piece.corners();
+        for (int i = 0; i < corners.size(); i++) {
+            edges.add(new double[][] {corners.get(i), corners.get((i + 1) % corners.size())});
+        }
+        return edges;
+    }
+
+    /** The common part of two edges on the same line, or null. */
+    private static double[][] overlap(double[][] edge, double[][] other) {
+        double[] p = edge[0];
+        double[] q = edge[1];
+        double dx = q[0] - p[0];
+        double dz = q[1] - p[1];
+        double length = Math.hypot(dx, dz);
+        if (length < E) {
+            return null;
+        }
+        for (double[] point : other) {
+            // Both ends of the other edge must lie on the line of this edge
+            if (Math.abs(dx * (point[1] - p[1]) - dz * (point[0] - p[0])) / length > 1e-7) {
+                return null;
+            }
+        }
+        double t0 = ((other[0][0] - p[0]) * dx + (other[0][1] - p[1]) * dz) / (length * length);
+        double t1 = ((other[1][0] - p[0]) * dx + (other[1][1] - p[1]) * dz) / (length * length);
+        double from = Math.max(0, Math.min(t0, t1));
+        double to = Math.min(1, Math.max(t0, t1));
+        if (to - from < 1e-7) {
+            return null;
+        }
+        return new double[][] {{p[0] + from * dx, p[1] + from * dz}, {p[0] + to * dx, p[1] + to * dz}};
+    }
+
+    private static double zeroIfTiny(double value) {
+        return Math.abs(value) < 1e-7 ? 0 : value;
+    }
+
+    private static void addStep(List<Face> faces, Piece first, Piece second, double[] p, double[] q) {
+        double d0 = zeroIfTiny(first.height(p[0], p[1]) - second.height(p[0], p[1]));
+        double d1 = zeroIfTiny(first.height(q[0], q[1]) - second.height(q[0], q[1]));
+        if (Math.abs(d0) < 1e-7 && Math.abs(d1) < 1e-7) {
+            return;
+        }
+        if (d0 * d1 < 0) {
+            // The heights cross: one triangle on each side of the crossing
+            double t = d0 / (d0 - d1);
+            double[] m = {p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])};
+            addStep(faces, first, second, p, m);
+            addStep(faces, first, second, m, q);
+            return;
+        }
+        Piece high = d0 + d1 > 0 ? first : second;
+        Piece low = high == first ? second : first;
+        List<Vec3> points = new ArrayList<>();
+        points.add(new Vec3(p[0], low.height(p[0], p[1]), p[1]));
+        points.add(new Vec3(q[0], low.height(q[0], q[1]), q[1]));
+        if (Math.abs(high.height(q[0], q[1]) - low.height(q[0], q[1])) > 1e-7) {
+            points.add(new Vec3(q[0], high.height(q[0], q[1]), q[1]));
+        }
+        if (Math.abs(high.height(p[0], p[1]) - low.height(p[0], p[1])) > 1e-7) {
+            points.add(new Vec3(p[0], high.height(p[0], p[1]), p[1]));
+        }
+        if (points.size() < 3) {
+            return;
+        }
+        double[] middle = low.center();
+        Vec3 towardsLow = new Vec3(middle[0] - (p[0] + q[0]) / 2, 0, middle[1] - (p[1] + q[1]) / 2);
+        faces.add(oriented(Face.edge(high.slot()), null, towardsLow, points));
     }
 
     /** The faces on one side of the block: vertical strips between the corners of the profile of the surface. */
@@ -205,22 +386,133 @@ public final class Heightfield {
             if (previous != null) {
                 double h0 = heightOnSide(side, previous, t);
                 double h1 = heightOnSide(side, t, previous);
-                if (h0 > E || h1 > E) {
-                    List<Vec3> points = new ArrayList<>();
-                    points.add(point(side, previous, 0));
-                    points.add(point(side, t, 0));
-                    if (h1 > E) {
-                        points.add(point(side, t, h1));
-                    }
-                    if (h0 > E) {
-                        points.add(point(side, previous, h0));
-                    }
-                    faces.add(oriented(slot, side, side.normal(), points));
-                }
+                // Up to the surface without shingles the side shows the side slot, above it the edge of a shingle
+                double p0 = plain == null ? h0 : Math.min(h0, plainOnSide(side, previous));
+                double p1 = plain == null ? h1 : Math.min(h1, plainOnSide(side, t));
+                addStrip(faces, side, slot, previous, t, 0, 0, p0, p1);
+                addStrip(faces, side, Face.edge(pieces.get(0).slot()), previous, t, p0, p1, h0, h1);
             }
             previous = t;
         }
         return faces;
+    }
+
+    /** A vertical strip of a side between the heights {@code low} and {@code high} at the positions t0 and t1. */
+    private static void addStrip(
+            List<Face> faces,
+            Side side,
+            String slot,
+            double t0,
+            double t1,
+            double low0,
+            double low1,
+            double high0,
+            double high1) {
+        if (high0 - low0 < 1e-7 && high1 - low1 < 1e-7) {
+            return;
+        }
+        List<Vec3> points = new ArrayList<>();
+        points.add(point(side, t0, low0));
+        points.add(point(side, t1, low1));
+        if (high1 - low1 > 1e-7) {
+            points.add(point(side, t1, high1));
+        }
+        if (high0 - low0 > 1e-7) {
+            points.add(point(side, t0, high0));
+        }
+        if (points.size() >= 3) {
+            faces.add(oriented(slot, side, side.normal(), points));
+        }
+    }
+
+    private double plainOnSide(Side side, double t) {
+        Vec3 p = point(side, t, 0);
+        return Math.max(0, plain.height(p.x(), p.z()));
+    }
+
+    /**
+     * Pieces in the same plane with the same slot that share a whole edge, joined as long as the result stays convex.
+     */
+    private static List<Piece> merged(List<Piece> pieces) {
+        List<Piece> result = new ArrayList<>(pieces);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            search:
+            for (int i = 0; i < result.size(); i++) {
+                for (int j = i + 1; j < result.size(); j++) {
+                    Piece joined = join(result.get(i), result.get(j));
+                    if (joined != null) {
+                        result.set(i, joined);
+                        result.remove(j);
+                        changed = true;
+                        break search;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private static Piece join(Piece first, Piece second) {
+        if (!first.slot.equals(second.slot)
+                || Math.abs(first.a - second.a) > 1e-7
+                || Math.abs(first.b - second.b) > 1e-7
+                || Math.abs(first.c - second.c) > 1e-7) {
+            return null;
+        }
+        List<double[]> a = first.corners;
+        List<double[]> b = second.corners;
+        for (int i = 0; i < a.size(); i++) {
+            double[] a0 = a.get(i);
+            double[] a1 = a.get((i + 1) % a.size());
+            for (int k = 0; k < b.size(); k++) {
+                double[] b0 = b.get(k);
+                double[] b1 = b.get((k + 1) % b.size());
+                if (same(a0, b1) && same(a1, b0)) {
+                    // Walk around a up to the common edge, then around b, then back on a
+                    List<double[]> union = new ArrayList<>();
+                    for (int n = 0; n <= i; n++) {
+                        union.add(a.get(n));
+                    }
+                    for (int n = 2; n < b.size(); n++) {
+                        union.add(b.get((k + n) % b.size()));
+                    }
+                    for (int n = i + 1; n < a.size(); n++) {
+                        union.add(a.get(n));
+                    }
+                    List<double[]> convex = withoutStraightCorners(union);
+                    return convex == null ? null : new Piece(convex, first.a, first.b, first.c, first.slot);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean same(double[] p, double[] q) {
+        return Math.abs(p[0] - q[0]) < 1e-7 && Math.abs(p[1] - q[1]) < 1e-7;
+    }
+
+    /** The polygon without corners on straight edges, or null if it is not convex. */
+    private static List<double[]> withoutStraightCorners(List<double[]> polygon) {
+        List<double[]> result = new ArrayList<>();
+        int sign = 0;
+        for (int i = 0; i < polygon.size(); i++) {
+            double[] p = polygon.get((i + polygon.size() - 1) % polygon.size());
+            double[] q = polygon.get(i);
+            double[] r = polygon.get((i + 1) % polygon.size());
+            double cross = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]);
+            if (Math.abs(cross) < 1e-12) {
+                continue;
+            }
+            int s = cross > 0 ? 1 : -1;
+            if (sign != 0 && s != sign) {
+                return null;
+            }
+            sign = s;
+            result.add(q);
+        }
+        return result.size() >= 3 ? result : null;
     }
 
     /**
@@ -266,6 +558,38 @@ public final class Heightfield {
 
     private static double round(double value) {
         return Math.round(value * 1e9) / 1e9;
+    }
+
+    /** A convex polygon split into parts of at most 4 corners (a fan from its first corner). */
+    private static List<List<Vec3>> convexParts(List<Vec3> corners) {
+        // Corners in the middle of a straight edge (where a cut ended on a neighbour) are left out
+        List<Vec3> polygon = new ArrayList<>();
+        for (int i = 0; i < corners.size(); i++) {
+            Vec3 previous = corners.get((i + corners.size() - 1) % corners.size());
+            Vec3 next = corners.get((i + 1) % corners.size());
+            Vec3 corner = corners.get(i);
+            if (corner.subtract(previous).cross(next.subtract(corner)).length() > 1e-9) {
+                polygon.add(corner);
+            }
+        }
+        if (polygon.size() < 3) {
+            return List.of();
+        }
+        if (polygon.size() <= 4) {
+            return List.of(polygon);
+        }
+        List<List<Vec3>> parts = new ArrayList<>();
+        for (int i = 1; i + 1 < polygon.size(); i += 2) {
+            List<Vec3> part = new ArrayList<>();
+            part.add(polygon.get(0));
+            part.add(polygon.get(i));
+            part.add(polygon.get(i + 1));
+            if (i + 2 < polygon.size()) {
+                part.add(polygon.get(i + 2));
+            }
+            parts.add(part);
+        }
+        return parts;
     }
 
     /** Removes corners that repeat the previous one (a piece ending in a point at the floor). */
@@ -330,6 +654,13 @@ public final class Heightfield {
 
         public double height(double x, double z) {
             return Math.max(0, a + b * x + c * z);
+        }
+
+        /** The average of the corners. */
+        public double[] center() {
+            double x = corners.stream().mapToDouble(c -> c[0]).average().orElse(0.5);
+            double z = corners.stream().mapToDouble(c -> c[1]).average().orElse(0.5);
+            return new double[] {x, z};
         }
 
         public boolean isEmpty() {

@@ -23,6 +23,14 @@ BLOCKS = {
     "wide_roof_lower": ("Wide Roof, Lower Half", "Flachdach, untere Hälfte", 2),
     "wide_roof_upper": ("Wide Roof, Upper Half", "Flachdach, obere Hälfte", 2),
     "wide_top_roof": ("Wide Top Roof", "Flachdachfirst", 2),
+    "shingled_roof": ("Shingled Roof", "Schindeldach", 2),
+    "shingled_top_roof": ("Shingled Top Roof", "Schindeldachfirst", 2),
+    "shingled_steep_roof_lower": ("Shingled Steep Roof, Lower Half", "Schindel-Steildach, untere Hälfte", 2),
+    "shingled_steep_roof_upper": ("Shingled Steep Roof, Upper Half", "Schindel-Steildach, obere Hälfte", 2),
+    "shingled_steep_top_roof": ("Shingled Steep Top Roof", "Schindel-Steildachfirst", 2),
+    "shingled_wide_roof_lower": ("Shingled Wide Roof, Lower Half", "Schindel-Flachdach, untere Hälfte", 2),
+    "shingled_wide_roof_upper": ("Shingled Wide Roof, Upper Half", "Schindel-Flachdach, obere Hälfte", 2),
+    "shingled_wide_top_roof": ("Shingled Wide Top Roof", "Schindel-Flachdachfirst", 2),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed
@@ -46,6 +54,8 @@ def main():
     write(assets / "models/block/copycat.json", {
         "parent": "minecraft:block/block",
         "textures": {"particle": "yacc:block/copycat_base"},
+        # The wireframe of empty skins is see-through, also on the items
+        "render_type": "minecraft:cutout",
     })
     for block, (_, _, count) in BLOCKS.items():
         write(assets / f"blockstates/{block}.json", {"variants": {"": {"model": "yacc:block/copycat"}}})

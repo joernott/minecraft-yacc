@@ -1,6 +1,7 @@
 plugins {
     id("net.neoforged.moddev") version "2.0.148"
     id("neoforge-mutex")
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 version = "${property("mod.version")}+${sc.current.version}"
@@ -123,6 +124,49 @@ tasks {
         val id = project.property("mod.id") as String
         inputs.property("mod_id", id)
         from(rootProject.file("LICENSE")) { rename { "${it}_$id" } }
+    }
+
+    register<Copy>("buildAndCollect") {
+        group = "build"
+        description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+        inputs.property("version", project.property("mod.version"))
+        from(jar.flatMap { it.archiveFile }, named<Jar>("sourcesJar").flatMap { it.archiveFile })
+        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+    }
+}
+
+// Publishing to Modrinth and CurseForge (task 9.4): `publishMods` is a dry run unless publish.enabled is true and
+// MODRINTH_TOKEN, CURSEFORGE_TOKEN and both project IDs are set
+publishMods {
+    val modVersion = property("mod.version") as String
+    val projectId = sc.properties.get("publish.modrinth_id")
+    val token = providers.environmentVariable("MODRINTH_TOKEN")
+    val curseforgeId = sc.properties.get("publish.curseforge_id")
+    val curseforgeToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+    val enabled = sc.properties.get("publish.enabled") == "true"
+    file = tasks.jar.flatMap { it.archiveFile }
+    version = "${modVersion}+${sc.current.version}-neoforge"
+    displayName = "yacc $modVersion for NeoForge ${sc.current.version}"
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText
+        .map { changelogSection(it, modVersion) }
+    type = if (modVersion.startsWith("0.")) BETA else STABLE
+    modLoaders.add("neoforge")
+    dryRun = token.zip(curseforgeToken) { modrinth, curseforge -> modrinth.isBlank() || curseforge.isBlank() }
+        .map { it || !enabled || projectId.isBlank() || curseforgeId.isBlank() }.orElse(true)
+    modrinth {
+        this.projectId = projectId
+        accessToken = token
+        // yacc must be installed on clients and servers
+        environment = CLIENT_AND_SERVER
+        minecraftVersions.addAll(sc.properties.get("mod.mc_releases").split(",").map { it.trim() })
+    }
+    curseforge {
+        this.projectId = curseforgeId
+        accessToken = curseforgeToken
+        clientRequired = true
+        serverRequired = true
+        minecraftVersions.addAll(sc.properties.get("mod.mc_releases").split(",").map { it.trim() })
     }
 }
 

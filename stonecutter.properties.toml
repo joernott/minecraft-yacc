@@ -3,12 +3,19 @@
 mod.id = "yacc"
 mod.name = "yacc"
 mod.group = "de.joernott.yacc"
-mod.version = "0.0.1"
+mod.version = "0.1.0"
 mod.description = "Yet another copycat: skinnable roofs, scalable doors and filter blocks."
 mod.authors = "Jörn Ott"
 mod.license = "BSD-3-Clause"
 mod.sources_url = "https://github.com/joernott/minecraft-yacc"
 mod.issues_url = "https://github.com/joernott/minecraft-yacc/issues"
+# Publishing to Modrinth and CurseForge starts with version 0.3.0 (user decision 2026-11-29). Until then,
+# publishMods is a dry run and releases only go to GitHub.
+publish.enabled = "false"
+# The ID of the Modrinth project; publishMods is a dry run without it or without MODRINTH_TOKEN
+publish.modrinth_id = "jj78gtrh"
+# The numeric ID of the CurseForge project (slug yacc); publishMods is a dry run without it or without CURSEFORGE_TOKEN
+publish.curseforge_id = "1840104"
 
 ["1.21.1"]
 # Releases the mod is marked compatible with on Modrinth and CurseForge, separated by commas

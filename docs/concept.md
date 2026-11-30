@@ -33,7 +33,7 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
   - The exception is light: a yacc block emits the light level of its brightest skin. This can be turned off in the configuration.
   - When a yacc block is broken, it drops itself and all its skin items.
   - Ctrl + pick block in creative mode keeps the skins on the picked item.
-  - An empty slot shows a neutral yacc texture.
+  - An empty slot shows a see-through wireframe of metal scaffolding, like the copycats of Create. An empty block still hides the faces of its neighbours like a skinned block, because Minecraft decides this per block state and not per skin.
 
 ## Roof blocks
 
@@ -42,7 +42,7 @@ A roof block has three skins: **slope**, **bottom** and **side**. The side skin 
 The roof blocks are:
 
   - **Roof:** 45° slope, 1:1 ratio (one block forward and one block up or down).
-  - **Roof with window:** a 45° roof with a skylight in the slope. It has an additional **glass** skin for the window. It accepts glass, stained glass, tinted glass and panes. The window is rendered translucent and lets light through.
+  - **Roof with window:** a skylight that fits into a 45° roof: only a diagonal pane under the slope, with a frame as thick and as wide as a door (3/16 block) around the glass. Apart from the edges of the frame, it has no sides and no back. It has an additional **glass** skin for the window, which accepts glass, stained glass, tinted glass and panes. The glass is rendered translucent and lets light through.
   - **Top roof:** two, three or four 45° slopes meeting in the middle. It finishes a roof with an odd width (see [Shape of top roofs](#shape-of-top-roofs)).
   - **Steep roof, lower half:** the bottom part of a roof where two blocks on top of each other form the slope (1:2 ratio). The slope rises from the front edge to the top of the block at half depth. Behind that, the block is full.
   - **Steep roof, upper half:** the second block of the 1:2 slope, from half depth to the back edge.
@@ -50,6 +50,10 @@ The roof blocks are:
   - **Wide roof, lower half:** the lower part of a 2:1 slope. It fills the bottom of a block, with its slope rising up to half slab height.
   - **Wide roof, upper half:** the second part. It fills the rest of the slope from half slab height to full block height.
   - **Wide top roof:** finishes a wide roof of odd width.
+
+### Shingled roofs
+
+Every roof block above (except the roof with window) also comes in a **shingled** version: the slope is covered by two rows of overlapping tiles per block, like the roofs of Macaw's Roofs. Each row starts 2/16 block above the slope at its lower edge, so that the edges of the rows are visible. The edges always show the side texture of the slope skin, a bit darker, so that they stand out. On outer corners, ridge tiles cover the crease where the two slopes meet, like on a real roof: half cylinders lying on the shingles, one per row, two per block. Each tile is a little wider at its lower end and reaches over the tile below; the first tile of a block starts at the block boundary, wider than the end of the ridge below, so that it looks like it overlaps it. Shingled top roofs have ridge tiles on their hips and on every ridge that falls to both sides, so that the ridges of neighbouring top roofs continue each other. The ridge tiles are lit evenly: Minecraft's smooth lighting gets faces wrong that reach beyond their block. The ridge tiles are only drawn; walking on the roof follows the shingles. Top roofs have one row of tiles on each slope. Shingled and plain roofs belong to the same families: they form corners with each other and lead up to the same top roofs.
 
 ### Placement
 
@@ -74,18 +78,19 @@ Upper halves form no mixed corners: they start above the eaves, so they never me
 
 ### Shape of top roofs
 
-A top roof is the cap of a roof of odd width. Each of its four sides either **slopes** down or is **open**. On an open side the ridge continues to the next top roof, or the cap ends with a vertical gable. One rule gives all shapes:
+A top roof is the cap of a roof of odd width. It slopes down only to the roofs that lead up to it: each of its four sides **slopes** down, and each of its corners is **low** where a roof rises only to that corner (like the inner corner of an L-shaped roof). Everywhere else the cap stays at the height of its ridge. One rule gives all shapes:
 
-| Sloped sides | Shape | Use |
-|---|---|---|
-| 2 opposite | ridge (^ shaped) | the ridge of a gable roof |
-| 3 | hip end | the end of a ridge where it meets a hip |
-| 4 | pyramid | the top of a pyramid roof |
-| 2 neighbouring | ridge corner | an L-shaped ridge |
-| 1 | T junction | three ridges meet |
-| none | crossing | four ridges meet |
+| Sloped sides | Low corners | Shape | Use |
+|---|---|---|---|
+| 2 opposite | | ridge (^ shaped) | the ridge of a gable roof |
+| 3 | | hip end | the end of a ridge where it meets a hip |
+| 4 | | pyramid | the top of a pyramid roof |
+| 2 neighbouring | the one opposite | ridge corner | an L-shaped ridge |
+| 1 | the two opposite | T junction | three ridges meet |
+| none | all four | crossing | four ridges meet |
+| 2 opposite | | one-sided ridge | a roof with tiles on one side only: the side without tiles slopes, too, so the ridge stays |
 
-A side slopes if a roof of the same pitch leads up to the cap from that side, i.e. its high side faces the cap:
+A side slopes if a roof of the same pitch rises along the whole side facing the cap: a straight roof whose high side faces the cap, or an inner corner, which is high on two sides. A corner is low if a roof rises only to that corner: an inner corner or a straight roof diagonally below the cap, or an outer corner. A side without a roof slopes, too, if no cap next to it continues the ridge in that direction and either a roof leads up on the opposite side or a cap next to the cap continues the ridge across that side: a roof with tiles on one side only keeps its ridge, also in the corner of an L. The corner between two neighbouring caps is low, as their ridges meet there. If nothing leads up to the cap, it slopes to every side without a cap next to it: a lone cap is a pyramid, a row of caps a ridge with hipped ends. The roofs are looked for here:
 
   1. **Neighbours at the same height:** roofs next to the cap whose high side ends below the top of the block. This happens with wide roofs, whose lower half ends at half height: the cap of an odd-width wide roof sits at the same height as the lower halves and starts at half height.
   2. **Neighbours below (or above):** otherwise the roofs around the block below the cap (for an upside-down cap: above it). A 45° roof reaches the full height of its block at its high side, so its cap always sits one block higher, surrounded by air: a 3 blocks wide roof has roofs on both sides at height y, a full block in the middle at y and the cap above it at y + 1.

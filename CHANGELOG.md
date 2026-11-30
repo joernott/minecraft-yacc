@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
+
+## 0.1.0
+
+The first version: roofs.
+
+- **Roofs in three pitches**: the 45° roof, the steep roof (1:2, a lower and an upper half on top of each other) and the wide roof (2:1, a lower and an upper half next to each other). All of them form inner and outer corners like stairs, can be placed upside down and waterlogged.
+- **Mixed corners**: the parts at the eaves of different roof types form corners with each other, e.g. a steep roof against a 45° roof.
+- **Top roofs**: caps for roofs of odd width in all three pitches. They take their shape from the roofs that lead up to them: ridge, hip end, pyramid, L corner, T junction and crossing.
+- **Roof with window**: a skylight for 45° roofs: a diagonal pane with a frame as thick as a door around any glass or glass pane. It lets light through.
+- **Shingled roofs**: every roof block also comes shingled, with two rows of overlapping tiles per block and raised hips on outer corners.
+- **Skins**: every roof has the skins slope, bottom and side. Right-click a face with a block to put it on that face, or open the dialog with shift-right-click and an empty hand. Textures turn with shift-left-click, any wrench, or in the dialog, which also switches between the side and the top texture of the skin (e.g. bark or end grain). Glowing skins emit light.
+- Empty skins are see-through wireframes of metal scaffolding.
+- **Recipes**: cut granite alloy or stone alloy (or Create's andesite alloy, if Create is installed) in a stonecutter: two roof blocks per alloy. A wrench, alloys and copper nuggets for Minecraft 1.21.1.
+- **Configuration** in `config/yacc.properties`: skins allowed and forbidden in addition to the rules of the mod, light from skins, and switches for the wrench and the alloys.

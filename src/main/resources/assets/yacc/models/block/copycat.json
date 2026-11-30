@@ -2,5 +2,6 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "yacc:block/copycat_base"
-  }
+  },
+  "render_type": "minecraft:cutout"
 }

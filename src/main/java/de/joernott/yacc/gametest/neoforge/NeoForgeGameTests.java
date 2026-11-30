@@ -4,6 +4,7 @@ package de.joernott.yacc.gametest.neoforge;
 import de.joernott.yacc.Yacc;
 import de.joernott.yacc.gametest.MixedCornerTests;
 import de.joernott.yacc.gametest.RoofTests;
+import de.joernott.yacc.gametest.ShingleTests;
 import de.joernott.yacc.gametest.SkinTests;
 import de.joernott.yacc.gametest.SmokeTests;
 import de.joernott.yacc.gametest.SteepRoofTests;
@@ -11,6 +12,7 @@ import de.joernott.yacc.gametest.TopRoofTests;
 import de.joernott.yacc.gametest.WideRoofTests;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -178,6 +180,26 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void innerCornersLeadUpOnBothSides(GameTestHelper helper) {
+        TopRoofTests.innerCornersLeadUpOnBothSides(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
+        TopRoofTests.diagonalInnerCornerMakesALowCorner(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
+        TopRoofTests.capOnOneSidedRoofHasARidge(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void capCornerWithoutOuterRoofs(GameTestHelper helper) {
+        TopRoofTests.capCornerWithoutOuterRoofs(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void steepHalvesFormCornersWithTheirOwnHalf(GameTestHelper helper) {
         SteepRoofTests.steepHalvesFormCornersWithTheirOwnHalf(helper);
     }
@@ -225,6 +247,44 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void aWindowRoofLeadsToAMixedCorner(GameTestHelper helper) {
         MixedCornerTests.aWindowRoofLeadsToAMixedCorner(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shingledAndPlainRoofsFormCorners(GameTestHelper helper) {
+        ShingleTests.shingledAndPlainRoofsFormCorners(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shingledCapFollowsTheRoofsBelow(GameTestHelper helper) {
+        ShingleTests.shingledCapFollowsTheRoofsBelow(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void shinglesStandOutOfTheSlope(GameTestHelper helper) {
+        ShingleTests.shinglesStandOutOfTheSlope(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
+        SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
+    }
+
+    /**
+     * The version in the code is the version of the jar. The active Stonecutter node compiles from {@code src}, where
+     * the version only changes with "Refresh active project"; release 0.1.0 nearly logged 0.0.1 (task 9.4).
+     */
+    @GameTest(template = "empty")
+    public static void versionInTheCodeIsTheModVersion(GameTestHelper helper) {
+        String loaded = ModList.get()
+                .getModContainerById(Yacc.MOD_ID)
+                .orElseThrow()
+                .getModInfo()
+                .getVersion()
+                .toString();
+        helper.assertTrue(
+                loaded.equals(Yacc.VERSION),
+                "Yacc.VERSION is " + Yacc.VERSION + ", the mod is " + loaded + ": run the Gradle task \"Refresh active project\"");
+        helper.succeed();
     }
 }
 //?}

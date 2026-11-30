@@ -38,21 +38,38 @@ def from_map(rows, palette):
 
 
 def copycat_base():
-    """The neutral texture of empty skin slots: a light frame with a diagonal brace."""
-    dark, light, fill, brace = rgb("#5c4a3a"), rgb("#d8c2a2"), rgb("#b89c78"), rgb("#8a6f52")
+    """The texture of empty skin slots: a wireframe of metal scaffolding, a riveted steel frame with crossed braces
+    (tasks 9.10, 9.11)."""
+    outline = rgb("#3a3e43")
+    frame_light = rgb("#c4c9ce")
+    frame = rgb("#9ea4aa")
+    frame_dark = rgb("#6c7278")
+    brace = rgb("#8a9096")
+    brace_light = rgb("#b2b8be")
+    rivet = rgb("#e2e6ea")
     pixels = []
     for y in range(16):
         row = []
         for x in range(16):
             if x in (0, 15) or y in (0, 15):
-                row.append(dark)
-            elif x in (1, 14) or y in (1, 14):
-                row.append(light)
+                pixel = outline
+            elif y == 1 or x == 1:
+                pixel = frame_light
+            elif y == 14 or x == 14:
+                pixel = frame_dark
+            elif y == 2 or x == 2 or y == 13 or x == 13:
+                pixel = frame
             elif x == y or x == 15 - y:
-                row.append(brace)
+                pixel = brace_light
+            elif x == y + 1 or x == 14 - y:
+                pixel = brace
             else:
-                row.append(fill)
+                # See-through between the frame and the braces: a wireframe like the copycats of Create (task 9.11)
+                pixel = None
+            row.append(pixel)
         pixels.append(row)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        pixels[y][x] = rivet
     return pixels
 
 
@@ -122,12 +139,53 @@ def nugget():
     return from_map(rows, {".": None, "l": rgb("#f3a27b"), "m": rgb("#c26a3d"), "d": rgb("#7d3a1e")})
 
 
+def logo():
+    """The icon of the mod: a house with a steep roof and a skylight, 16 x 16 pixels."""
+    rows = [
+        "................",
+        ".......rr.......",
+        "......rRRr......",
+        ".....rRRRRr.....",
+        "....rRRggRRr....",
+        "...rRRRggRRRr...",
+        "..rRRRRRRRRRRr..",
+        ".rRRRRRRRRRRRRr.",
+        "rrrrrrrrrrrrrrrr",
+        "..wwwwwwwwwwww..",
+        "..wwbbwwwwbbww..",
+        "..wwbbwwwwbbww..",
+        "..wwwwwddwwwww..",
+        "..wwwwwddwwwww..",
+        "..wwwwwddwwwww..",
+        "gggggggggggggggg",
+    ]
+    palette = {
+        ".": None,
+        "r": rgb("#7d3a1e"),
+        "R": rgb("#c26a3d"),
+        "g": rgb("#6fbf4a"),
+        "w": rgb("#e8dcc0"),
+        "b": rgb("#7fb6d9"),
+        "d": rgb("#6e4436"),
+    }
+    small = from_map(rows, palette)
+    # The skylight in the roof is blue glass, the ground green
+    for y, x in ((4, 7), (4, 8), (5, 7), (5, 8)):
+        small[y][x] = rgb("#9fd3f0")
+    return [[small[y // 16][x // 16] for x in range(256)] for y in range(256)]
+
+
 def main():
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
     png(TEXTURES / "item/granite_alloy.png", ingot("#d9a08a", "#a8705c", "#6e4436"))
     png(TEXTURES / "item/stone_alloy.png", ingot("#d6d6d6", "#a0a0a0", "#646464"))
     png(TEXTURES / "item/copper_nugget.png", nugget())
+    icon = logo()
+    png(ROOT / "src/main/resources/assets/yacc/icon.png", icon)
+    png(ROOT / "docs/images/logo.png", icon)
+    # CurseForge needs a logo of at least 400 x 400 pixels
+    png(ROOT / "docs/images/logo-400.png", [[icon[y * 256 // 400][x * 256 // 400] for x in range(400)] for y in range(400)])
 
 
 if __name__ == "__main__":

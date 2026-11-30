@@ -1,7 +1,9 @@
 package de.joernott.yacc.gametest;
 
 import de.joernott.yacc.block.RoofBlock;
+import de.joernott.yacc.block.RoofCornerState;
 import de.joernott.yacc.block.TopRoofBlock;
+import de.joernott.yacc.core.roof.TopRoofShapes.Corner;
 import de.joernott.yacc.content.YaccBlocks;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -36,13 +38,17 @@ public final class TopRoofTests {
     public static void pyramidOnFourRoofs(GameTestHelper helper) {
         helper.setBlock(CENTER, Blocks.STONE);
         cap(helper, CAP, Half.BOTTOM);
+        // Task 9.17: a lone cap is a pyramid
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
         // Roofs placed after the cap update it
         roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
         roof(helper, CENTER.south(), Direction.NORTH, Half.BOTTOM);
         roof(helper, CENTER.west(), Direction.EAST, Half.BOTTOM);
         roof(helper, CENTER.east(), Direction.WEST, Half.BOTTOM);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+        // A hip end: the ridge continues to the cap in the east
         helper.setBlock(CENTER.east(), Blocks.AIR);
+        cap(helper, CAP.east(), Half.BOTTOM);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.WEST));
         helper.succeed();
     }
@@ -51,8 +57,10 @@ public final class TopRoofTests {
         helper.setBlock(CENTER, Blocks.STONE);
         roof(helper, CENTER.north(), Direction.NORTH, Half.BOTTOM);
         roof(helper, CENTER.south(), Direction.NORTH, Half.TOP);
+        roof(helper, CENTER.east(), Direction.WEST, Half.BOTTOM);
         cap(helper, CAP, Half.BOTTOM);
-        assertSlopes(helper, CAP, Set.of());
+        // Only the roof in the east leads up; the ridge runs from north to south
+        assertSlopes(helper, CAP, Set.of(Direction.EAST, Direction.WEST));
         helper.succeed();
     }
 
@@ -70,6 +78,75 @@ public final class TopRoofTests {
                 .minY;
         helper.assertTrue(bottom > 0.35, "The upside-down cap is not at the top: " + bottom);
         helper.succeed();
+    }
+
+    /** Task 9.16: an inner corner rises along both of its high sides. */
+    public static void innerCornersLeadUpOnBothSides(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        cap(helper, CAP, Half.BOTTOM);
+        roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
+        // High in the east and north: it leads up to the cap in the north of it
+        corner(helper, CENTER.south(), Direction.EAST, RoofCornerState.INNER_LEFT);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH));
+        helper.succeed();
+    }
+
+    /** Task 9.16: an inner corner diagonally below makes a low corner, as in an L-shaped roof. */
+    public static void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        cap(helper, CAP, Half.BOTTOM);
+        // The caps of the two wings of the L
+        cap(helper, CAP.south(), Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
+        roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
+        roof(helper, CENTER.west(), Direction.EAST, Half.BOTTOM);
+        BlockPos diagonal = CENTER.south().east();
+        // High in the north and west, towards the cap
+        corner(helper, diagonal, Direction.NORTH, RoofCornerState.INNER_LEFT);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.WEST));
+        helper.assertTrue(
+                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                "No low corner in the south-east: " + helper.getBlockState(CAP));
+        // Without the cap in the south the ridge runs east to west, and the south side slopes
+        helper.setBlock(diagonal, Blocks.AIR);
+        helper.setBlock(CAP.south(), Blocks.AIR);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.WEST));
+        helper.assertFalse(
+                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                "The low corner stays without the roof: " + helper.getBlockState(CAP));
+        helper.succeed();
+    }
+
+    /**
+     * Task 9.18: the corner of an L of caps with roof tiles only on the inner sides slopes to the outer sides, and
+     * the corner between the caps is low.
+     */
+    public static void capCornerWithoutOuterRoofs(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        cap(helper, CAP, Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
+        cap(helper, CAP.south(), Half.BOTTOM);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.WEST));
+        helper.assertTrue(
+                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                "No low corner between the caps: " + helper.getBlockState(CAP));
+        helper.succeed();
+    }
+
+    /** Task 9.17: a cap on a roof with tiles on one side only still has its ridge. */
+    public static void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        cap(helper, CAP, Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
+        roof(helper, CENTER.south(), Direction.NORTH, Half.BOTTOM);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH));
+        helper.succeed();
+    }
+
+    private static void corner(GameTestHelper helper, BlockPos pos, Direction facing, RoofCornerState shape) {
+        helper.setBlock(pos, YaccBlocks.ROOF.get().defaultBlockState()
+                .setValue(RoofBlock.FACING, facing)
+                .setValue(RoofBlock.SHAPE, shape));
     }
 
     private static void roof(GameTestHelper helper, BlockPos pos, Direction facing, Half half) {

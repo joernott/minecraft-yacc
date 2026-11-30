@@ -44,11 +44,11 @@ A task is done when
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
-| 9 | Release 0.1.0 | Roof blocks for NeoForge 1.21.1 on Modrinth and CurseForge | |
+| 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
-| 12 | Door III: special skins, release 0.2.0 | Doors, trapdoors, panes and iron bars as door skins | |
-| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion | |
+| 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
+| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
 
@@ -164,16 +164,32 @@ A task is done when
 | 8.3 | Block state values for the mixed corners and their detection from the neighbours. | ✅ |
 | 8.4 | GameTests for all pairs. | ✅ |
 
-## Sprint 9: Release 0.1.0
+## Sprint 9: Version 0.1.0
 
-**Goal:** the roof blocks are published for NeoForge 1.21.1.
+**Goal:** the roof blocks are finished for NeoForge 1.21.1. Versions before 0.3.0 are only released on GitHub, so that Modrinth and CurseForge don't get development versions (user decision 2026-11-29).
 
 | Task | Description | Done |
 |---|---|:---:|
-| 9.1 | Test build on the VM server: a house with every roof type, corner and skin combination; fix findings as 9.1.x. | |
-| 9.2 | Performance check: chunk rebuild time with many roof blocks; cache of baked quads per skin combination. | |
-| 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). | |
-| 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. | |
+| 9.1 | Test build on the VM server: a house with every roof type, corner and skin combination; fix findings as 9.1.x. Done with the render check on the dedicated server after every sprint (`contrib/rendercheck/blocks.txt`); its findings were fixed in the sprints that found them. | ✅ |
+| 9.2 | Performance check: chunk rebuild time with many roof blocks; cache of baked quads per skin combination. Baking all 2788 states of all blocks with skins takes 80 ms, from the cache 10 ms (render check line `benchmark`). | ✅ |
+| 9.3 | README, CHANGELOG, screenshots, Modrinth and CurseForge pages (environment "client and server"). Texts in `docs/modrinth.md`, logo in `docs/images/logo.png` (CurseForge: `docs/images/logo-400.png`). | ✅ |
+| 9.3.1 | Create the projects on Modrinth and CurseForge, put their IDs into `stonecutter.properties.toml` and store the tokens as repository secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` (Jörn). Done on 2026-11-29: Modrinth `jj78gtrh`, tokens stored; the numeric CurseForge ID follows in 13.9. | ✅ |
+| 9.4 | Release workflow: tag, build, upload to Modrinth and CurseForge with the Mod Publish Plugin. Until 0.3.0 the workflow only creates the GitHub release (9.7); Jörn pushes the tag `v0.1.0`. | ✅ |
+| 9.4.1 | The code logged version 0.0.1: the active Stonecutter node compiles from `src`, where `/*$ mod_version*/` only changes with the Gradle task "Refresh active project". Refreshed; a GameTest compares `Yacc.VERSION` with the version of the loaded mod. | ✅ |
+| 9.5 | Findings from the screenshots: the roof with window is a diagonal pane only: a frame as thick and as wide as a door (3/16) around the glass; no back and no sides except the edges of the frame. | ✅ |
+| 9.6 | Findings from the screenshots: a shingled version of every roof block: two rows of overlapping tiles per block (like Macaw's Roofs), with raised edges on the hips of outer corners. | ✅ |
+| 9.8 | Findings of the first manual test: the items of the yacc blocks have no icons in the inventory and the creative tab (the model gave items the quads of the empty base model). | ✅ |
+| 9.9 | Findings of the first manual test: a skin replaced by right-click goes back to the player also in creative mode. | ✅ |
+| 9.10 | Findings of the first manual test: empty skin slots look like metal scaffolding, like the copycats of Create. | ✅ |
+| 9.11 | Findings of the second manual test: empty skins are transparent wireframes like the copycats of Create, visible from inside too. | ✅ |
+| 9.12 | Findings of the second manual test: the edges of the shingles (between the rows, on the sides of the blocks and of the ridges) always show the side texture of the slope skin, darker for contrast. | ✅ |
+| 9.13 | Findings of the second manual test: the ridges on the hips of shingled outer corners are wider (steep roof), higher (all roofs) and as wide on all pitches; they consist of two overlapping parts per block like the shingles and reach the top of the block, so that they overlap the ridge below without a gap. | ✅ |
+| 9.14 | Findings of the second manual test: shingled upper halves of the steep roof had a raised square in outer corners where the block is empty. | ✅ |
+| 9.15 | Findings of the third manual test: the ridges are separate half-cylinder tiles lying on the crease of the flat shingles (no longer part of the surface, so the shingles meet their neighbours and have no triangles). Two tiles per block, each wider at its lower end; the first one reaches over the block boundary onto the ridge below. Shingled top roofs get ridge tiles on their hips and along their open sides. The ridges are only drawn; the collision is that of the shingles. | ✅ |
+| 9.16 | Findings of the fourth manual test: ridge tiles are lit without ambient occlusion (they reach beyond their block, where smooth lighting extrapolates dark or red colours) and lie on the shingles instead of the plain slope (no more flickering where their ends met the gable). Faces beyond the block keep their texture instead of having it squeezed onto the edge of the texture, where neighbouring textures bled in (the red and grey band on steep caps). The first tile starts at the block boundary. Top roofs slope only to the roofs that lead up to them: inner corners count on both high sides, roofs that rise only to a corner (diagonally below) make a low corner, and sides without roofs stay at the height of the ridge. Ridge tiles only where the cap falls to both sides. | ✅ |
+| 9.17 | Findings of the fifth manual test: a side without a roof slopes, too, if a roof leads up on the opposite side and no cap continues the ridge there, so roofs with tiles on one side keep their ridge (regular, steep and wide caps). A cap that nothing leads up to slopes to every side without a neighbouring cap (a lone steep cap was a cube). Ridge tiles start on the lifted crease at their place along the ridge instead of lifted straight up, which moved them forward on steep hips and left gaps between the tiles. | ✅ |
+| 9.18 | Findings of the sixth manual test: caps next to a cap also make a side slope (the ridge continues across it), and the corner between two neighbouring caps is low. The corner of an L with roof tiles only on the inner sides now slopes to its outer sides and has ridges towards both wings (regular, steep and wide caps). Render check scene `l-caps`. | ✅ |
+| 9.7 | Publishing to Modrinth and CurseForge is switched off (`publish.enabled = false`) until version 0.3.0; releases before only go to GitHub. Modrinth project `jj78gtrh`; the numeric ID of the CurseForge project `yacc` is still needed. | ✅ |
 
 ## Sprint 10: Door I – structure
 
@@ -211,7 +227,7 @@ A task is done when
 |---|---|:---:|
 | 12.1 | Door slot rules: full blocks, doors, trapdoors, panes, iron bars and similar blocks (tag `yacc:door_skins`, configuration). | |
 | 12.2 | Texture mapping of door skins: lower half on the bottom row, upper half above; rotating cycles through the upper and lower texture and the rotations; trapdoors, panes and bars with their own textures; cutout render type for see-through skins. | |
-| 12.3 | Release 0.2.0 as in sprint 9. | |
+| 12.3 | Version 0.2.0 as in sprint 9, on GitHub only. | |
 
 ## Sprint 13: Filter block, release 0.3.0
 
@@ -226,7 +242,8 @@ A task is done when
 | 13.5 | Dialog: skin slot, mode, entity list (selection from the registered entity types, player names), categories, redstone inversion; only owner and operators can save. | |
 | 13.6 | Redstone: inversion while powered. | |
 | 13.7 | No suffocation overlay inside the block; light like the skin block. | |
-| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items; release 0.3.0. | |
+| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. | |
+| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. | |
 
 ## Sprint 14: Fabric
 

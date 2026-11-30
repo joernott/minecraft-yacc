@@ -32,7 +32,7 @@ public final class SkinActions {
         net.minecraft.world.phys.Vec3 location = hit.getLocation();
         Vec3 local = new Vec3(location.x - pos.getX(), location.y - pos.getY(), location.z - pos.getZ());
         Face face = block.shape(state).faceAt(local, side(hit.getDirection()));
-        return block.slots().stream().filter(s -> s.id().equals(face.slot())).findFirst();
+        return block.slots().stream().filter(s -> s.id().equals(Face.skinSlot(face.slot()))).findFirst();
     }
 
     /**
@@ -59,9 +59,10 @@ public final class SkinActions {
             entity.setSkin(slot.id(), old.withItem(applied));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
-                if (!old.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(old.item());
-                }
+            }
+            // The replaced skin goes back to the player, also in creative mode
+            if (!old.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(old.item());
             }
             playSound(level, pos, applied);
         }

@@ -2,6 +2,7 @@ package de.joernott.yacc.block;
 
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.roof.RoofCorner;
 import de.joernott.yacc.core.roof.RoofProfile;
 import de.joernott.yacc.core.roof.RoofShapes;
 import de.joernott.yacc.core.skin.SkinSlot;
@@ -43,14 +44,21 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
             RoofProfileState.PROPERTY;
 
     private final RoofProfile profile;
+    private final boolean shingled;
 
     /**
      * @param profile the height of the roof along its slope; roofs of the same family form corners with each
      *     other, and the parts at the eaves of different families form mixed corners
      */
     public RoofBlock(Properties properties, RoofProfile profile) {
+        this(properties, profile, false);
+    }
+
+    /** @param shingled true for the shingled version (two rows of tiles, raised hips on outer corners) */
+    public RoofBlock(Properties properties, RoofProfile profile, boolean shingled) {
         super(properties);
         this.profile = profile;
+        this.shingled = shingled;
         registerDefaultState(stateDefinition
                 .any()
                 .setValue(FACING, Direction.NORTH)
@@ -77,8 +85,16 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
 
     @Override
     protected Shape computeShape(BlockState state) {
+        RoofProfile partner = state.getValue(PARTNER).profile();
+        RoofCorner corner = state.getValue(SHAPE).corner();
+        if (shingled) {
+            return RoofShapes.shape(
+                    RoofShapes.shingledShape(profile, partner, corner),
+                    Side.values()[state.getValue(FACING).ordinal()],
+                    state.getValue(HALF) == Half.TOP);
+        }
         return RoofShapes.shape(
-                RoofShapes.corner(profile, state.getValue(PARTNER).profile(), state.getValue(SHAPE).corner()),
+                RoofShapes.corner(profile, partner, corner),
                 Side.values()[state.getValue(FACING).ordinal()],
                 state.getValue(HALF) == Half.TOP);
     }
@@ -143,7 +159,10 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
         }
     }
 
-    /** The top roofs that this roof may lead up to: above it on all four sides (below, if upside down). */
+    /**
+     * The top roofs that this roof may lead up to: above it on all four sides and diagonally (below, if upside
+     * down), and diagonally next to it (raised caps on wide roofs; the caps next to it are updated by Minecraft).
+     */
     private static void refreshTopRoofs(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide) {
             return;
@@ -151,6 +170,8 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
         BlockPos layer = state.getValue(HALF) == Half.BOTTOM ? pos.above() : pos.below();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             TopRoofBlock.refresh(level, layer.relative(side));
+            TopRoofBlock.refresh(level, layer.relative(side).relative(side.getClockWise()));
+            TopRoofBlock.refresh(level, pos.relative(side).relative(side.getClockWise()));
         }
     }
 
