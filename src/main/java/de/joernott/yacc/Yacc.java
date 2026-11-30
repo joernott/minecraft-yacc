@@ -32,6 +32,7 @@ public final class Yacc {
         YaccBlockEntities.register();
         YaccItems.register();
         YaccMenus.register();
+        de.joernott.yacc.filter.SetFilterPayload.register();
     }
 
     /** The configuration of the mod. */
