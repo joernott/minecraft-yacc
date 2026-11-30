@@ -128,3 +128,7 @@ I tested again:
 - There is still a bug with the regular  top roof coner in an L shape. It does not show any ridge even though there are top roofs east and south of it (Screenshot 2026-11-30_19.40.20.png)
 - The steep roof corner's outer sides are not sloped, the inner slope does not match the surrounding tiles and there is no ridge (2026-11-30_19.43.33.png)
 - On the wide roof, there is only a ridge facing south and none facing east
+
+## 2026-11-30 – Release tag
+
+That looks OK for now but there is no v0.1.0 tag for me to push
