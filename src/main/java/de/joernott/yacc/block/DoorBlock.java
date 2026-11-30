@@ -78,10 +78,14 @@ public class DoorBlock extends CopycatBlock {
                 return refuse(context, Component.translatable("yacc.door.not_in_plane"));
             }
             hinge = isHinge() ? DoorWorld.edge(facing, clicked) : null;
-        } else {
-            if (!isHinge()) {
+        } else if (!isHinge()) {
+            // An extension against another block joins a door block next to it in its plane (task 11.8)
+            facing = neighbouringDoor(level, pos, context.getHorizontalDirection());
+            if (facing == null) {
                 return refuse(context, Component.translatable("yacc.door.needs_hinge"));
             }
+            hinge = null;
+        } else {
             // A new door: the hinge is on the side of the block it is placed against
             Direction attached = clicked.getOpposite();
             Direction towardsPlayer = context.getHorizontalDirection().getOpposite();
@@ -94,6 +98,28 @@ public class DoorBlock extends CopycatBlock {
             return refuse(context, DoorWorld.message(problem));
         }
         return withHinge(defaultBlockState().setValue(FACING, facing), hinge);
+    }
+
+    /**
+     * The facing of a door with a block next to {@code pos} in the plane of that door, or null. If there are doors
+     * with different facings, the one that faces the player (or looks away) wins.
+     */
+    private static Direction neighbouringDoor(Level level, BlockPos pos, Direction looking) {
+        Direction found = null;
+        for (Direction direction : Direction.values()) {
+            BlockState neighbour = level.getBlockState(pos.relative(direction));
+            if (!(neighbour.getBlock() instanceof DoorBlock)) {
+                continue;
+            }
+            Direction facing = neighbour.getValue(FACING);
+            if (facing.getAxis() == direction.getAxis()) {
+                continue;
+            }
+            if (found == null || facing.getAxis() == looking.getAxis()) {
+                found = facing;
+            }
+        }
+        return found;
     }
 
     /** True for hinge blocks. */

@@ -276,6 +276,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
+        DoorTests.extensionsJoinNeighbouringDoorBlocks(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void hehHasTwoHinges(GameTestHelper helper) {
         DoorTests.hehHasTwoHinges(helper);
     }

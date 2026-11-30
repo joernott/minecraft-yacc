@@ -52,6 +52,25 @@ public final class DoorTests {
         helper.succeed();
     }
 
+    /** Task 11.8: an extension placed against the floor joins the door block next to it. */
+    public static void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        helper.setBlock(WALL.east(2).below(), Blocks.STONE);
+        helper.setBlock(WALL.east(4).below(), Blocks.STONE);
+        place(helper, hinge(), WALL, Direction.EAST);
+        // No door block next to it
+        helper.assertTrue(
+                place(helper, extension(), WALL.east(4).below(), Direction.UP) == null,
+                "An extension without a door next to it was placed");
+        BlockState joined = place(helper, extension(), WALL.east(2).below(), Direction.UP);
+        helper.assertTrue(
+                joined != null && joined.getValue(DoorBlock.FACING) == Direction.NORTH,
+                "The extension did not join the door: " + joined);
+        DoorWorld.Door door = DoorWorld.find(helper.getLevel(), helper.absolutePos(WALL.east()));
+        helper.assertTrue(door.structure().cells().size() == 2, "The door has " + door.structure().cells());
+        helper.succeed();
+    }
+
     /** Hinge – extension – hinge between two walls: a door that opens in the middle. */
     public static void hehHasTwoHinges(GameTestHelper helper) {
         BlockPos[] heh = heh(helper);
