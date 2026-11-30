@@ -1,0 +1,66 @@
+package de.joernott.yacc.core.door;
+
+import de.joernott.yacc.core.door.DoorStructure.Edge;
+import de.joernott.yacc.core.geometry.Box;
+import de.joernott.yacc.core.geometry.Face;
+import de.joernott.yacc.core.geometry.Shape;
+import de.joernott.yacc.core.geometry.Shapes;
+import de.joernott.yacc.core.geometry.Side;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The shapes of door blocks (task 10.1), defined facing north: a panel 3/16 thick at the back of the block, like
+ * vanilla doors. Hinges have two knuckles on the front of the panel at their edge. Seen from the front (from the
+ * north), the left edge is in the east and the right edge in the west.
+ */
+public final class DoorShapes {
+    /** The skin slot of door blocks. */
+    public static final String SLOT = "door";
+
+    /** Thickness of the panel. */
+    public static final double THICKNESS = 3.0 / 16;
+
+    private static final double FRONT = 1 - THICKNESS;
+    private static final double KNUCKLE = 1.0 / 16;
+    private static final double KNUCKLE_WIDTH = 2.0 / 16;
+    private static final double[][] KNUCKLE_SPANS = {{2.0 / 16, 6.0 / 16}, {10.0 / 16, 14.0 / 16}};
+
+    private DoorShapes() {}
+
+    /** The panel of an extension block. */
+    public static Shape panel() {
+        Box panel = new Box(0, 0, FRONT, 1, 1, 1);
+        List<Face> faces = Shapes.boxFaces(panel, DoorShapes::slot);
+        // Doors let light through like vanilla doors and don't hide the faces behind them (see-through skins)
+        return new Shape(faces, List.of(panel), List.of());
+    }
+
+    /** The panel of a hinge with the knuckles at {@code edge}. */
+    public static Shape hinge(Edge edge) {
+        Shape panel = panel();
+        List<Face> faces = new ArrayList<>(panel.faces());
+        List<Box> boxes = new ArrayList<>(panel.boxes());
+        for (double[] span : KNUCKLE_SPANS) {
+            Box knuckle = knuckle(edge, span[0], span[1]);
+            boxes.add(knuckle);
+            faces.addAll(Shapes.boxFaces(knuckle, side -> SLOT));
+        }
+        return new Shape(faces, boxes, List.of());
+    }
+
+    private static Box knuckle(Edge edge, double from, double to) {
+        double z0 = FRONT - KNUCKLE;
+        return switch (edge) {
+            case LEFT -> new Box(1 - KNUCKLE_WIDTH, from, z0, 1, to, FRONT);
+            case RIGHT -> new Box(0, from, z0, KNUCKLE_WIDTH, to, FRONT);
+            case BOTTOM -> new Box(from, 0, z0, to, KNUCKLE_WIDTH, FRONT);
+            case TOP -> new Box(from, 1 - KNUCKLE_WIDTH, z0, to, 1, FRONT);
+        };
+    }
+
+    /** The front and back of the panel show the skin, the narrow sides its edge. */
+    private static String slot(Side side) {
+        return side == Side.NORTH || side == Side.SOUTH ? SLOT : Face.edge(SLOT);
+    }
+}
