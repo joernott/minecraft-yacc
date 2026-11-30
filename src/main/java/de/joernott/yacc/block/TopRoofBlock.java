@@ -163,8 +163,19 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
         BlockPos layer = raised ? pos : half == Half.BOTTOM ? pos.below() : pos.above();
         String leading = raised ? raisedFamily : family;
         state = state.setValue(RAISED, raised);
+        // A side slopes if a roof leads up to it, or (task 9.17) if a roof leads up on the opposite side and no cap
+        // continues the ridge there: a roof with tiles on one side only still has its ridge
+        Set<Direction> leads = EnumSet.noneOf(Direction.class);
+        for (Direction side : SLOPES.keySet()) {
+            if (leadsUp(level, layer, leading, half, side)) {
+                leads.add(side);
+            }
+        }
         for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-            state = state.setValue(entry.getValue(), leadsUp(level, layer, leading, half, entry.getKey()));
+            Direction side = entry.getKey();
+            boolean slope = leads.contains(side)
+                    || (leads.contains(side.getOpposite()) && !isCap(level, pos.relative(side), half));
+            state = state.setValue(entry.getValue(), slope);
         }
         for (Map.Entry<Corner, BooleanProperty> entry : LOW_CORNERS.entrySet()) {
             Direction a = direction(entry.getKey().northSouth());
@@ -176,7 +187,20 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
                             || highCorner(roof(level, layer.relative(b), leading, half), a, b.getOpposite()));
             state = state.setValue(entry.getValue(), low);
         }
+        // Nothing leads up (task 9.17): the cap slopes to every side without a cap next to it, so a lone cap is a
+        // pyramid and a row of caps a ridge with hipped ends
+        if (leads.isEmpty() && LOW_CORNERS.values().stream().noneMatch(state::getValue)) {
+            for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
+                state = state.setValue(entry.getValue(), !isCap(level, pos.relative(entry.getKey()), half));
+            }
+        }
         return state;
+    }
+
+    /** True if there is a cap at that position, the same way up. */
+    private static boolean isCap(BlockGetter level, BlockPos pos, Half half) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof TopRoofBlock && state.getValue(HALF) == half;
     }
 
     private static Direction direction(Side side) {

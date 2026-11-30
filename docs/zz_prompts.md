@@ -113,3 +113,11 @@ Findings:
 - When there is no roof diagonally below a top roof, it defaults to a pyramid. It shows a ridge going in that direction. That is wrong if there are no roof tiles in the row bellow it. I built an asymmetric roof that has only tiles on one side and a roof tile at the top. This looks weird because every top roof tile assumes there is a roof orthogonally to it
 -I have built an inner corner with top roofs above. The one facing south above the corner displays the ridge correctly as a straight piece from east to west, the one facing east  displays the north-south ridge and one facing east, That happens with the regular roof, the wide roof and the steep roof
 The texture of the shingled steep top roof has some weird red overlaying texture on the ridge, even before right clicking it with a block
+
+## 2026-11-30 – Findings of the fifth manual test
+
+I just tested it and there are a couple of new bugs:
+- On the regular roof with an L shape, the ridge disappears completely, when there are no rof tiles below one of the sides. The ridge should still be there see screenshots/2026-11-30_18.21.08.png
+- The ridges are gone on the steep roof top there as well for tiles that were already there (same issue). Newly placed steep roof top tiles just look like cubes
+- Flat roof top tiles behave like the regular ones, the ridge is missing even though there are roofs on one side below it
+- On the outer corners, there is a 1 pixel gap again between the ridges of the tiles and a tinier gap between the upper and lower ridge of the same tile. This is especially pronounced on the steep roofs (Screenshots 2026-11-30_18.31.07 and 2026-11-30_18.32.32

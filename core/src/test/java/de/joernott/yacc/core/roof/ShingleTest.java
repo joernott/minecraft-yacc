@@ -115,14 +115,15 @@ class ShingleTest {
                     assertTrue(Math.abs(p.x() - p.z()) < 0.4, profile + " " + p);
                 }
             }
-            // The first tile starts at the start of the crease and does not hang beyond it
+            // The first tile starts at the start of the crease; only its end, cut square to the ridge, leans back over
+            // the tile below (on the steep roof by about a third of a block)
             double lowest = ridge.stream()
                     .flatMap(f -> f.positions().stream())
                     .mapToDouble(p -> p.x() + p.z())
                     .max()
                     .orElseThrow();
             double start = profile == RoofProfile.STEEP_UPPER ? 1 : 2;
-            assertTrue(lowest < start + 0.35, profile + " ends at " + lowest);
+            assertTrue(lowest < start + 0.4, profile + " ends at " + lowest);
         }
     }
 

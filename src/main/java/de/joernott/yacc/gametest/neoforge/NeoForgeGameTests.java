@@ -189,8 +189,8 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void capOnOneSidedRoofIsFlatOnTheOtherSide(GameTestHelper helper) {
-        TopRoofTests.capOnOneSidedRoofIsFlatOnTheOtherSide(helper);
+    public static void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
+        TopRoofTests.capOnOneSidedRoofHasARidge(helper);
     }
 
     @GameTest(template = "empty")

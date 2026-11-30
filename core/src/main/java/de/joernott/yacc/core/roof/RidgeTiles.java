@@ -58,7 +58,9 @@ public final class RidgeTiles {
         for (int k = 0; k < parts; k++) {
             double start = k == 0 ? 0 : length * k / parts - OVERLAP / 2;
             double end = length * (k + 1) / parts;
-            Vec3 lowEnd = from.add(d.scale(start)).add(new Vec3(0, lift, 0));
+            // On the lifted crease, at the same place along the ridge: lifting straight up would move the start of
+            // a tile on a steep ridge forward, away from the tile below (task 9.17)
+            Vec3 lowEnd = from.add(d.scale(start)).add(n.scale(lift * n.y()));
             Vec3 highEnd = from.add(d.scale(end));
             List<Vec3> low = section(lowEnd, n, across, RADIUS + FLARE, lifted);
             List<Vec3> high = section(highEnd, n, across, RADIUS, planes);

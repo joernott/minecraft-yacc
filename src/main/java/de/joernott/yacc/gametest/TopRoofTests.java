@@ -38,13 +38,17 @@ public final class TopRoofTests {
     public static void pyramidOnFourRoofs(GameTestHelper helper) {
         helper.setBlock(CENTER, Blocks.STONE);
         cap(helper, CAP, Half.BOTTOM);
+        // Task 9.17: a lone cap is a pyramid
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
         // Roofs placed after the cap update it
         roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
         roof(helper, CENTER.south(), Direction.NORTH, Half.BOTTOM);
         roof(helper, CENTER.west(), Direction.EAST, Half.BOTTOM);
         roof(helper, CENTER.east(), Direction.WEST, Half.BOTTOM);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+        // A hip end: the ridge continues to the cap in the east
         helper.setBlock(CENTER.east(), Blocks.AIR);
+        cap(helper, CAP.east(), Half.BOTTOM);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.WEST));
         helper.succeed();
     }
@@ -53,8 +57,10 @@ public final class TopRoofTests {
         helper.setBlock(CENTER, Blocks.STONE);
         roof(helper, CENTER.north(), Direction.NORTH, Half.BOTTOM);
         roof(helper, CENTER.south(), Direction.NORTH, Half.TOP);
+        roof(helper, CENTER.east(), Direction.WEST, Half.BOTTOM);
         cap(helper, CAP, Half.BOTTOM);
-        assertSlopes(helper, CAP, Set.of());
+        // Only the roof in the east leads up; the ridge runs from north to south
+        assertSlopes(helper, CAP, Set.of(Direction.EAST, Direction.WEST));
         helper.succeed();
     }
 
@@ -89,6 +95,9 @@ public final class TopRoofTests {
     public static void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
         helper.setBlock(CENTER, Blocks.STONE);
         cap(helper, CAP, Half.BOTTOM);
+        // The caps of the two wings of the L
+        cap(helper, CAP.south(), Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
         roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
         roof(helper, CENTER.west(), Direction.EAST, Half.BOTTOM);
         BlockPos diagonal = CENTER.south().east();
@@ -105,20 +114,13 @@ public final class TopRoofTests {
         helper.succeed();
     }
 
-    /** Task 9.16: a cap on a roof with tiles on one side only is flat on the other side. */
-    public static void capOnOneSidedRoofIsFlatOnTheOtherSide(GameTestHelper helper) {
+    /** Task 9.17: a cap on a roof with tiles on one side only still has its ridge. */
+    public static void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
         helper.setBlock(CENTER, Blocks.STONE);
         cap(helper, CAP, Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
         roof(helper, CENTER.south(), Direction.NORTH, Half.BOTTOM);
-        assertSlopes(helper, CAP, Set.of(Direction.SOUTH));
-        var shape = helper.getBlockState(CAP).getShape(helper.getLevel(), helper.absolutePos(CAP), CollisionContext.empty());
-        // At the north edge the cap is as high as its ridge
-        double north = shape.toAabbs().stream()
-                .filter(box -> box.minZ < 0.1 && box.minX < 0.5 && box.maxX > 0.5)
-                .mapToDouble(box -> box.maxY)
-                .max()
-                .orElse(0);
-        helper.assertTrue(north > 0.4, "The cap falls to the north: " + north);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH));
         helper.succeed();
     }
 

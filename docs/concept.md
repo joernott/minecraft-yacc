@@ -88,9 +88,9 @@ A top roof is the cap of a roof of odd width. It slopes down only to the roofs t
 | 2 neighbouring | the one opposite | ridge corner | an L-shaped ridge |
 | 1 | the two opposite | T junction | three ridges meet |
 | none | all four | crossing | four ridges meet |
-| 1 | none | one-sided | a roof with tiles on one side only: the cap rises to the middle and stays flat on the other side |
+| 2 opposite | | one-sided ridge | a roof with tiles on one side only: the side without tiles slopes, too, so the ridge stays |
 
-A side slopes if a roof of the same pitch rises along the whole side facing the cap: a straight roof whose high side faces the cap, or an inner corner, which is high on two sides. A corner is low if a roof rises only to that corner: an inner corner or a straight roof diagonally below the cap, or an outer corner. The roofs are looked for here:
+A side slopes if a roof of the same pitch rises along the whole side facing the cap: a straight roof whose high side faces the cap, or an inner corner, which is high on two sides. A corner is low if a roof rises only to that corner: an inner corner or a straight roof diagonally below the cap, or an outer corner. A side without a roof slopes, too, if a roof leads up on the opposite side and no cap next to it continues the ridge in that direction: a roof with tiles on one side only keeps its ridge. If nothing leads up to the cap, it slopes to every side without a cap next to it: a lone cap is a pyramid, a row of caps a ridge with hipped ends. The roofs are looked for here:
 
   1. **Neighbours at the same height:** roofs next to the cap whose high side ends below the top of the block. This happens with wide roofs, whose lower half ends at half height: the cap of an odd-width wide roof sits at the same height as the lower halves and starts at half height.
   2. **Neighbours below (or above):** otherwise the roofs around the block below the cap (for an upside-down cap: above it). A 45° roof reaches the full height of its block at its high side, so its cap always sits one block higher, surrounded by air: a 3 blocks wide roof has roofs on both sides at height y, a full block in the middle at y and the cap above it at y + 1.
