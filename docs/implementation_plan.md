@@ -219,6 +219,7 @@ A task is done when
 | 11.6 | Doors with hinges at the top and bottom edge (garage door, drawbridge). | ✅ |
 | 11.7 | GameTests: open and closed collision, redstone, blocked doors, split middle block, garage door. Render check: doors opened by redstone, while swinging, open and closed again. | ✅ |
 | 11.8 | Request from the test of sprint 10: an extension placed against any block (wall, floor) joins a closed door block next to it in the plane of that door. | ✅ |
+| 11.9 | Finding of the sprint 11 test: an irregular door in a wall that follows its shape did not open, because its upper blocks pass the corners of the wall on their way. Only the open positions (opening) and the closed positions (closing) must be free; the swept space is no longer computed. GameTest with the door of the finding. | ✅ |
 
 ## Sprint 12: Door III – special skins, release 0.2.0
 

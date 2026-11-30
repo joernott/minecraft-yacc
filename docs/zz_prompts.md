@@ -140,3 +140,19 @@ Tag pushed, start sprint 10
 ## 2026-11-30 – Start of sprint 11
 
 Test look good, please start sprint 11. Also, it would be nice to be able to place an extension block into an empty space next to a hinge by placing it against the surrounding walls if there is a door block in any of the adjacent fields. At the moment, they must be placed against other hinges or extension blocks.
+
+## 2026-11-30 – Findings of the sprint 11 test
+
+Tests look mostly good. I created an irregular door like this (W means wall, D is a door extension and H is the hinge:
+
+```
+WWD
+WWD
+WDD
+WD
+WH
+```
+
+This door refused to open, because the wall blocks in the upper two layers were in the way. Apparently, the door clips the corner of those blocks. Removing them solves the issue but prevents me from creating walls around round doors.  I think we need to limit the collision check to the initial and final position.
+
+Otherwise, please go ahead with as many sprints as you can until you need something from me

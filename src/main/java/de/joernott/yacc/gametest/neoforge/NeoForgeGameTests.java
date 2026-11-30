@@ -316,6 +316,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
+        DoorTests.irregularDoorsOpenInsideWalls(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void redstoneOpensAndCloses(GameTestHelper helper) {
         DoorTests.redstoneOpensAndCloses(helper);
     }

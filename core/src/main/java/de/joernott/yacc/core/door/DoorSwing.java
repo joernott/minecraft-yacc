@@ -4,7 +4,6 @@ import de.joernott.yacc.core.door.DoorStructure.Cell;
 import de.joernott.yacc.core.door.DoorStructure.Edge;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,10 +48,8 @@ public final class DoorSwing {
      *
      * @param hinge the edge of the hinges of the wing, where its axis lies
      * @param moves where its blocks go
-     * @param sweep the blocks the wing passes through while it swings, including its open blocks but not the closed
-     *     door; they must be free (or belong to the door) for the door to open
      */
-    public record Wing(Edge hinge, List<Move> moves, Set<Pos> sweep) {}
+    public record Wing(Edge hinge, List<Move> moves) {}
 
     /**
      * The wings of a door that can open ({@link DoorStructure#canOpen}): one for each hinge edge.
@@ -76,7 +73,6 @@ public final class DoorSwing {
         for (Edge edge : edges) {
             int axis = axes.get(edge);
             List<Move> moves = new ArrayList<>();
-            Set<Pos> sweep = new LinkedHashSet<>();
             for (Cell cell : door.cells()) {
                 // Distance of the near and the far side of the block from the axis
                 double near = Math.abs(along(cell, edge) - axis);
@@ -91,13 +87,8 @@ public final class DoorSwing {
                 Part part = far - near < 1 ? Part.HALF : Part.FULL;
                 int k = (int) near;
                 moves.add(new Move(cell, part, open(cell, edge, axis, k)));
-                addSweep(sweep, cell, edge, axis, near, far);
             }
-            // The closed door is free once it opens
-            for (Cell cell : door.cells()) {
-                sweep.remove(new Pos(cell.u(), cell.v(), 0));
-            }
-            wings.add(new Wing(edge, moves, sweep));
+            wings.add(new Wing(edge, moves));
         }
         return wings;
     }
@@ -155,34 +146,5 @@ public final class DoorSwing {
      */
     public static int axisOf(DoorStructure door, Edge edge) {
         return axis(door, edge);
-    }
-
-    /**
-     * Adds the blocks that the part of a cell from {@code near} to {@code far} from the axis passes through: the
-     * quarter ring between these radii in front of the axis, in the row (or column) of the cell.
-     */
-    private static void addSweep(Set<Pos> sweep, Cell cell, Edge edge, int axis, double near, double far) {
-        int size = (int) Math.ceil(far);
-        for (int i = 0; i < size; i++) {
-            for (int j = 0; j < size; j++) {
-                // The block i away from the axis across the door and j in front of it
-                double closest = Math.hypot(i, j);
-                double farthest = Math.hypot(i + 1, j + 1);
-                if (closest >= far || farthest <= near) {
-                    continue;
-                }
-                sweep.add(at(cell, edge, axis, i, j));
-            }
-        }
-    }
-
-    /** The block i away from the axis (towards the door) and j in front of it, in the row or column of the cell. */
-    private static Pos at(Cell cell, Edge edge, int axis, int i, int j) {
-        return switch (edge) {
-            case LEFT -> new Pos(axis + i, cell.v(), j);
-            case RIGHT -> new Pos(axis - 1 - i, cell.v(), j);
-            case BOTTOM -> new Pos(cell.u(), axis + i, j);
-            case TOP -> new Pos(cell.u(), axis - 1 - i, j);
-        };
     }
 }

@@ -131,7 +131,7 @@ public final class DoorMotion {
     }
 
     /**
-     * Opens the door, if it has a hinge, is valid, and the space it swings through is free (task 11.3).
+     * Opens the door, if it has a hinge, is valid, and its open positions are free (tasks 11.3, 11.9).
      *
      * @return the open positions of its blocks, or null if it did not open
      */
@@ -149,9 +149,11 @@ public final class DoorMotion {
         Frame frame = new Frame(door.origin(), door.facing());
         List<DoorSwing.Wing> wings = DoorSwing.wings(structure);
         Set<BlockPos> own = Set.copyOf(door.positions().values());
+        // Only the open positions must be free, not the space the door passes on its way (task 11.9): walls
+        // around round doors would be in the way of their corners
         for (DoorSwing.Wing wing : wings) {
-            for (DoorSwing.Pos pos : wing.sweep()) {
-                if (!isFree(level, frame.world(pos), own)) {
+            for (DoorSwing.Move move : wing.moves()) {
+                if (!isFree(level, frame.world(move.open()), own)) {
                     tell(player, Component.translatable("yacc.door.blocked"));
                     return null;
                 }
@@ -186,7 +188,7 @@ public final class DoorMotion {
         return targets;
     }
 
-    /** Closes the open door with the block at {@code pos}, if its closed positions and the swing space are free. */
+    /** Closes the open door with the block at {@code pos}, if its closed positions are free. */
     public static boolean close(Level level, BlockPos pos, Player player) {
         OpenDoor door = findOpen(level, pos);
         if (door == null) {
@@ -197,7 +199,6 @@ public final class DoorMotion {
         Map<Cell, BlockPos> sources = new LinkedHashMap<>();
         Map<Cell, Edge> wingOf = new HashMap<>();
         Map<Cell, Integer> axisOf = new HashMap<>();
-        Map<Cell, Edge> hinges = new HashMap<>();
         for (OpenWing wing : door.wings()) {
             wing.cells().forEach((blockPos, cell) -> {
                 BlockState state = level.getBlockState(blockPos);
@@ -207,10 +208,6 @@ public final class DoorMotion {
                 sources.put(cell, blockPos);
                 wingOf.put(cell, wing.edge());
                 axisOf.put(cell, wing.axis());
-                Edge hinge = DoorWorld.doorBlock(state).hinge(state);
-                if (hinge != null) {
-                    hinges.put(cell, hinge);
-                }
             });
         }
         Set<BlockPos> own = door.blocks();
@@ -218,17 +215,6 @@ public final class DoorMotion {
             if (!isFree(level, frame.world(cell.u(), cell.v(), 0), own)) {
                 tell(player, Component.translatable("yacc.door.blocked"));
                 return false;
-            }
-        }
-        DoorStructure structure = new DoorStructure(sources.keySet(), hinges);
-        if (!hinges.isEmpty() && structure.problem(DoorWorld.maxSize()) == null) {
-            for (DoorSwing.Wing wing : DoorSwing.wings(structure)) {
-                for (DoorSwing.Pos swept : wing.sweep()) {
-                    if (!isFree(level, frame.world(swept), own)) {
-                        tell(player, Component.translatable("yacc.door.blocked"));
-                        return false;
-                    }
-                }
             }
         }
         Map<BlockPos, Moving> moving = new HashMap<>();

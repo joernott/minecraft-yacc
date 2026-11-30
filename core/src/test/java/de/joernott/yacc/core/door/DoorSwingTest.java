@@ -1,7 +1,6 @@
 package de.joernott.yacc.core.door;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,23 +62,6 @@ class DoorSwingTest {
     }
 
     @Test
-    void theSweepIsTheQuarterCircleInFrontOfTheDoor() {
-        DoorStructure door = new DoorStructure(rectangle(3, 1), Map.of(new Cell(0, 0), Edge.LEFT));
-        Set<Pos> sweep = DoorSwing.wings(door).get(0).sweep();
-        // The open blocks
-        assertTrue(sweep.containsAll(Set.of(new Pos(0, 0, 1), new Pos(0, 0, 2))));
-        // Inside the quarter circle of radius 3
-        assertTrue(sweep.contains(new Pos(1, 0, 1)));
-        assertTrue(sweep.contains(new Pos(2, 0, 2)));
-        assertTrue(sweep.contains(new Pos(2, 0, 1)));
-        // Outside: behind the door, beyond the radius, in other rows
-        assertFalse(sweep.stream().anyMatch(pos -> pos.w() < 0 || pos.w() > 2 || pos.v() != 0));
-        // The closed door itself is not part of the sweep
-        assertFalse(sweep.contains(new Pos(1, 0, 0)));
-        assertFalse(sweep.contains(new Pos(2, 0, 0)));
-    }
-
-    @Test
     void hehOpensIntoTwoWingsOfOneAndAHalfBlocks() {
         DoorStructure heh =
                 new DoorStructure(rectangle(3, 1), Map.of(new Cell(0, 0), Edge.LEFT, new Cell(2, 0), Edge.RIGHT));
@@ -95,9 +77,6 @@ class DoorSwingTest {
         assertEquals(new Move(new Cell(1, 0), Part.HALF, new Pos(0, 0, 1)), left.get(new Cell(1, 0)));
         assertEquals(new Move(new Cell(1, 0), Part.HALF, new Pos(2, 0, 1)), right.get(new Cell(1, 0)));
         assertEquals(Part.FULL, left.get(new Cell(0, 0)).part());
-        // The wings sweep only their own half
-        assertFalse(byEdge.get(Edge.LEFT).sweep().stream().anyMatch(pos -> pos.u() > 1));
-        assertFalse(byEdge.get(Edge.RIGHT).sweep().stream().anyMatch(pos -> pos.u() < 1));
     }
 
     @Test
@@ -121,7 +100,6 @@ class DoorSwingTest {
         DoorStructure bridge = new DoorStructure(rectangle(2, 3), Map.of(new Cell(0, 0), Edge.BOTTOM));
         Map<Cell, Move> bridgeMoves = byCell(DoorSwing.wings(bridge).get(0));
         assertEquals(new Pos(0, 0, 2), bridgeMoves.get(new Cell(0, 2)).open());
-        assertTrue(DoorSwing.wings(bridge).get(0).sweep().stream().allMatch(pos -> pos.v() <= 2 && pos.w() <= 2));
     }
 
     @Test
@@ -135,9 +113,6 @@ class DoorSwingTest {
         Map<Cell, Move> moves = byCell(wing);
         // The top row starts two blocks from the axis
         assertEquals(new Pos(0, 2, 2), moves.get(new Cell(2, 2)).open());
-        // Its sweep is a ring: the blocks near the axis are not passed
-        assertFalse(wing.sweep().contains(new Pos(0, 2, 0)));
-        assertTrue(wing.sweep().contains(new Pos(0, 2, 3)));
     }
 
     @Test

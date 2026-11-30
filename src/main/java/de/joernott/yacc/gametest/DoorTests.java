@@ -224,21 +224,57 @@ public final class DoorTests {
         helper.succeed();
     }
 
-    /** Task 11.3: a door does not open into a block. */
+    /** Tasks 11.3 and 11.9: a door does not open into a block, but may pass blocks on its way. */
     public static void blockedDoorsStayClosed(GameTestHelper helper) {
         BlockPos hingePos = threeWide(helper);
-        // In the quarter circle the door sweeps
+        // A block in the space the door passes on its way is no obstacle (task 11.9)
         helper.setBlock(hingePos.north(2).east(), Blocks.STONE);
+        // One at an open position is
+        helper.setBlock(hingePos.north(2), Blocks.STONE);
         toggle(helper, hingePos.east());
         helper.assertTrue(!isOpen(helper, hingePos.east()), "The door opened into a block");
         helper.assertBlockPresent(YaccBlocks.DOOR_EXTENSION.get(), hingePos.east(2));
-        helper.setBlock(hingePos.north(2).east(), Blocks.AIR);
+        helper.setBlock(hingePos.north(2), Blocks.AIR);
         toggle(helper, hingePos.east());
         helper.assertTrue(isOpen(helper, hingePos.north(2)), "The free door did not open");
         // Nor does it close into one
         helper.setBlock(hingePos.east(2), Blocks.STONE);
         toggle(helper, hingePos.north());
         helper.assertTrue(isOpen(helper, hingePos.north(2)), "The door closed into a block");
+        helper.succeed();
+    }
+
+    /**
+     * Task 11.9: an irregular door in a wall that follows its shape (W wall, D extension, H hinge, seen from the
+     * front). Its top block passes the corner of the wall next to it on its way, which does not keep it from opening.
+     *
+     * <pre>
+     * WWD
+     * WDD
+     * WD
+     * WH
+     * </pre>
+     */
+    public static void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(WALL.atY(y), Blocks.STONE);
+        }
+        BlockPos hingePos = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        place(helper, extension(), hingePos, Direction.UP);
+        place(helper, extension(), hingePos.above(), Direction.UP);
+        place(helper, extension(), hingePos.above(2), Direction.EAST);
+        place(helper, extension(), hingePos.above(2).east(), Direction.UP);
+        helper.setBlock(hingePos.above(3), Blocks.STONE);
+        DoorWorld.Door door = DoorWorld.find(helper.getLevel(), helper.absolutePos(hingePos));
+        helper.assertTrue(door.structure().cells().size() == 5, "The door has " + door.structure().cells());
+        toggle(helper, hingePos);
+        helper.assertTrue(isOpen(helper, hingePos.above(3).north()), "The irregular door did not open");
+        toggle(helper, hingePos.above(3).north());
+        helper.assertTrue(
+                helper.getBlockState(hingePos.above(3).east()).getBlock() == extension()
+                        && !isOpen(helper, hingePos.above(3).east()),
+                "The irregular door did not close");
         helper.succeed();
     }
 
