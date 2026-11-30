@@ -449,6 +449,18 @@ public final class DoorMotion {
     private static void finish(Level level, Set<BlockPos> from, List<BlockPos> to) {
         Set<BlockPos> changed = new LinkedHashSet<>(from);
         changed.addAll(to);
+        // Blocks moved without shape updates: which ones are at the bottom of their door now (task 12.2)
+        for (BlockPos pos : changed) {
+            for (BlockPos check : List.of(pos, pos.above())) {
+                BlockState state = level.getBlockState(check);
+                if (DoorWorld.doorBlock(state) != null) {
+                    BlockState updated = DoorBlock.withBottom(level, check, state);
+                    if (updated != state) {
+                        level.setBlock(check, updated, Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
         for (BlockPos pos : changed) {
             level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
         }

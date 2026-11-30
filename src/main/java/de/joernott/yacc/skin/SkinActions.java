@@ -79,7 +79,7 @@ public final class SkinActions {
             return false;
         }
         if (!level.isClientSide) {
-            entity.setSkin(slot.get().id(), entity.skin(slot.get().id()).rotated());
+            entity.setSkin(slot.get().id(), entity.skin(slot.get().id()).next());
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 1.2f);
         }
         return true;

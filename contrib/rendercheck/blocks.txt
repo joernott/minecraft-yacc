@@ -643,3 +643,20 @@ wait 40
 /tp @s 29 -55.5 74 -10 30
 wait 20
 screenshot doors-closed-again
+
+# Sprint 12: door skins, two blocks high: oak door (lower and upper half), iron trapdoor, glass pane, iron bars
+/fill 36 -60 82 36 -59 82 minecraft:stone_bricks
+/setblock 37 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
+/setblock 39 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
+/setblock 39 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
+/setblock 41 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
+/setblock 41 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
+/setblock 43 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
+/setblock 43 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
+/tp @s 40 -58 77.5 0 12
+wait 60
+screenshot door-skins
+/tp @s 38 -58.6 79.6 10 5
+wait 40
+screenshot door-skins-closeup

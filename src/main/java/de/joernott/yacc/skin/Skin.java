@@ -23,11 +23,38 @@ public record Skin(ItemStack item, int rotation, boolean alternate) {
         return item.isEmpty();
     }
 
-    /** The block of the skin, or {@code null} for an empty slot. */
+    /**
+     * The block of the skin, or {@code null} for an empty slot. For a door, the alternate texture is the upper half
+     * of the door (task 12.2).
+     */
     public BlockState blockState() {
+        if (!(item.getItem() instanceof BlockItem blockItem)) {
+            return null;
+        }
+        BlockState state = blockItem.getBlock().defaultBlockState();
+        if (isDoor() && alternate) {
+            state = state.setValue(
+                    net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+        }
+        return state;
+    }
+
+    /** True if the skin is a vanilla-style door: its alternate texture is the upper half instead of the top. */
+    public boolean isDoor() {
         return item.getItem() instanceof BlockItem blockItem
-                ? blockItem.getBlock().defaultBlockState()
-                : null;
+                && blockItem.getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
+    }
+
+    /**
+     * The next texture when the player rotates it: the next quarter turn; doors cycle through the four rotations of
+     * the lower and then of the upper half (task 12.2).
+     */
+    public Skin next() {
+        if (isDoor() && rotation == 3) {
+            return new Skin(item, 0, !alternate);
+        }
+        return rotated();
     }
 
     public Block block() {

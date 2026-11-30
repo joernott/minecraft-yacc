@@ -92,7 +92,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
             return List.of();
         }
-        Map<String, Skin> skins = skins(data);
+        Map<String, Skin> skins = block instanceof de.joernott.yacc.block.DoorBlock
+                ? de.joernott.yacc.block.DoorBlock.displaySkins(state, skins(data))
+                : skins(data);
         Map<String, SkinKey> key = new java.util.HashMap<>();
         skins.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
         BlockState shapeState = state;
@@ -147,7 +149,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
                 }
                 quads.add(bake(textured, skinState, index, rand, EDGE_SHADE));
             } else {
-                quads.add(bake(TexturedFace.of(face, skin.rotation(), skin.alternate()), skinState, index, rand, 255));
+                // For doors the alternate texture is the upper half, not the top
+                boolean alternate = skin.alternate() && !skin.isDoor();
+                quads.add(bake(TexturedFace.of(face, skin.rotation(), alternate), skinState, index, rand, 255));
             }
             if (skinState == null) {
                 // The wireframe of an empty slot is seen through: its faces are drawn from both sides
