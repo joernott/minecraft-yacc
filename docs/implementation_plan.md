@@ -45,7 +45,7 @@ A task is done when
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
 | 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
-| 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | |
+| 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | ✅ |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | |
 | 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
@@ -197,13 +197,13 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 10.1 | Blocks `door_hinge` and `door_extension` (3/16 thick panel) with one skin slot per block; stonecutter recipes (3 per alloy). | |
-| 10.2 | Placement rules: the first block against another block must be a hinge; extensions only next to an existing door block, in its plane; a second hinge only on the opposite side; at most two hinges, each on the outermost row or column of its side. | |
-| 10.3 | `core`: door structure as a connected set of positions in one plane (any shape), hinge axis, validity rules, maximum size (`maxDoorSize`). Unit tests, including round doors. | |
-| 10.4 | Door structure in the world: membership of each block, rebuild after placing and breaking blocks (one remaining hinge keeps the door working), saving the structure. | |
-| 10.5 | Dialog for door blocks: skin slot and `facing` of the whole door. | |
-| 10.6 | Feedback for doors without a hinge (message on use). | |
-| 10.7 | GameTests: valid and invalid structures, breaking hinges, joining and splitting doors. | |
+| 10.1 | Blocks `door_hinge` and `door_extension` (3/16 thick panel) with one skin slot per block; stonecutter recipes (3 per alloy). The panel lies at the back like vanilla doors; hinges have knuckles at their hinge edge (property `hinge`: left, right, bottom, top seen from the front). | ✅ |
+| 10.2 | Placement rules: the first block against another block must be a hinge; extensions only next to an existing door block, in its plane; a second hinge only on the opposite side; at most two hinges, each on the outermost row or column of its side. Refused placements tell the player why. | ✅ |
+| 10.3 | `core`: door structure as a connected set of positions in one plane (any shape), hinge axis, validity rules, maximum size (`maxDoorSize`). Unit tests, including round doors. | ✅ |
+| 10.4 | Door structure in the world: membership of each block, rebuild after placing and breaking blocks (one remaining hinge keeps the door working), saving the structure. Doors are not stored: a door is all connected door blocks with the same facing in one plane, found from the block states when needed, so joining, splitting and saving need no extra data. | ✅ |
+| 10.5 | Dialog for door blocks: skin slot and `facing` of the whole door. The facing button (and the wrench) turns the whole door around its hinge, with the skins, if there is space. | ✅ |
+| 10.6 | Feedback for doors without a hinge (message on use). | ✅ |
+| 10.7 | GameTests: valid and invalid structures, breaking hinges, joining and splitting doors, turning a door. Render check scene `doors`. | ✅ |
 
 ## Sprint 11: Door II – movement
 

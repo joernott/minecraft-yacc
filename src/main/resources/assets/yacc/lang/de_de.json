@@ -41,5 +41,17 @@
   "block.yacc.shingled_steep_top_roof": "Schindel-Steildachfirst",
   "block.yacc.shingled_wide_roof_lower": "Schindel-Flachdach, untere Hälfte",
   "block.yacc.shingled_wide_roof_upper": "Schindel-Flachdach, obere Hälfte",
-  "block.yacc.shingled_wide_top_roof": "Schindel-Flachdachfirst"
+  "block.yacc.shingled_wide_top_roof": "Schindel-Flachdachfirst",
+  "yacc.slot.door": "Tür",
+  "yacc.door.needs_hinge": "Eine Tür beginnt mit einer Angel: setze zuerst eine Türangel an einen Block",
+  "yacc.door.not_in_plane": "Türblöcke können nur an den Rändern einer Tür in ihrer Ebene gesetzt werden",
+  "yacc.door.no_hinge": "Diese Tür hat keine Angel: setze eine Türangel an ihren Rand, damit sie sich öffnen lässt",
+  "yacc.door.no_space": "Zum Drehen der Tür ist kein Platz",
+  "yacc.door.problem.not_connected": "Die Türblöcke hängen nicht zusammen",
+  "yacc.door.problem.too_large": "Eine Tür kann höchstens %s × %s Blöcke groß sein",
+  "yacc.door.problem.too_many_hinges": "Eine Tür hat höchstens zwei Angeln",
+  "yacc.door.problem.hinges_not_opposite": "Die zweite Angel muss auf der gegenüberliegenden Seite der Tür sein",
+  "yacc.door.problem.hinge_not_at_the_edge": "Eine Angel muss in der äußersten Reihe oder Spalte der Tür auf ihrer Seite sein",
+  "block.yacc.door_hinge": "Türangel",
+  "block.yacc.door_extension": "Türverlängerung"
 }

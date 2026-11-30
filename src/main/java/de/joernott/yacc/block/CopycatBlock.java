@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -69,6 +71,22 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
                     state.getValue(HorizontalDirectionalBlock.FACING).getClockWise());
         }
         return state;
+    }
+
+    /**
+     * Turns the block in the world a quarter turn clockwise (dialog and wrench). Blocks that belong to a larger
+     * structure (doors) turn the whole structure.
+     *
+     * @param player the player who turns it, or null
+     * @return true if the block can be turned
+     */
+    public boolean rotateInLevel(Level level, BlockPos pos, BlockState state, Player player) {
+        BlockState rotated = rotateClockwise(state);
+        if (rotated != state && !level.isClientSide) {
+            level.setBlock(pos, rotated, Block.UPDATE_ALL);
+            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 0.8f);
+        }
+        return true;
     }
 
     @Override

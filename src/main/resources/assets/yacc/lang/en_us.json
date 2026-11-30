@@ -41,5 +41,17 @@
   "block.yacc.shingled_steep_top_roof": "Shingled Steep Top Roof",
   "block.yacc.shingled_wide_roof_lower": "Shingled Wide Roof, Lower Half",
   "block.yacc.shingled_wide_roof_upper": "Shingled Wide Roof, Upper Half",
-  "block.yacc.shingled_wide_top_roof": "Shingled Wide Top Roof"
+  "block.yacc.shingled_wide_top_roof": "Shingled Wide Top Roof",
+  "yacc.slot.door": "Door",
+  "yacc.door.needs_hinge": "A door starts with a hinge: place a door hinge against a block first",
+  "yacc.door.not_in_plane": "Door blocks can only be placed at the edges of a door, in its plane",
+  "yacc.door.no_hinge": "This door has no hinge: place a door hinge at its edge so that it can open",
+  "yacc.door.no_space": "There is no space to turn the door",
+  "yacc.door.problem.not_connected": "The door blocks are not connected",
+  "yacc.door.problem.too_large": "A door can be at most %s × %s blocks",
+  "yacc.door.problem.too_many_hinges": "A door has at most two hinges",
+  "yacc.door.problem.hinges_not_opposite": "The second hinge must be on the opposite side of the door",
+  "yacc.door.problem.hinge_not_at_the_edge": "A hinge must be on the outermost row or column of the door on its side",
+  "block.yacc.door_hinge": "Door Hinge",
+  "block.yacc.door_extension": "Door Extension"
 }

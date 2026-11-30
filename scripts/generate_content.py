@@ -31,6 +31,8 @@ BLOCKS = {
     "shingled_wide_roof_lower": ("Shingled Wide Roof, Lower Half", "Schindel-Flachdach, untere Hälfte", 2),
     "shingled_wide_roof_upper": ("Shingled Wide Roof, Upper Half", "Schindel-Flachdach, obere Hälfte", 2),
     "shingled_wide_top_roof": ("Shingled Wide Top Roof", "Schindel-Flachdachfirst", 2),
+    "door_hinge": ("Door Hinge", "Türangel", 3),
+    "door_extension": ("Door Extension", "Türverlängerung", 3),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

@@ -2,6 +2,7 @@ package de.joernott.yacc.gametest.neoforge;
 
 //? if neoforge {
 import de.joernott.yacc.Yacc;
+import de.joernott.yacc.gametest.DoorTests;
 import de.joernott.yacc.gametest.MixedCornerTests;
 import de.joernott.yacc.gametest.RoofTests;
 import de.joernott.yacc.gametest.ShingleTests;
@@ -267,6 +268,36 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
         SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void extensionsNeedAHinge(GameTestHelper helper) {
+        DoorTests.extensionsNeedAHinge(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void hehHasTwoHinges(GameTestHelper helper) {
+        DoorTests.hehHasTwoHinges(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void invalidHingesAreRefused(GameTestHelper helper) {
+        DoorTests.invalidHingesAreRefused(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void breakingHinges(GameTestHelper helper) {
+        DoorTests.breakingHinges(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void joiningAndSplittingDoors(GameTestHelper helper) {
+        DoorTests.joiningAndSplittingDoors(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void turningTheWholeDoor(GameTestHelper helper) {
+        DoorTests.turningTheWholeDoor(helper);
     }
 
     /**

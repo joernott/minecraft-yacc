@@ -1,0 +1,158 @@
+package de.joernott.yacc.block;
+
+import de.joernott.yacc.core.door.DoorShapes;
+import de.joernott.yacc.core.door.DoorStructure;
+import de.joernott.yacc.core.door.DoorStructure.Edge;
+import de.joernott.yacc.core.geometry.Shape;
+import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.skin.SkinSlot;
+import de.joernott.yacc.door.DoorWorld;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * A door extension block (concept, "Scalable door"; task 10.1): a panel 3/16 thick with one skin slot. Door blocks
+ * with the same {@code facing} that are connected in their plane form a door ({@link DoorWorld}). Extensions can
+ * only be placed against a door block, in its plane (task 10.2). {@link DoorHingeBlock} adds the hinge.
+ */
+public class DoorBlock extends CopycatBlock {
+    /** The side the front of the door faces; the panel lies at the back of the block, like vanilla doors. */
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+
+    private static final List<SkinSlot> SLOTS = List.of(new SkinSlot(DoorShapes.SLOT, SkinSlot.Kind.DOOR));
+
+    public DoorBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public List<SkinSlot> slots() {
+        return SLOTS;
+    }
+
+    /** The edge of the hinge, or null for an extension. */
+    public Edge hinge(BlockState state) {
+        return null;
+    }
+
+    @Override
+    protected Shape computeShape(BlockState state) {
+        Edge hinge = hinge(state);
+        Shape shape = hinge == null ? DoorShapes.panel() : DoorShapes.hinge(hinge);
+        return shape.facing(Side.values()[state.getValue(FACING).ordinal()]);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction clicked = context.getClickedFace();
+        BlockState against = level.getBlockState(pos.relative(clicked.getOpposite()));
+        Direction facing;
+        Edge hinge;
+        if (against.getBlock() instanceof DoorBlock) {
+            // Joining a door: in its plane, with its facing
+            facing = against.getValue(FACING);
+            if (clicked.getAxis() == facing.getAxis()) {
+                return refuse(context, Component.translatable("yacc.door.not_in_plane"));
+            }
+            hinge = isHinge() ? DoorWorld.edge(facing, clicked) : null;
+        } else {
+            if (!isHinge()) {
+                return refuse(context, Component.translatable("yacc.door.needs_hinge"));
+            }
+            // A new door: the hinge is on the side of the block it is placed against
+            Direction attached = clicked.getOpposite();
+            Direction towardsPlayer = context.getHorizontalDirection().getOpposite();
+            facing = attached.getAxis() != towardsPlayer.getAxis() ? towardsPlayer : attached.getClockWise();
+            hinge = DoorWorld.edge(facing, attached);
+        }
+        DoorStructure door = DoorWorld.withBlock(level, pos, facing, hinge);
+        DoorStructure.Problem problem = door.problem(DoorWorld.maxSize());
+        if (problem != null) {
+            return refuse(context, DoorWorld.message(problem));
+        }
+        return withHinge(defaultBlockState().setValue(FACING, facing), hinge);
+    }
+
+    /** True for hinge blocks. */
+    protected boolean isHinge() {
+        return false;
+    }
+
+    /** The state with the hinge at the edge (hinge blocks only). */
+    protected BlockState withHinge(BlockState state, Edge hinge) {
+        return state;
+    }
+
+    /** No block is placed; the player learns why (once, from the server). */
+    private static BlockState refuse(BlockPlaceContext context, Component message) {
+        Player player = context.getPlayer();
+        if (player != null && !context.getLevel().isClientSide) {
+            player.displayClientMessage(message, true);
+        }
+        return null;
+    }
+
+    /**
+     * Right-click with an empty hand: doors open in sprint 11. A door without a hinge tells the player that it
+     * needs one (task 10.6). Sneaking opens the dialog.
+     */
+    @Override
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isShiftKeyDown()) {
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        DoorWorld.Door door = DoorWorld.find(level, pos);
+        if (door == null || !door.structure().hinges().isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            player.displayClientMessage(Component.translatable("yacc.door.no_hinge"), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** The dialog and the wrench turn the whole door (task 10.5). */
+    @Override
+    public boolean rotateInLevel(Level level, BlockPos pos, BlockState state, Player player) {
+        return DoorWorld.rotate(level, pos, player);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return false;
+    }
+}

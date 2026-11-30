@@ -87,16 +87,16 @@ public final class SkinActions {
 
     /** Turns the block a quarter turn clockwise (its {@code facing}). Returns false if there is no yacc block. */
     public static boolean rotateBlock(Level level, BlockPos pos) {
+        return rotateBlock(level, pos, null);
+    }
+
+    /** Turns the block (door blocks: their whole door), telling the player (or null) if it can't turn. */
+    public static boolean rotateBlock(Level level, BlockPos pos, Player player) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof CopycatBlock block)) {
             return false;
         }
-        BlockState rotated = block.rotateClockwise(state);
-        if (rotated != state && !level.isClientSide) {
-            level.setBlock(pos, rotated, Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 0.8f);
-        }
-        return true;
+        return block.rotateInLevel(level, pos, state, player);
     }
 
     private static void playSound(Level level, BlockPos pos, ItemStack item) {

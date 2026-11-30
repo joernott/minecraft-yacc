@@ -66,6 +66,13 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         changed();
     }
 
+    /** Replaces all skins, e.g. of a block that was moved (a turned door), and updates clients, rendering and light. */
+    public void replaceSkins(Map<String, Skin> newSkins) {
+        skins.clear();
+        skins.putAll(newSkins);
+        changed();
+    }
+
     /** The light level of the brightest skin, or 0 if {@code lightFromSkins} is off. */
     public int skinLight() {
         if (!Yacc.config().get(YaccConfig.LIGHT_FROM_SKINS)) {
