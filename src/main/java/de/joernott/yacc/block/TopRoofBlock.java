@@ -163,26 +163,36 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
         BlockPos layer = raised ? pos : half == Half.BOTTOM ? pos.below() : pos.above();
         String leading = raised ? raisedFamily : family;
         state = state.setValue(RAISED, raised);
-        // A side slopes if a roof leads up to it, or (task 9.17) if a roof leads up on the opposite side and no cap
-        // continues the ridge there: a roof with tiles on one side only still has its ridge
+        // A side slopes if a roof leads up to it. Where no cap continues the ridge, it also slopes if a roof leads
+        // up on the opposite side, or if a cap next to it continues the ridge across the side (tasks 9.17, 9.18):
+        // roofs with tiles on one side only keep their ridges, also in the corner of an L
         Set<Direction> leads = EnumSet.noneOf(Direction.class);
+        Set<Direction> caps = EnumSet.noneOf(Direction.class);
         for (Direction side : SLOPES.keySet()) {
             if (leadsUp(level, layer, leading, half, side)) {
                 leads.add(side);
+            }
+            if (isCap(level, pos.relative(side), half)) {
+                caps.add(side);
             }
         }
         for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
             Direction side = entry.getKey();
             boolean slope = leads.contains(side)
-                    || (leads.contains(side.getOpposite()) && !isCap(level, pos.relative(side), half));
+                    || (!caps.contains(side)
+                            && (leads.contains(side.getOpposite())
+                                    || caps.contains(side.getClockWise())
+                                    || caps.contains(side.getCounterClockWise())));
             state = state.setValue(entry.getValue(), slope);
         }
         for (Map.Entry<Corner, BooleanProperty> entry : LOW_CORNERS.entrySet()) {
             Direction a = direction(entry.getKey().northSouth());
             Direction b = direction(entry.getKey().eastWest());
             boolean sloped = state.getValue(SLOPES.get(a)) || state.getValue(SLOPES.get(b));
+            // Between two caps the ridges meet: the corner between them is low, as in the inside of an L
             boolean low = !sloped
-                    && (highCorner(roof(level, layer.relative(a).relative(b), leading, half), a.getOpposite(), b.getOpposite())
+                    && ((caps.contains(a) && caps.contains(b))
+                            || highCorner(roof(level, layer.relative(a).relative(b), leading, half), a.getOpposite(), b.getOpposite())
                             || highCorner(roof(level, layer.relative(a), leading, half), a.getOpposite(), b)
                             || highCorner(roof(level, layer.relative(b), leading, half), a, b.getOpposite()));
             state = state.setValue(entry.getValue(), low);

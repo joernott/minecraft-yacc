@@ -541,3 +541,57 @@ screenshot hips-wide-closeup
 /tp @s -4 -58 -2.5 -30 25
 wait 40
 screenshot wireframe
+
+# Task 9.18: L-shaped rows of caps without roofs on the outer sides (regular, steep, wide):
+# the corner slopes to the outer sides and is low between the wings
+/setblock 22 -60 74 minecraft:stone
+/setblock 23 -60 74 minecraft:stone
+/setblock 24 -60 74 minecraft:stone
+/setblock 25 -60 74 minecraft:stone
+/setblock 22 -60 75 minecraft:stone
+/setblock 22 -60 76 minecraft:stone
+/setblock 22 -60 77 minecraft:stone
+/setblock 22 -59 74 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 23 -59 74 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 24 -59 74 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 25 -59 74 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 22 -59 75 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 22 -59 76 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 22 -59 77 yacc:shingled_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 30 -60 74 minecraft:stone
+/setblock 31 -60 74 minecraft:stone
+/setblock 32 -60 74 minecraft:stone
+/setblock 33 -60 74 minecraft:stone
+/setblock 30 -60 75 minecraft:stone
+/setblock 30 -60 76 minecraft:stone
+/setblock 30 -60 77 minecraft:stone
+/setblock 30 -59 74 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 31 -59 74 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 32 -59 74 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 33 -59 74 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 30 -59 75 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 30 -59 76 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 30 -59 77 yacc:shingled_steep_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 38 -60 74 minecraft:stone
+/setblock 39 -60 74 minecraft:stone
+/setblock 40 -60 74 minecraft:stone
+/setblock 41 -60 74 minecraft:stone
+/setblock 38 -60 75 minecraft:stone
+/setblock 38 -60 76 minecraft:stone
+/setblock 38 -60 77 minecraft:stone
+/setblock 38 -59 74 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 39 -59 74 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 40 -59 74 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 41 -59 74 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 38 -59 75 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 38 -59 76 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 38 -59 77 yacc:shingled_wide_top_roof{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/tp @s 26 -54 66 -30 35
+wait 60
+screenshot l-caps
+/tp @s 28.5 -57.3 72.5 -45 40
+wait 40
+screenshot l-caps-steep-corner
+/tp @s 34 -57 79 135 40
+wait 40
+screenshot l-caps-steep-inner

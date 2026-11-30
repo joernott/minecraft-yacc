@@ -194,6 +194,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void capCornerWithoutOuterRoofs(GameTestHelper helper) {
+        TopRoofTests.capCornerWithoutOuterRoofs(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void steepHalvesFormCornersWithTheirOwnHalf(GameTestHelper helper) {
         SteepRoofTests.steepHalvesFormCornersWithTheirOwnHalf(helper);
     }

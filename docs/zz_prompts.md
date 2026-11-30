@@ -121,3 +121,10 @@ I just tested it and there are a couple of new bugs:
 - The ridges are gone on the steep roof top there as well for tiles that were already there (same issue). Newly placed steep roof top tiles just look like cubes
 - Flat roof top tiles behave like the regular ones, the ridge is missing even though there are roofs on one side below it
 - On the outer corners, there is a 1 pixel gap again between the ridges of the tiles and a tinier gap between the upper and lower ridge of the same tile. This is especially pronounced on the steep roofs (Screenshots 2026-11-30_18.31.07 and 2026-11-30_18.32.32
+
+## 2026-11-30 – Findings of the sixth manual test
+
+I tested again:
+- There is still a bug with the regular  top roof coner in an L shape. It does not show any ridge even though there are top roofs east and south of it (Screenshot 2026-11-30_19.40.20.png)
+- The steep roof corner's outer sides are not sloped, the inner slope does not match the surrounding tiles and there is no ridge (2026-11-30_19.43.33.png)
+- On the wide roof, there is only a ridge facing south and none facing east

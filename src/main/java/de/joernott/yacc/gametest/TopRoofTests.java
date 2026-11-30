@@ -107,10 +107,29 @@ public final class TopRoofTests {
         helper.assertTrue(
                 helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
                 "No low corner in the south-east: " + helper.getBlockState(CAP));
+        // Without the cap in the south the ridge runs east to west, and the south side slopes
         helper.setBlock(diagonal, Blocks.AIR);
+        helper.setBlock(CAP.south(), Blocks.AIR);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.WEST));
         helper.assertFalse(
                 helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
                 "The low corner stays without the roof: " + helper.getBlockState(CAP));
+        helper.succeed();
+    }
+
+    /**
+     * Task 9.18: the corner of an L of caps with roof tiles only on the inner sides slopes to the outer sides, and
+     * the corner between the caps is low.
+     */
+    public static void capCornerWithoutOuterRoofs(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        cap(helper, CAP, Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
+        cap(helper, CAP.south(), Half.BOTTOM);
+        assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.WEST));
+        helper.assertTrue(
+                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                "No low corner between the caps: " + helper.getBlockState(CAP));
         helper.succeed();
     }
 
