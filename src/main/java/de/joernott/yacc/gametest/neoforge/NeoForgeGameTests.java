@@ -305,6 +305,31 @@ public class NeoForgeGameTests {
         DoorTests.turningTheWholeDoor(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void openingAndClosingByHand(GameTestHelper helper) {
+        DoorTests.openingAndClosingByHand(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void blockedDoorsStayClosed(GameTestHelper helper) {
+        DoorTests.blockedDoorsStayClosed(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void redstoneOpensAndCloses(GameTestHelper helper) {
+        DoorTests.redstoneOpensAndCloses(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
+        DoorTests.hehSplitsTheMiddleBlock(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void garageDoorsSwingUp(GameTestHelper helper) {
+        DoorTests.garageDoorsSwingUp(helper);
+    }
+
     /**
      * The version in the code is the version of the jar. The active Stonecutter node compiles from {@code src}, where
      * the version only changes with "Refresh active project"; release 0.1.0 nearly logged 0.0.1 (task 9.4).
