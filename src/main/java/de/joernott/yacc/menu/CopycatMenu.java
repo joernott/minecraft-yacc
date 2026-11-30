@@ -126,7 +126,7 @@ public class CopycatMenu extends AbstractContainerMenu {
             return false;
         }
         if (id == BUTTON_ROTATE_BLOCK) {
-            return SkinActions.rotateBlock(player.level(), pos);
+            return SkinActions.rotateBlock(player.level(), pos, player);
         }
         int index = (id - 1) / 2;
         if (index < 0 || index >= skinSlots.size()) {

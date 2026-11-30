@@ -40,7 +40,7 @@ public final class YaccInteractions {
         if (!stack.is(YaccTags.WRENCHES) || !(level.getBlockState(pos).getBlock() instanceof CopycatBlock)) {
             return false;
         }
-        return player.isShiftKeyDown() ? SkinActions.rotateBlock(level, pos) : SkinActions.rotateTexture(level, pos, hit);
+        return player.isShiftKeyDown() ? SkinActions.rotateBlock(level, pos, player) : SkinActions.rotateTexture(level, pos, hit);
     }
 
     /**

@@ -17,6 +17,8 @@
     "yacc:shingled_steep_top_roof",
     "yacc:shingled_wide_roof_lower",
     "yacc:shingled_wide_roof_upper",
-    "yacc:shingled_wide_top_roof"
+    "yacc:shingled_wide_top_roof",
+    "yacc:door_hinge",
+    "yacc:door_extension"
   ]
 }

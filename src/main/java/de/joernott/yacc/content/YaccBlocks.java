@@ -1,6 +1,8 @@
 package de.joernott.yacc.content;
 
 import de.joernott.yacc.block.CopycatBlock;
+import de.joernott.yacc.block.DoorBlock;
+import de.joernott.yacc.block.DoorHingeBlock;
 import de.joernott.yacc.block.RoofBlock;
 import de.joernott.yacc.block.StackedRoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
@@ -39,6 +41,8 @@ public final class YaccBlocks {
     public static Supplier<StackedRoofBlock> SHINGLED_WIDE_ROOF_LOWER;
     public static Supplier<StackedRoofBlock> SHINGLED_WIDE_ROOF_UPPER;
     public static Supplier<TopRoofBlock> SHINGLED_WIDE_TOP_ROOF;
+    public static Supplier<DoorHingeBlock> DOOR_HINGE;
+    public static Supplier<DoorBlock> DOOR_EXTENSION;
 
     private YaccBlocks() {}
 
@@ -75,6 +79,9 @@ public final class YaccBlocks {
         SHINGLED_WIDE_TOP_ROOF = copycat("shingled_wide_top_roof", () -> new TopRoofBlock(
                         copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5)
                 .shingled());
+        // Doors (sprint 10)
+        DOOR_HINGE = copycat("door_hinge", () -> new DoorHingeBlock(copycatProperties()));
+        DOOR_EXTENSION = copycat("door_extension", () -> new DoorBlock(copycatProperties()));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
