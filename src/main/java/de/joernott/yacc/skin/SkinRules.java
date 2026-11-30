@@ -43,7 +43,8 @@ public final class SkinRules {
         if (state.is(YaccTags.SKIN_WHITELIST) || matches(block, whitelist)) {
             return true;
         }
-        if (kind == SkinSlot.Kind.DOOR && state.is(YaccTags.DOOR_SKINS)) {
+        if (kind == SkinSlot.Kind.DOOR
+                && (state.is(YaccTags.DOOR_SKINS) || matches(block, Yacc.config().get(YaccConfig.DOOR_SKINS)))) {
             return true;
         }
         if (kind == SkinSlot.Kind.GLASS && block instanceof IronBarsBlock && state.is(YaccTags.GLASS_PANES)) {
