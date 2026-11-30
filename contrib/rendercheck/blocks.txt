@@ -595,3 +595,32 @@ screenshot l-caps-steep-corner
 /tp @s 34 -57 79 135 40
 wait 40
 screenshot l-caps-steep-inner
+
+# Sprint 10: doors facing north. A 3 x 3 door with a hinge at the wall in the west (right, seen from the front)
+# and hinge - extension - hinge between two walls
+/fill 23 -60 82 23 -58 82 minecraft:stone_bricks
+/fill 27 -60 82 27 -58 82 minecraft:stone_bricks
+/setblock 24 -60 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 24 -59 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 24 -58 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 25 -60 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 25 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 25 -58 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 26 -60 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 26 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 26 -58 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/fill 30 -60 82 30 -59 82 minecraft:stone_bricks
+/fill 34 -60 82 34 -59 82 minecraft:stone_bricks
+/setblock 31 -60 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 32 -60 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 33 -60 82 yacc:door_hinge[facing=north,hinge=left]{skins:{door:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 32 -59 82 yacc:door_extension[facing=north]
+/tp @s 29 -57.5 76 -10 15
+wait 60
+screenshot doors
+/tp @s 25.5 -58.5 79.5 20 10
+wait 40
+screenshot door-hinge-closeup
+/tp @s 29 -57.5 87 170 15
+wait 40
+screenshot doors-back
