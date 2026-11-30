@@ -3,6 +3,7 @@ package de.joernott.yacc.gametest.neoforge;
 //? if neoforge {
 import de.joernott.yacc.Yacc;
 import de.joernott.yacc.gametest.DoorTests;
+import de.joernott.yacc.gametest.FilterTests;
 import de.joernott.yacc.gametest.MixedCornerTests;
 import de.joernott.yacc.gametest.RoofTests;
 import de.joernott.yacc.gametest.ShingleTests;
@@ -343,6 +344,41 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void doorSkinsShowTheUpperHalfAbove(GameTestHelper helper) {
         DoorTests.doorSkinsShowTheUpperHalfAbove(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyBabyCowsPass(GameTestHelper helper) {
+        FilterTests.onlyBabyCowsPass(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyBabyZombiesAreStopped(GameTestHelper helper) {
+        FilterTests.onlyBabyZombiesAreStopped(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void kindsOfEntities(GameTestHelper helper) {
+        FilterTests.kindsOfEntities(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void mobsSeeASolidBlock(GameTestHelper helper) {
+        FilterTests.mobsSeeASolidBlock(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void redstoneInvertsTheFilter(GameTestHelper helper) {
+        FilterTests.redstoneInvertsTheFilter(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyTheOwnerMayEdit(GameTestHelper helper) {
+        FilterTests.onlyTheOwnerMayEdit(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void lightLikeTheSkin(GameTestHelper helper) {
+        FilterTests.lightLikeTheSkin(helper);
     }
 
     /**
