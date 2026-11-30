@@ -62,12 +62,23 @@ def main():
     for block, (_, _, count) in BLOCKS.items():
         write(assets / f"blockstates/{block}.json", {"variants": {"": {"model": "yacc:block/copycat"}}})
         write(assets / f"models/item/{block}.json", {"parent": "yacc:block/copycat"})
+        conditions = [{"condition": "minecraft:survives_explosion"}]
+        if block.startswith("door_"):
+            # The copy of the split middle block of an open door drops nothing (sprint 11)
+            conditions.append({
+                "condition": "minecraft:inverted",
+                "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": f"yacc:{block}",
+                    "properties": {"part": "half_copy"},
+                },
+            })
         write(data / f"yacc/loot_table/blocks/{block}.json", {
             "type": "minecraft:block",
             "pools": [{
                 "rolls": 1,
                 "entries": [{"type": "minecraft:item", "name": f"yacc:{block}"}],
-                "conditions": [{"condition": "minecraft:survives_explosion"}],
+                "conditions": conditions,
             }],
         })
         if count:

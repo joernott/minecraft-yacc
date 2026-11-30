@@ -3,9 +3,11 @@ package de.joernott.yacc.gametest;
 import de.joernott.yacc.block.DoorBlock;
 import de.joernott.yacc.block.DoorEdgeState;
 import de.joernott.yacc.block.DoorHingeBlock;
+import de.joernott.yacc.block.DoorPartState;
 import de.joernott.yacc.blockentity.CopycatBlockEntity;
 import de.joernott.yacc.content.YaccBlocks;
 import de.joernott.yacc.core.door.DoorShapes;
+import de.joernott.yacc.door.DoorMotion;
 import de.joernott.yacc.door.DoorWorld;
 import de.joernott.yacc.skin.Skin;
 import de.joernott.yacc.skin.SkinActions;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +52,25 @@ public final class DoorTests {
         DoorWorld.Door door = DoorWorld.find(helper.getLevel(), helper.absolutePos(WALL.east()));
         helper.assertTrue(door.structure().cells().size() == 3, "The door has " + door.structure().cells());
         helper.assertTrue(door.structure().canOpen(DoorWorld.maxSize()), "The door cannot open");
+        helper.succeed();
+    }
+
+    /** Task 11.8: an extension placed against the floor joins the door block next to it. */
+    public static void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        helper.setBlock(WALL.east(2).below(), Blocks.STONE);
+        helper.setBlock(WALL.east(4).below(), Blocks.STONE);
+        place(helper, hinge(), WALL, Direction.EAST);
+        // No door block next to it
+        helper.assertTrue(
+                place(helper, extension(), WALL.east(4).below(), Direction.UP) == null,
+                "An extension without a door next to it was placed");
+        BlockState joined = place(helper, extension(), WALL.east(2).below(), Direction.UP);
+        helper.assertTrue(
+                joined != null && joined.getValue(DoorBlock.FACING) == Direction.NORTH,
+                "The extension did not join the door: " + joined);
+        DoorWorld.Door door = DoorWorld.find(helper.getLevel(), helper.absolutePos(WALL.east()));
+        helper.assertTrue(door.structure().cells().size() == 2, "The door has " + door.structure().cells());
         helper.succeed();
     }
 
@@ -152,6 +174,172 @@ public final class DoorTests {
                 helper.getBlockEntity(hingePos.south()) instanceof CopycatBlockEntity entity
                         && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                 "The skin was lost");
+        helper.succeed();
+    }
+
+    /** Sprint 11: a door three blocks wide with its hinge at the wall in the west, facing north. */
+    private static BlockPos threeWide(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        BlockPos hingePos = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        place(helper, extension(), hingePos, Direction.EAST);
+        place(helper, extension(), hingePos.east(), Direction.EAST);
+        return hingePos;
+    }
+
+    private static void toggle(GameTestHelper helper, BlockPos pos) {
+        DoorMotion.toggle(helper.getLevel(), helper.absolutePos(pos), helper.makeMockPlayer(GameType.SURVIVAL));
+    }
+
+    private static boolean isOpen(GameTestHelper helper, BlockPos pos) {
+        BlockState state = helper.getBlockState(pos);
+        return state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN);
+    }
+
+    private static AABB collision(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos)
+                .getCollisionShape(helper.getLevel(), helper.absolutePos(pos))
+                .bounds();
+    }
+
+    /** Task 11.5: the open door stands in front of its hinge; its old place is free. */
+    public static void openingAndClosingByHand(GameTestHelper helper) {
+        BlockPos hingePos = threeWide(helper);
+        toggle(helper, hingePos.east());
+        // The door swings forwards (north) around its hinge in the west
+        helper.assertTrue(isOpen(helper, hingePos), "The hinge is not open");
+        helper.assertTrue(isOpen(helper, hingePos.north()), "No open block in front of the hinge");
+        helper.assertTrue(isOpen(helper, hingePos.north(2)), "No open block two in front of the hinge");
+        helper.assertBlockPresent(Blocks.AIR, hingePos.east());
+        helper.assertBlockPresent(Blocks.AIR, hingePos.east(2));
+        // The open panel lies at the west side of its blocks, from back to front
+        AABB open = collision(helper, hingePos.north());
+        helper.assertTrue(open.minX < 0.01 && open.maxX < 0.2 && open.minZ < 0.01 && open.maxZ > 0.99, "Open: " + open);
+        toggle(helper, hingePos.north(2));
+        helper.assertTrue(!isOpen(helper, hingePos) && !isOpen(helper, hingePos.east(2)), "Not closed");
+        helper.assertBlockPresent(YaccBlocks.DOOR_EXTENSION.get(), hingePos.east(2));
+        helper.assertBlockPresent(Blocks.AIR, hingePos.north());
+        AABB closed = collision(helper, hingePos.east());
+        helper.assertTrue(closed.minZ > 0.8 && closed.minX < 0.01 && closed.maxX > 0.99, "Closed: " + closed);
+        helper.succeed();
+    }
+
+    /** Tasks 11.3 and 11.9: a door does not open into a block, but may pass blocks on its way. */
+    public static void blockedDoorsStayClosed(GameTestHelper helper) {
+        BlockPos hingePos = threeWide(helper);
+        // A block in the space the door passes on its way is no obstacle (task 11.9)
+        helper.setBlock(hingePos.north(2).east(), Blocks.STONE);
+        // One at an open position is
+        helper.setBlock(hingePos.north(2), Blocks.STONE);
+        toggle(helper, hingePos.east());
+        helper.assertTrue(!isOpen(helper, hingePos.east()), "The door opened into a block");
+        helper.assertBlockPresent(YaccBlocks.DOOR_EXTENSION.get(), hingePos.east(2));
+        helper.setBlock(hingePos.north(2), Blocks.AIR);
+        toggle(helper, hingePos.east());
+        helper.assertTrue(isOpen(helper, hingePos.north(2)), "The free door did not open");
+        // Nor does it close into one
+        helper.setBlock(hingePos.east(2), Blocks.STONE);
+        toggle(helper, hingePos.north());
+        helper.assertTrue(isOpen(helper, hingePos.north(2)), "The door closed into a block");
+        helper.succeed();
+    }
+
+    /**
+     * Task 11.9: an irregular door in a wall that follows its shape (W wall, D extension, H hinge, seen from the
+     * front). Its top block passes the corner of the wall next to it on its way, which does not keep it from opening.
+     *
+     * <pre>
+     * WWD
+     * WDD
+     * WD
+     * WH
+     * </pre>
+     */
+    public static void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(WALL.atY(y), Blocks.STONE);
+        }
+        BlockPos hingePos = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        place(helper, extension(), hingePos, Direction.UP);
+        place(helper, extension(), hingePos.above(), Direction.UP);
+        place(helper, extension(), hingePos.above(2), Direction.EAST);
+        place(helper, extension(), hingePos.above(2).east(), Direction.UP);
+        helper.setBlock(hingePos.above(3), Blocks.STONE);
+        DoorWorld.Door door = DoorWorld.find(helper.getLevel(), helper.absolutePos(hingePos));
+        helper.assertTrue(door.structure().cells().size() == 5, "The door has " + door.structure().cells());
+        toggle(helper, hingePos);
+        helper.assertTrue(isOpen(helper, hingePos.above(3).north()), "The irregular door did not open");
+        toggle(helper, hingePos.above(3).north());
+        helper.assertTrue(
+                helper.getBlockState(hingePos.above(3).east()).getBlock() == extension()
+                        && !isOpen(helper, hingePos.above(3).east()),
+                "The irregular door did not close");
+        helper.succeed();
+    }
+
+    /** Task 11.2: a redstone signal at any block opens the door; when it ends, the door closes. */
+    public static void redstoneOpensAndCloses(GameTestHelper helper) {
+        BlockPos hingePos = threeWide(helper);
+        BlockPos power = hingePos.east(2).south();
+        helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(isOpen(helper, hingePos.north(2)), "The signal did not open the door");
+        helper.setBlock(power, Blocks.AIR);
+        // The signal was at the closed position, which is empty now: the open door notices it within a moment
+        helper.succeedWhen(() -> helper.assertTrue(
+                helper.getBlockState(hingePos.east(2)).getBlock() instanceof DoorBlock && !isOpen(helper, hingePos),
+                "The door did not close"));
+    }
+
+    /** Task 11.1: hinge – extension – hinge opens into two wings of 1.5 blocks; the middle block is split. */
+    public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
+        BlockPos[] heh = heh(helper);
+        if (helper.getBlockEntity(heh[1]) instanceof CopycatBlockEntity entity) {
+            entity.setSkin(DoorShapes.SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
+        }
+        toggle(helper, heh[1]);
+        helper.assertBlockPresent(Blocks.AIR, heh[1]);
+        BlockState west = helper.getBlockState(heh[0].north());
+        BlockState east = helper.getBlockState(heh[2].north());
+        // The east wing (hinge on the left, seen from the front) owns the split block, the west wing shows a copy
+        helper.assertTrue(west.getValue(DoorBlock.PART) == DoorPartState.HALF_COPY, "West half: " + west);
+        helper.assertTrue(east.getValue(DoorBlock.PART) == DoorPartState.HALF, "East half: " + east);
+        AABB half = collision(helper, heh[2].north());
+        helper.assertTrue(half.minZ > 0.45 && half.minX > 0.8, "The east half is " + half);
+        for (BlockPos pos : new BlockPos[] {heh[0].north(), heh[2].north()}) {
+            helper.assertTrue(
+                    helper.getBlockEntity(pos) instanceof CopycatBlockEntity entity
+                            && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
+                    "No skin on the half at " + pos);
+        }
+        toggle(helper, heh[0].north());
+        helper.assertBlockPresent(Blocks.AIR, heh[0].north());
+        helper.assertBlockPresent(Blocks.AIR, heh[2].north());
+        BlockState middle = helper.getBlockState(heh[1]);
+        helper.assertTrue(
+                middle.getBlock() == extension() && middle.getValue(DoorBlock.PART) == DoorPartState.FULL,
+                "The middle block is " + middle);
+        helper.assertTrue(
+                helper.getBlockEntity(heh[1]) instanceof CopycatBlockEntity entity
+                        && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
+                "The middle block lost its skin");
+        helper.succeed();
+    }
+
+    /** Task 11.6: a hinge at the top makes a garage door that swings up and lies in front of the top row. */
+    public static void garageDoorsSwingUp(GameTestHelper helper) {
+        BlockPos ceiling = new BlockPos(2, 4, 3);
+        helper.setBlock(ceiling, Blocks.STONE);
+        BlockState hingeState = place(helper, hinge(), ceiling, Direction.DOWN);
+        helper.assertTrue(
+                hingeState != null && hingeState.getValue(DoorHingeBlock.HINGE) == DoorEdgeState.TOP,
+                "The hinge is not at the top: " + hingeState);
+        place(helper, extension(), ceiling.below(), Direction.DOWN);
+        toggle(helper, ceiling.below(2));
+        helper.assertTrue(isOpen(helper, ceiling.below().north()), "The garage door did not swing up");
+        helper.assertBlockPresent(Blocks.AIR, ceiling.below(2));
+        AABB open = collision(helper, ceiling.below().north());
+        helper.assertTrue(open.minY > 0.8 && open.maxZ > 0.99 && open.minZ < 0.01, "Open: " + open);
         helper.succeed();
     }
 

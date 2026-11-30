@@ -624,3 +624,22 @@ screenshot door-hinge-closeup
 /tp @s 29 -57.5 87 170 15
 wait 40
 screenshot doors-back
+
+# Sprint 11: redstone behind the doors opens them; a screenshot while they swing and one when they are open
+/tp @s 29 -55.5 74 -10 30
+wait 20
+/setblock 25 -60 83 minecraft:redstone_block
+/setblock 32 -60 83 minecraft:redstone_block
+wait 4
+screenshot doors-swinging
+wait 30
+screenshot doors-open
+/tp @s 21.5 -57.5 78.5 -100 25
+wait 20
+screenshot doors-open-side
+/setblock 25 -60 83 minecraft:air
+/setblock 32 -60 83 minecraft:air
+wait 40
+/tp @s 29 -55.5 74 -10 30
+wait 20
+screenshot doors-closed-again

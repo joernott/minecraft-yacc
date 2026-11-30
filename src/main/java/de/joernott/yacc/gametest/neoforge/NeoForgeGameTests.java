@@ -276,6 +276,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
+        DoorTests.extensionsJoinNeighbouringDoorBlocks(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void hehHasTwoHinges(GameTestHelper helper) {
         DoorTests.hehHasTwoHinges(helper);
     }
@@ -298,6 +303,36 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void turningTheWholeDoor(GameTestHelper helper) {
         DoorTests.turningTheWholeDoor(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void openingAndClosingByHand(GameTestHelper helper) {
+        DoorTests.openingAndClosingByHand(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void blockedDoorsStayClosed(GameTestHelper helper) {
+        DoorTests.blockedDoorsStayClosed(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
+        DoorTests.irregularDoorsOpenInsideWalls(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void redstoneOpensAndCloses(GameTestHelper helper) {
+        DoorTests.redstoneOpensAndCloses(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
+        DoorTests.hehSplitsTheMiddleBlock(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void garageDoorsSwingUp(GameTestHelper helper) {
+        DoorTests.garageDoorsSwingUp(helper);
     }
 
     /**

@@ -53,5 +53,7 @@
   "yacc.door.problem.hinges_not_opposite": "Die zweite Angel muss auf der gegenüberliegenden Seite der Tür sein",
   "yacc.door.problem.hinge_not_at_the_edge": "Eine Angel muss in der äußersten Reihe oder Spalte der Tür auf ihrer Seite sein",
   "block.yacc.door_hinge": "Türangel",
-  "block.yacc.door_extension": "Türverlängerung"
+  "block.yacc.door_extension": "Türverlängerung",
+  "yacc.door.blocked": "Etwas ist der Tür im Weg",
+  "yacc.door.open": "Schließe zuerst die Tür"
 }

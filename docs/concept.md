@@ -122,6 +122,17 @@ How the mod implements this (sprint 10):
   - A hinge placed against another block has its hinge edge on the side of that block. A new door faces the player; if the player looks along the wall the hinge is placed against, it faces clockwise of that side. A hinge placed against a door block has its hinge edge on the outer side, away from the door.
   - A block is only placed if the door stays valid; otherwise the player gets a message saying why (no hinge to start with, not in the plane, too many hinges, hinges not opposite, a hinge not at the edge, too large).
   - Changing the `facing` in the dialog (or with a wrench while sneaking) turns the whole door a quarter turn clockwise around the vertical axis through its first hinge (or through the clicked block, if the door has no hinge), with the skins. It only turns if all positions it turns to are free.
+  - An extension placed against any block joins a closed door block next to it in the plane of that door (task 11.8), so gaps next to a hinge can be filled by clicking the wall or the floor.
+
+How doors open (sprint 11):
+
+  - Every wing swings a quarter turn forwards (towards the side the door faces) around the axis at its hinge edge, which runs along the middle of the panel. A block at the distance k from the axis ends up in the block k in front of the hinge column (or row), with its panel at the side of the hinge edge: the open door is the closed door turned exactly. The hinge column stays where it is.
+  - The blocks really move: the open door has collision at its open positions, and its closed positions are free. Open blocks keep the `facing` of the closed door and store the hinge edge of their wing and whether they are open; closing finds the closed positions again from them.
+  - A door with two hinges opens into two wings that meet in the middle. With an odd width, the middle block is split: each wing takes the half next to it, the half panels lie in the back half of their blocks. The left (or bottom) wing owns the split block; the other half is a copy that drops nothing, so splitting creates no items. When the door closes, the halves join again.
+  - A door only opens if its open positions are free, and only closes if its closed positions are free; otherwise the player gets a message. The space it passes on its way is not checked (task 11.9): the corners of irregular and round doors pass the corners of the walls around them. Entities in the open panels are pushed out of them.
+  - Redstone: a signal at any block of a closed door opens it. When the signal at its blocks (open or closed positions) ends, it closes again; the open door checks this every half second, since its closed positions are empty.
+  - The client draws the moving blocks with a block entity renderer, turned around the axis of their wing, for half a second; meanwhile their static models are hidden.
+  - An open door cannot be turned in the dialog or extended; close it first.
 
 ### Opening a door
 

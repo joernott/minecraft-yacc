@@ -80,14 +80,17 @@ public final class DoorWorld {
         return new Cell(u, pos.getY() - origin.getY());
     }
 
-    private static DoorBlock doorBlock(BlockState state) {
+    static DoorBlock doorBlock(BlockState state) {
         return state.getBlock() instanceof DoorBlock door ? door : null;
     }
 
-    /** The door that the door block at {@code pos} belongs to, or null if there is no door block. */
+    /**
+     * The closed door that the door block at {@code pos} belongs to, or null if there is no closed door block (open
+     * doors: {@link DoorMotion}).
+     */
     public static Door find(BlockGetter level, BlockPos pos) {
         BlockState start = level.getBlockState(pos);
-        if (doorBlock(start) == null) {
+        if (doorBlock(start) == null || start.getValue(DoorBlock.OPEN)) {
             return null;
         }
         Direction facing = start.getValue(DoorBlock.FACING);
@@ -118,7 +121,9 @@ public final class DoorWorld {
 
     private static boolean isDoorBlock(BlockGetter level, BlockPos pos, Direction facing) {
         BlockState state = level.getBlockState(pos);
-        return doorBlock(state) != null && state.getValue(DoorBlock.FACING) == facing;
+        return doorBlock(state) != null
+                && state.getValue(DoorBlock.FACING) == facing
+                && !state.getValue(DoorBlock.OPEN);
     }
 
     /**

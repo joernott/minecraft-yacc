@@ -49,6 +49,26 @@ public final class DoorShapes {
         return new Shape(faces, boxes, List.of());
     }
 
+    /**
+     * The panel of an open door block (task 11.5), defined for a door facing north: it lies at the side of the hinge
+     * edge of its wing (seen from the front of the closed door), reaching from the back of the block to the front, or
+     * only over the back half for a half of the split middle block (see {@link DoorSwing}).
+     */
+    public static Shape open(Edge wing, boolean half) {
+        double front = half ? 0.5 : 0;
+        Box panel = switch (wing) {
+            case LEFT -> new Box(1 - THICKNESS, 0, front, 1, 1, 1);
+            case RIGHT -> new Box(0, 0, front, THICKNESS, 1, 1);
+            case BOTTOM -> new Box(0, 0, front, 1, THICKNESS, 1);
+            case TOP -> new Box(0, 1 - THICKNESS, front, 1, 1, 1);
+        };
+        // The large faces show the skin, the narrow ones its edge
+        Side large = wing.isHorizontal() ? Side.UP : Side.EAST;
+        List<Face> faces =
+                Shapes.boxFaces(panel, side -> side == large || side == large.opposite() ? SLOT : Face.edge(SLOT));
+        return new Shape(faces, List.of(panel), List.of());
+    }
+
     private static Box knuckle(Edge edge, double from, double to) {
         double z0 = FRONT - KNUCKLE;
         return switch (edge) {

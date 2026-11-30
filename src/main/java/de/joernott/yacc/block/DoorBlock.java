@@ -1,16 +1,20 @@
 package de.joernott.yacc.block;
 
+import de.joernott.yacc.blockentity.DoorBlockEntity;
 import de.joernott.yacc.core.door.DoorShapes;
 import de.joernott.yacc.core.door.DoorStructure;
 import de.joernott.yacc.core.door.DoorStructure.Edge;
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Side;
 import de.joernott.yacc.core.skin.SkinSlot;
+import de.joernott.yacc.door.DoorMotion;
 import de.joernott.yacc.door.DoorWorld;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -19,9 +23,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -34,21 +42,41 @@ public class DoorBlock extends CopycatBlock {
     /** The side the front of the door faces; the panel lies at the back of the block, like vanilla doors. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
+    /** True while the door is open; {@code facing} stays the facing of the closed door (sprint 11). */
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    /** The hinge edge of the wing an open block belongs to: its panel lies at that side of the block. */
+    public static final EnumProperty<DoorEdgeState> WING = EnumProperty.create("wing", DoorEdgeState.class);
+    /** The halves of the split middle block of an open door with two hinges. */
+    public static final EnumProperty<DoorPartState> PART = DoorPartState.PROPERTY;
+    /** True if the door was opened by redstone and is still powered. */
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
     private static final List<SkinSlot> SLOTS = List.of(new SkinSlot(DoorShapes.SLOT, SkinSlot.Kind.DOOR));
 
     public DoorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition
+                .any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(OPEN, false)
+                .setValue(WING, DoorEdgeState.LEFT)
+                .setValue(PART, DoorPartState.FULL)
+                .setValue(POWERED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, OPEN, WING, PART, POWERED);
     }
 
     @Override
     public List<SkinSlot> slots() {
         return SLOTS;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DoorBlockEntity(pos, state);
     }
 
     /** The edge of the hinge, or null for an extension. */
@@ -58,8 +86,13 @@ public class DoorBlock extends CopycatBlock {
 
     @Override
     protected Shape computeShape(BlockState state) {
-        Edge hinge = hinge(state);
-        Shape shape = hinge == null ? DoorShapes.panel() : DoorShapes.hinge(hinge);
+        Shape shape;
+        if (state.getValue(OPEN)) {
+            shape = DoorShapes.open(state.getValue(WING).edge(), state.getValue(PART).isHalf());
+        } else {
+            Edge hinge = hinge(state);
+            shape = hinge == null ? DoorShapes.panel() : DoorShapes.hinge(hinge);
+        }
         return shape.facing(Side.values()[state.getValue(FACING).ordinal()]);
     }
 
@@ -71,6 +104,9 @@ public class DoorBlock extends CopycatBlock {
         BlockState against = level.getBlockState(pos.relative(clicked.getOpposite()));
         Direction facing;
         Edge hinge;
+        if (against.getBlock() instanceof DoorBlock && against.getValue(OPEN)) {
+            return refuse(context, Component.translatable("yacc.door.open"));
+        }
         if (against.getBlock() instanceof DoorBlock) {
             // Joining a door: in its plane, with its facing
             facing = against.getValue(FACING);
@@ -78,10 +114,14 @@ public class DoorBlock extends CopycatBlock {
                 return refuse(context, Component.translatable("yacc.door.not_in_plane"));
             }
             hinge = isHinge() ? DoorWorld.edge(facing, clicked) : null;
-        } else {
-            if (!isHinge()) {
+        } else if (!isHinge()) {
+            // An extension against another block joins a door block next to it in its plane (task 11.8)
+            facing = neighbouringDoor(level, pos, context.getHorizontalDirection());
+            if (facing == null) {
                 return refuse(context, Component.translatable("yacc.door.needs_hinge"));
             }
+            hinge = null;
+        } else {
             // A new door: the hinge is on the side of the block it is placed against
             Direction attached = clicked.getOpposite();
             Direction towardsPlayer = context.getHorizontalDirection().getOpposite();
@@ -94,6 +134,28 @@ public class DoorBlock extends CopycatBlock {
             return refuse(context, DoorWorld.message(problem));
         }
         return withHinge(defaultBlockState().setValue(FACING, facing), hinge);
+    }
+
+    /**
+     * The facing of a door with a block next to {@code pos} in the plane of that door, or null. If there are doors
+     * with different facings, the one that faces the player (or looks away) wins.
+     */
+    private static Direction neighbouringDoor(Level level, BlockPos pos, Direction looking) {
+        Direction found = null;
+        for (Direction direction : Direction.values()) {
+            BlockState neighbour = level.getBlockState(pos.relative(direction));
+            if (!(neighbour.getBlock() instanceof DoorBlock) || neighbour.getValue(OPEN)) {
+                continue;
+            }
+            Direction facing = neighbour.getValue(FACING);
+            if (facing.getAxis() == direction.getAxis()) {
+                continue;
+            }
+            if (found == null || facing.getAxis() == looking.getAxis()) {
+                found = facing;
+            }
+        }
+        return found;
     }
 
     /** True for hinge blocks. */
@@ -116,8 +178,8 @@ public class DoorBlock extends CopycatBlock {
     }
 
     /**
-     * Right-click with an empty hand: doors open in sprint 11. A door without a hinge tells the player that it
-     * needs one (task 10.6). Sneaking opens the dialog.
+     * Right-click with an empty hand opens and closes the door (task 11.2). A door without a hinge tells the player
+     * that it needs one (task 10.6). Sneaking opens the dialog.
      */
     @Override
     protected InteractionResult useWithoutItem(
@@ -125,14 +187,37 @@ public class DoorBlock extends CopycatBlock {
         if (player.isShiftKeyDown()) {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
-        DoorWorld.Door door = DoorWorld.find(level, pos);
-        if (door == null || !door.structure().hinges().isEmpty()) {
-            return InteractionResult.PASS;
-        }
         if (!level.isClientSide) {
-            player.displayClientMessage(Component.translatable("yacc.door.no_hinge"), true);
+            DoorMotion.toggle(level, pos, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * Redstone (task 11.2): a door opens when a signal reaches one of its blocks and closes when the signal ends.
+     * While it is open, the hinge checks regularly whether the signal at the closed door has ended.
+     */
+    @Override
+    protected void neighborChanged(
+            BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean moving) {
+        if (!level.isClientSide) {
+            DoorMotion.updatePower(level, pos);
+        }
+        super.neighborChanged(state, level, pos, neighbour, neighbourPos, moving);
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        DoorMotion.updatePower(level, pos);
+    }
+
+    /** The copy of a split half holds no skin of its own: it drops nothing when it is broken. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (state.getValue(PART) == DoorPartState.HALF_COPY && !state.is(newState.getBlock())) {
+            level.removeBlockEntity(pos);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     /** The dialog and the wrench turn the whole door (task 10.5). */
@@ -146,9 +231,11 @@ public class DoorBlock extends CopycatBlock {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
+    /** Mirroring turns the door and swaps the left and right wing of an open door. */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        BlockState mirrored = state.rotate(mirror.getRotation(state.getValue(FACING)));
+        return mirror == Mirror.NONE ? mirrored : mirrored.setValue(WING, state.getValue(WING).mirrored());
     }
 
     @Override
