@@ -37,6 +37,7 @@ public final class YaccItems {
     public static Supplier<Item> SHINGLED_WIDE_TOP_ROOF;
     public static Supplier<Item> DOOR_HINGE;
     public static Supplier<Item> DOOR_EXTENSION;
+    public static Supplier<Item> FILTER_BLOCK;
 
     private YaccItems() {}
 
@@ -65,6 +66,7 @@ public final class YaccItems {
         SHINGLED_WIDE_TOP_ROOF = blockItem("shingled_wide_top_roof", YaccBlocks.SHINGLED_WIDE_TOP_ROOF);
         DOOR_HINGE = blockItem("door_hinge", YaccBlocks.DOOR_HINGE);
         DOOR_EXTENSION = blockItem("door_extension", YaccBlocks.DOOR_EXTENSION);
+        FILTER_BLOCK = blockItem("filter_block", YaccBlocks.FILTER_BLOCK);
 
         YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WINDOW_ROOF, () -> true);
@@ -85,6 +87,7 @@ public final class YaccItems {
         YaccCreativeTab.add(SHINGLED_WIDE_TOP_ROOF, () -> true);
         YaccCreativeTab.add(DOOR_HINGE, () -> true);
         YaccCreativeTab.add(DOOR_EXTENSION, () -> true);
+        YaccCreativeTab.add(FILTER_BLOCK, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

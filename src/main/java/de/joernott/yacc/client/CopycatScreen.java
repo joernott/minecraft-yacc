@@ -26,6 +26,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private final List<Button> rotateButtons = new ArrayList<>();
     private final List<Button> textureButtons = new ArrayList<>();
     private Button facingButton;
+    private Button filterButton;
 
     public CopycatScreen(CopycatMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -43,6 +44,9 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                 .bounds(leftPos + imageWidth - 82, topPos + 4, 76, 14)
                 .tooltip(Tooltip.create(Component.translatable("yacc.dialog.facing.tooltip")))
                 .build());
+        filterButton = addRenderableWidget(Button.builder(Component.translatable("yacc.filter.open"), b -> openFilter())
+                .bounds(leftPos + imageWidth - 82, topPos + 4, 76, 14)
+                .build());
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = leftPos + 88 - (spacing * slots.size()) / 2;
@@ -59,6 +63,17 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                     .bounds(x + 13, y, 13, 13)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.texture.tooltip")))
                     .build()));
+        }
+    }
+
+    /** The settings of a filter block have a screen of their own (task 13.5). */
+    private void openFilter() {
+        if (minecraft != null
+                && minecraft.player != null
+                && menu.entity() instanceof de.joernott.yacc.blockentity.FilterBlockEntity filter) {
+            boolean editable = filter.mayEdit(minecraft.player);
+            minecraft.player.closeContainer();
+            minecraft.setScreen(new FilterScreen(filter, editable));
         }
     }
 
@@ -82,6 +97,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
         BlockState state = entity.getBlockState();
         facingButton.visible = state.hasProperty(HorizontalDirectionalBlock.FACING);
+        filterButton.visible = entity instanceof de.joernott.yacc.blockentity.FilterBlockEntity;
         if (facingButton.visible) {
             facingButton.setMessage(Component.translatable(
                     "yacc.dialog.facing",
