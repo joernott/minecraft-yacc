@@ -44,10 +44,10 @@ A task is done when
 | 6 | Steep roofs (1:2) | Lower half, upper half, steep top roof, corners | ✅ |
 | 7 | Wide roofs (2:1) | Lower half, upper half, wide top roof, corners | ✅ |
 | 8 | Mixed corners | Corners where different roof types meet | ✅ |
-| 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | |
+| 9 | Version 0.1.0 | Roof blocks for NeoForge 1.21.1, also shingled; released on GitHub only | ✅ |
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | ✅ |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | ✅ |
-| 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | |
+| 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | ✅ |
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
@@ -227,9 +227,9 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 12.1 | Door slot rules: full blocks, doors, trapdoors, panes, iron bars and similar blocks (tag `yacc:door_skins`, configuration). | |
-| 12.2 | Texture mapping of door skins: lower half on the bottom row, upper half above; rotating cycles through the upper and lower texture and the rotations; trapdoors, panes and bars with their own textures; cutout render type for see-through skins. | |
-| 12.3 | Version 0.2.0 as in sprint 9, on GitHub only. | |
+| 12.1 | Door slot rules: full blocks, doors, trapdoors, panes, iron bars and similar blocks (tag `yacc:door_skins`, configuration). The tag holds `#minecraft:doors`, `#minecraft:trapdoors`, `#c:glass_panes` and iron bars; the setting `doorSkins` adds more. | ✅ |
+| 12.2 | Texture mapping of door skins: lower half on the bottom row, upper half above; rotating cycles through the upper and lower texture and the rotations; trapdoors, panes and bars with their own textures; cutout render type for see-through skins. Door blocks know whether they are on the bottom row (property `bottom`); the alternate texture of a door skin is its upper half. Render check scene `door-skins`. | ✅ |
+| 12.3 | Version 0.2.0 as in sprint 9, on GitHub only: version, changelog, README, Modrinth text and screenshots; Jörn pushes the tag `v0.2.0`. | ✅ |
 
 ## Sprint 13: Filter block, release 0.3.0
 

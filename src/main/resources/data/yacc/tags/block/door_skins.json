@@ -1,3 +1,11 @@
 {
-  "values": []
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:trapdoors",
+    {
+      "id": "#c:glass_panes",
+      "required": false
+    },
+    "minecraft:iron_bars"
+  ]
 }

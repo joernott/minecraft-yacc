@@ -10,7 +10,10 @@ import de.joernott.yacc.core.door.DoorShapes;
 import de.joernott.yacc.door.DoorMotion;
 import de.joernott.yacc.door.DoorWorld;
 import de.joernott.yacc.skin.Skin;
+import de.joernott.yacc.core.skin.SkinSlot;
 import de.joernott.yacc.skin.SkinActions;
+import de.joernott.yacc.skin.SkinRules;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -23,6 +26,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -340,6 +344,50 @@ public final class DoorTests {
         helper.assertBlockPresent(Blocks.AIR, ceiling.below(2));
         AABB open = collision(helper, ceiling.below().north());
         helper.assertTrue(open.minY > 0.8 && open.maxZ > 0.99 && open.minZ < 0.01, "Open: " + open);
+        helper.succeed();
+    }
+
+    /** Task 12.1: door blocks accept doors, trapdoors, panes and bars; other blocks don't. */
+    public static void doorSlotsAcceptDoorSkins(GameTestHelper helper) {
+        for (Block skin : new Block[] {Blocks.OAK_DOOR, Blocks.IRON_TRAPDOOR, Blocks.GLASS_PANE, Blocks.IRON_BARS}) {
+            helper.assertTrue(SkinRules.isAllowed(skin, SkinSlot.Kind.DOOR), skin + " is no door skin");
+            helper.assertFalse(SkinRules.isAllowed(skin, SkinSlot.Kind.NORMAL), skin + " is a roof skin");
+        }
+        helper.assertTrue(SkinRules.isAllowed(Blocks.OAK_PLANKS, SkinSlot.Kind.DOOR), "Full blocks are no door skins");
+        helper.assertFalse(SkinRules.isAllowed(Blocks.OAK_FENCE, SkinSlot.Kind.DOOR), "Fences are door skins");
+        helper.succeed();
+    }
+
+    /** Task 12.2: a door skin shows its lower half on the bottom row of the door and its upper half above. */
+    public static void doorSkinsShowTheUpperHalfAbove(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        BlockPos hingePos = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        place(helper, extension(), hingePos, Direction.UP);
+        BlockState lower = helper.getBlockState(hingePos);
+        BlockState upper = helper.getBlockState(hingePos.above());
+        helper.assertTrue(lower.getValue(DoorBlock.BOTTOM), "The hinge is not at the bottom");
+        helper.assertFalse(upper.getValue(DoorBlock.BOTTOM), "The extension above is at the bottom");
+        Skin door = new Skin(new ItemStack(Blocks.OAK_DOOR), 0, false);
+        Map<String, Skin> skins = Map.of(DoorShapes.SLOT, door);
+        helper.assertTrue(
+                DoorBlock.displaySkins(lower, skins).get(DoorShapes.SLOT).blockState().getValue(
+                                net.minecraft.world.level.block.DoorBlock.HALF)
+                        == DoubleBlockHalf.LOWER,
+                "The bottom row doesn't show the lower half");
+        helper.assertTrue(
+                DoorBlock.displaySkins(upper, skins).get(DoorShapes.SLOT).blockState().getValue(
+                                net.minecraft.world.level.block.DoorBlock.HALF)
+                        == DoubleBlockHalf.UPPER,
+                "The row above doesn't show the upper half");
+        // Rotating cycles through the rotations of the lower half, then of the upper half
+        Skin last = new Skin(new ItemStack(Blocks.OAK_DOOR), 3, false);
+        helper.assertTrue(last.next().rotation() == 0 && last.next().alternate(), "No upper half after 4 rotations");
+        Skin planks = new Skin(new ItemStack(Blocks.OAK_PLANKS), 3, false);
+        helper.assertTrue(!planks.next().alternate(), "Rotating planks switched the texture");
+        // Opening keeps the rows: the extension is still above the hinge
+        toggle(helper, hingePos);
+        helper.assertFalse(helper.getBlockState(hingePos.above()).getValue(DoorBlock.BOTTOM), "Open: at the bottom");
         helper.succeed();
     }
 

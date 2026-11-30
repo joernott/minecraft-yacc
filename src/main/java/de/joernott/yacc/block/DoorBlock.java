@@ -9,7 +9,10 @@ import de.joernott.yacc.core.geometry.Side;
 import de.joernott.yacc.core.skin.SkinSlot;
 import de.joernott.yacc.door.DoorMotion;
 import de.joernott.yacc.door.DoorWorld;
+import de.joernott.yacc.skin.Skin;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,7 +21,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -50,6 +55,11 @@ public class DoorBlock extends CopycatBlock {
     public static final EnumProperty<DoorPartState> PART = DoorPartState.PROPERTY;
     /** True if the door was opened by redstone and is still powered. */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    /**
+     * True if no block of the same door is below: door skins show the lower half of the door texture here and the
+     * upper half on the rows above (task 12.2).
+     */
+    public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
 
     private static final List<SkinSlot> SLOTS = List.of(new SkinSlot(DoorShapes.SLOT, SkinSlot.Kind.DOOR));
 
@@ -61,12 +71,13 @@ public class DoorBlock extends CopycatBlock {
                 .setValue(OPEN, false)
                 .setValue(WING, DoorEdgeState.LEFT)
                 .setValue(PART, DoorPartState.FULL)
-                .setValue(POWERED, false));
+                .setValue(POWERED, false)
+                .setValue(BOTTOM, true));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, WING, PART, POWERED);
+        builder.add(FACING, OPEN, WING, PART, POWERED, BOTTOM);
     }
 
     @Override
@@ -133,7 +144,7 @@ public class DoorBlock extends CopycatBlock {
         if (problem != null) {
             return refuse(context, DoorWorld.message(problem));
         }
-        return withHinge(defaultBlockState().setValue(FACING, facing), hinge);
+        return withBottom(level, pos, withHinge(defaultBlockState().setValue(FACING, facing), hinge));
     }
 
     /**
@@ -156,6 +167,36 @@ public class DoorBlock extends CopycatBlock {
             }
         }
         return found;
+    }
+
+    /** The state with {@code bottom} set from the block below. */
+    public static BlockState withBottom(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockState below = level.getBlockState(pos.below());
+        boolean upper = below.getBlock() instanceof DoorBlock
+                && below.getValue(FACING) == state.getValue(FACING)
+                && below.getValue(OPEN) == state.getValue(OPEN);
+        return state.setValue(BOTTOM, !upper);
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            Direction direction,
+            BlockState neighbour,
+            LevelAccessor level,
+            BlockPos pos,
+            BlockPos neighbourPos) {
+        return direction == Direction.DOWN ? withBottom(level, pos, state) : state;
+    }
+
+    /** The skins as shown by this block: door skins show their upper half above the bottom row. */
+    public static Map<String, Skin> displaySkins(BlockState state, Map<String, Skin> skins) {
+        if (state.getValue(BOTTOM) || skins.values().stream().noneMatch(Skin::isDoor)) {
+            return skins;
+        }
+        Map<String, Skin> shown = new HashMap<>();
+        skins.forEach((slot, skin) -> shown.put(slot, skin.isDoor() ? skin.toggled() : skin));
+        return shown;
     }
 
     /** True for hinge blocks. */

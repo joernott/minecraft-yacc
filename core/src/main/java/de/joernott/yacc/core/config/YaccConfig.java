@@ -36,6 +36,12 @@ public final class YaccConfig {
             "Blocks never allowed as skins, separated by commas. Block IDs or block tags.",
             "The blacklist wins over the whitelist.");
 
+    /** Blocks (IDs or {@code #tags}) that door blocks accept as skins in addition to the tag {@code yacc:door_skins}. */
+    public static final IdListSetting DOOR_SKINS = new IdListSetting(
+            "doorSkins",
+            "Blocks door blocks accept as skins in addition to the full blocks and the tag yacc:door_skins",
+            "(doors, trapdoors, glass panes, iron bars), separated by commas. Block IDs or block tags.");
+
     public static final BooleanSetting LIGHT_FROM_SKINS =
             new BooleanSetting("lightFromSkins", true, "yacc blocks emit the light level of their brightest skin.");
 
@@ -58,6 +64,7 @@ public final class YaccConfig {
     public static final List<Setting<?>> SETTINGS = List.of(
             SKIN_WHITELIST,
             SKIN_BLACKLIST,
+            DOOR_SKINS,
             LIGHT_FROM_SKINS,
             ENABLE_WRENCH,
             ENABLE_GRANITE_ALLOY,

@@ -2,6 +2,18 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.2.0
+
+Doors.
+
+- **Scalable doors of any shape**: door hinges and door extensions form doors from a single block up to 16 × 16 blocks (configurable), in any connected shape – also round. A door starts with a hinge placed against a block; extensions join it in its plane, also when placed against a wall or the floor next to it. Refused placements say why.
+- **Swinging doors**: right-click any block of a door with an empty hand, or give it a redstone signal. The whole door swings a quarter turn around its hinge, animated, and its blocks really move: the open door has collision where it stands, its old place is free. It only needs free space where it ends up.
+- **Two wings**: a second hinge on the opposite side makes the door open in the middle; with an odd width the middle block is split (hinge – extension – hinge opens into two wings of 1.5 blocks).
+- **Garage doors and drawbridges**: hinges at the top or bottom edge make doors that swing up or down.
+- **Door skins**: one skin per door block, used on both sides. Besides full blocks, door blocks accept doors, trapdoors, glass panes and iron bars (tag `yacc:door_skins` and the new setting `doorSkins`). A door skin shows its lower half on the bottom row and its upper half above; rotating its texture cycles through the rotations of both halves. See-through skins stay see-through.
+- The dialog (or a wrench while sneaking) turns the whole door around its hinge, if there is space.
+- **Recipes**: three door blocks per alloy in the stonecutter.
+
 ## 0.1.0
 
 The first version: roofs.

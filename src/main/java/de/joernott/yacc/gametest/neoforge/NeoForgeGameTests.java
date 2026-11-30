@@ -335,6 +335,16 @@ public class NeoForgeGameTests {
         DoorTests.garageDoorsSwingUp(helper);
     }
 
+    @GameTest(template = "empty")
+    public static void doorSlotsAcceptDoorSkins(GameTestHelper helper) {
+        DoorTests.doorSlotsAcceptDoorSkins(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void doorSkinsShowTheUpperHalfAbove(GameTestHelper helper) {
+        DoorTests.doorSkinsShowTheUpperHalfAbove(helper);
+    }
+
     /**
      * The version in the code is the version of the jar. The active Stonecutter node compiles from {@code src}, where
      * the version only changes with "Refresh active project"; release 0.1.0 nearly logged 0.0.1 (task 9.4).
