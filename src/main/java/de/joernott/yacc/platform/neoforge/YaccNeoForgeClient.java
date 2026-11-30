@@ -33,7 +33,15 @@ public final class YaccNeoForgeClient {
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, YaccNeoForgeClient::registerColors);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
-                event -> de.joernott.yacc.client.RenderCheck.tick(Minecraft.getInstance()));
+                event -> {
+                    de.joernott.yacc.client.RenderCheck.tick(Minecraft.getInstance());
+                    de.joernott.yacc.door.DoorAnimations.tick();
+                });
+        modEventBus.addListener(
+                net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(
+                        de.joernott.yacc.content.YaccBlockEntities.DOOR.get(),
+                        context -> new de.joernott.yacc.client.neoforge.DoorSwingRenderer()));
     }
 
     /** Replaces the models of all states of the yacc blocks with {@link CopycatModel}. */

@@ -32,7 +32,12 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
     private final Map<String, Skin> skins = new HashMap<>();
 
     public CopycatBlockEntity(BlockPos pos, BlockState state) {
-        super(YaccBlockEntities.COPYCAT.get(), pos, state);
+        this(YaccBlockEntities.COPYCAT.get(), pos, state);
+    }
+
+    protected CopycatBlockEntity(
+            net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     /** The slots of the block. */
@@ -88,7 +93,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         return light;
     }
 
-    private void changed() {
+    protected void changed() {
         setChanged();
         if (level != null) {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
@@ -141,13 +146,23 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
     //? if neoforge {
     @Override
     public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
+        return modelData(false);
+    }
+
+    /** The model data with the skins; {@code hidden} hides the model (a door while it swings, task 11.4). */
+    public net.neoforged.neoforge.client.model.data.ModelData modelData(boolean hidden) {
         return net.neoforged.neoforge.client.model.data.ModelData.builder()
                 .with(SKINS, Map.copyOf(skins()))
+                .with(HIDDEN, hidden)
                 .build();
     }
 
     /** The skins in the model data, read by the model of the block. */
     public static final net.neoforged.neoforge.client.model.data.ModelProperty<Map<String, Skin>> SKINS =
+            new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+
+    /** True while the static model is hidden, because a block entity renderer draws the block. */
+    public static final net.neoforged.neoforge.client.model.data.ModelProperty<Boolean> HIDDEN =
             new net.neoforged.neoforge.client.model.data.ModelProperty<>();
     //?}
 

@@ -53,5 +53,7 @@
   "yacc.door.problem.hinges_not_opposite": "The second hinge must be on the opposite side of the door",
   "yacc.door.problem.hinge_not_at_the_edge": "A hinge must be on the outermost row or column of the door on its side",
   "block.yacc.door_hinge": "Door Hinge",
-  "block.yacc.door_extension": "Door Extension"
+  "block.yacc.door_extension": "Door Extension",
+  "yacc.door.blocked": "Something is in the way of the door",
+  "yacc.door.open": "Close the door first"
 }

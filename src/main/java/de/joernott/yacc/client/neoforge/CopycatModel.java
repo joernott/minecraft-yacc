@@ -89,6 +89,9 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         if (state == null || !(state.getBlock() instanceof CopycatBlock block)) {
             return originalModel.getQuads(state, side, rand, data, renderType);
         }
+        if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
+            return List.of();
+        }
         Map<String, Skin> skins = skins(data);
         Map<String, SkinKey> key = new java.util.HashMap<>();
         skins.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
