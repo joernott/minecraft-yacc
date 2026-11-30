@@ -182,6 +182,16 @@ Within a group, any selected value is enough. This allows filtering only baby co
   - The block blocks light like its skin block.
   - A player inside a filter block doesn't get the suffocation overlay.
 
+How the mod implements this (sprint 13):
+
+  - The collision shape of the block depends on the entity: empty if it may pass, a full block otherwise. Without an entity (pathfinding, `CollisionContext.empty()`) it is always full, and the block is not pathfindable. Projectiles, items and vehicles collide like any entity.
+  - Kinds: players are `player`; `Enemy` mobs are `hostile`, `NeutralMob`s `neutral` (an enderman is both); projectiles, item entities and vehicles (boats, minecarts) have their kind; all other living entities (animals, villagers, golems) are `friendly`. Living entities are a `child` or an `adult`; other entities have no age and never match an age.
+  - The entity list is one text field: entries with a namespace or that name a Minecraft entity type (`cow`) are entity types, the others player names (compared without case).
+  - The settings are part of the block entity and go to every client, which predicts the movement of its player with them.
+  - The settings have a screen of their own, opened with the button "Filter…" in the dialog of the block. Players who may not change them see them read-only; the server checks again.
+  - A redstone signal sets the property `powered`; with "redstone inverts the filter", the block does the opposite while it is powered.
+  - Light: the block passes light like its skin block; an empty block lets all light through.
+
 ## Recipes
 
 The recipes follow the copycats of Create: an **alloy** is cut in a stonecutter into the yacc block of choice.

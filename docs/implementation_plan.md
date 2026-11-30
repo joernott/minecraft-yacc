@@ -237,15 +237,15 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 13.1 | `core`: filter model: mode, entity list (types and player names), categories in the groups kind and age, the AND rule of the concept, redstone inversion. Unit tests. | |
-| 13.2 | Block `filter_block` with one skin and an owner; stonecutter recipe (1 per alloy). | |
-| 13.3 | Collision shape per entity via the `CollisionContext`: empty for entities that may pass, full otherwise; full for an empty context, so that pathfinding always sees a solid block. Also for projectiles, items and vehicles. | |
-| 13.4 | Sync of the filter settings to clients, so that the client predicts the movement of players correctly. | |
-| 13.5 | Dialog: skin slot, mode, entity list (selection from the registered entity types, player names), categories, redstone inversion; only owner and operators can save. | |
-| 13.6 | Redstone: inversion while powered. | |
-| 13.7 | No suffocation overlay inside the block; light like the skin block. | |
-| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. | |
-| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. | |
+| 13.1 | `core`: filter model: mode, entity list (types and player names), categories in the groups kind and age, the AND rule of the concept, redstone inversion. Unit tests. | ✅ |
+| 13.2 | Block `filter_block` with one skin and an owner; stonecutter recipe (1 per alloy). Own block entity type with the settings and the owner. | ✅ |
+| 13.3 | Collision shape per entity via the `CollisionContext`: empty for entities that may pass, full otherwise; full for an empty context, so that pathfinding always sees a solid block. Also for projectiles, items and vehicles. The block has a dynamic shape, so Minecraft does not cache it. | ✅ |
+| 13.4 | Sync of the filter settings to clients, so that the client predicts the movement of players correctly. The settings are part of the update data of the block entity. | ✅ |
+| 13.5 | Dialog: skin slot, mode, entity list (selection from the registered entity types, player names), categories, redstone inversion; only owner and operators can save. The skin is in the normal dialog, the filter settings in a screen of their own (button "Filter…"); the entity list is a text field (types and names separated by commas). The server checks owner, operator and distance. | ✅ |
+| 13.6 | Redstone: inversion while powered. | ✅ |
+| 13.7 | No suffocation overlay inside the block; light like the skin block. | ✅ |
+| 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. Also pathfinding, redstone, owner, saving and light. Render check scene `filter-blocks`. | ✅ |
+| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. Version, changelog, README, Modrinth text and screenshot; Jörn pushes the tag `v0.3.0`. | |
 
 ## Sprint 14: Fabric
 
