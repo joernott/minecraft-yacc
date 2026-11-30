@@ -668,3 +668,17 @@ screenshot door-skins-closeup
 /tp @s 24.5 -58.5 84.5 0 20
 wait 40
 screenshot filter-blocks
+
+# Sprint 13: a player falls through a filter block that lets players pass (ends at y -60) and stands on one that
+# stops them (y -59); the client predicts its own movement with the synced settings
+/setblock 30 -60 88 yacc:filter_block{filter:{mode:"pass",kinds:["player"],types:[],players:[],ages:[],invert:0b}}
+/setblock 32 -60 88 yacc:filter_block{filter:{mode:"block",kinds:["player"],types:[],players:[],ages:[],invert:0b}}
+wait 20
+/gamemode survival
+/tp @s 30.5 -58 88.5
+wait 40
+/data get entity @s Pos
+/tp @s 32.5 -58 88.5
+wait 40
+/data get entity @s Pos
+/gamemode creative
