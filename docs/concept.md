@@ -115,6 +115,14 @@ The scalable door is a multiblock structure made of **hinge blocks** and **exten
   - `facing` is a property of the whole door. Changing it in the dialog of one door block rotates the whole door, if there is space for it.
   - If a hinge is broken, the door stays in one piece as long as one hinge remains. If the last hinge is broken, the extension blocks remain but the door cannot open until a new hinge is placed at its edge.
 
+How the mod implements this (sprint 10):
+
+  - A door is not stored anywhere. It consists of all door blocks with the same `facing` that are connected in the plane of the door (sharing an edge), and is found again from the block states when it is needed. Placing a block between two doors joins them, breaking a block can split a door, and the world saves doors without extra data.
+  - The panel lies at the back of the block, opposite its `facing`, like vanilla doors. A hinge has two small knuckles on the front of its panel at its **hinge edge** (left, right, bottom or top, seen from the front), where the axis of the door lies.
+  - A hinge placed against another block has its hinge edge on the side of that block. A new door faces the player; if the player looks along the wall the hinge is placed against, it faces clockwise of that side. A hinge placed against a door block has its hinge edge on the outer side, away from the door.
+  - A block is only placed if the door stays valid; otherwise the player gets a message saying why (no hinge to start with, not in the plane, too many hinges, hinges not opposite, a hinge not at the edge, too large).
+  - Changing the `facing` in the dialog (or with a wrench while sneaking) turns the whole door a quarter turn clockwise around the vertical axis through its first hinge (or through the clicked block, if the door has no hinge), with the skins. It only turns if all positions it turns to are free.
+
 ### Opening a door
 
   - A door is opened and closed by right-clicking any of its blocks with an empty hand, or by a redstone signal at any of its blocks. There is no lock.
