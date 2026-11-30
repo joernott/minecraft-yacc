@@ -136,3 +136,7 @@ That looks OK for now but there is no v0.1.0 tag for me to push
 ## 2026-11-30 – Start of sprint 10
 
 Tag pushed, start sprint 10
+
+## 2026-11-30 – Start of sprint 11
+
+Test look good, please start sprint 11. Also, it would be nice to be able to place an extension block into an empty space next to a hinge by placing it against the surrounding walls if there is a door block in any of the adjacent fields. At the moment, they must be placed against other hinges or extension blocks.
