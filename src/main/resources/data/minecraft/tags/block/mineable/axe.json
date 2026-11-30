@@ -19,6 +19,7 @@
     "yacc:shingled_wide_roof_upper",
     "yacc:shingled_wide_top_roof",
     "yacc:door_hinge",
-    "yacc:door_extension"
+    "yacc:door_extension",
+    "yacc:filter_block"
   ]
 }

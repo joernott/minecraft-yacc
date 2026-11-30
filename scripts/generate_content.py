@@ -33,6 +33,7 @@ BLOCKS = {
     "shingled_wide_top_roof": ("Shingled Wide Top Roof", "Schindel-Flachdachfirst", 2),
     "door_hinge": ("Door Hinge", "Türangel", 3),
     "door_extension": ("Door Extension", "Türverlängerung", 3),
+    "filter_block": ("Filter Block", "Filterblock", 1),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

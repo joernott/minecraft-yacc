@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 /** Loader-independent entry point of the mod. The loader-specific entry points call {@link #init()}. */
 public final class Yacc {
     public static final String MOD_ID = "yacc";
-    public static final String VERSION = /*$ mod_version*/ "0.2.0";
+    public static final String VERSION = /*$ mod_version*/ "0.3.0";
     public static final String MINECRAFT = /*$ minecraft*/ "1.21.1";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -32,6 +32,7 @@ public final class Yacc {
         YaccBlockEntities.register();
         YaccItems.register();
         YaccMenus.register();
+        de.joernott.yacc.filter.SetFilterPayload.register();
     }
 
     /** The configuration of the mod. */

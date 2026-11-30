@@ -3,8 +3,8 @@
 /time set noon
 # Servers keep their world: clear the area first
 /fill -10 -60 -6 16 -50 14 minecraft:air
-/fill -10 -60 15 17 -50 85 minecraft:air
-/fill 18 -60 15 45 -50 85 minecraft:air
+/fill -10 -60 15 17 -50 90 minecraft:air
+/fill 18 -60 15 45 -50 90 minecraft:air
 /kill @e[type=!minecraft:player]
 /setblock -4 -60 0 yacc:test_cube
 /setblock -2 -60 0 yacc:test_cube[facing=north]{skins:{north:{item:{id:"minecraft:oak_log",count:1},rotation:0,alternate:0b},up:{item:{id:"minecraft:grass_block",count:1},rotation:0,alternate:0b},west:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}}}
@@ -660,3 +660,25 @@ screenshot door-skins
 /tp @s 38 -58.6 79.6 10 5
 wait 40
 screenshot door-skins-closeup
+
+# Sprint 13: filter blocks, empty (wireframe), with a stone and with a glass skin
+/setblock 22 -60 88 yacc:filter_block
+/setblock 24 -60 88 yacc:filter_block{skins:{skin:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}}}
+/setblock 26 -60 88 yacc:filter_block{skins:{skin:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b}}}
+/tp @s 24.5 -58.5 84.5 0 20
+wait 40
+screenshot filter-blocks
+
+# Sprint 13: a player falls through a filter block that lets players pass (ends at y -60) and stands on one that
+# stops them (y -59); the client predicts its own movement with the synced settings
+/setblock 30 -60 88 yacc:filter_block{filter:{mode:"pass",kinds:["player"],types:[],players:[],ages:[],invert:0b}}
+/setblock 32 -60 88 yacc:filter_block{filter:{mode:"block",kinds:["player"],types:[],players:[],ages:[],invert:0b}}
+wait 20
+/gamemode survival
+/tp @s 30.5 -58 88.5
+wait 40
+/data get entity @s Pos
+/tp @s 32.5 -58 88.5
+wait 40
+/data get entity @s Pos
+/gamemode creative

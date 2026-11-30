@@ -3,6 +3,7 @@ package de.joernott.yacc.content;
 import de.joernott.yacc.block.CopycatBlock;
 import de.joernott.yacc.block.DoorBlock;
 import de.joernott.yacc.block.DoorHingeBlock;
+import de.joernott.yacc.block.FilterBlock;
 import de.joernott.yacc.block.RoofBlock;
 import de.joernott.yacc.block.StackedRoofBlock;
 import de.joernott.yacc.block.TestCubeBlock;
@@ -43,6 +44,7 @@ public final class YaccBlocks {
     public static Supplier<TopRoofBlock> SHINGLED_WIDE_TOP_ROOF;
     public static Supplier<DoorHingeBlock> DOOR_HINGE;
     public static Supplier<DoorBlock> DOOR_EXTENSION;
+    public static Supplier<FilterBlock> FILTER_BLOCK;
 
     private YaccBlocks() {}
 
@@ -82,6 +84,8 @@ public final class YaccBlocks {
         // Doors (sprint 10)
         DOOR_HINGE = copycat("door_hinge", () -> new DoorHingeBlock(copycatProperties()));
         DOOR_EXTENSION = copycat("door_extension", () -> new DoorBlock(copycatProperties()));
+        // The filter block (sprint 13): its collision and light depend on the block entity, so they are not cached
+        FILTER_BLOCK = copycat("filter_block", () -> new FilterBlock(copycatProperties().dynamicShape()));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
