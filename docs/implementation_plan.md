@@ -48,7 +48,7 @@ A task is done when
 | 10 | Door I: structure | Hinge and extension blocks form a door of any shape; skins and dialog | ✅ |
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | ✅ |
 | 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | ✅ |
-| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | |
+| 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | ✅ |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
 
@@ -245,7 +245,7 @@ A task is done when
 | 13.6 | Redstone: inversion while powered. | ✅ |
 | 13.7 | No suffocation overlay inside the block; light like the skin block. | ✅ |
 | 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. Also pathfinding, redstone, owner, saving and light. Render check scene `filter-blocks`. | ✅ |
-| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. Version, changelog, README, Modrinth text and screenshot; Jörn pushes the tag `v0.3.0`. | |
+| 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. Version, changelog, README, Modrinth text and screenshot; Jörn pushes the tag `v0.3.0`. | ✅ |
 
 ## Sprint 14: Fabric
 
