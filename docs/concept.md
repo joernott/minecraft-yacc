@@ -131,6 +131,7 @@ How doors open (sprint 11):
   - A door with two hinges opens into two wings that meet in the middle. With an odd width, the middle block is split: each wing takes the half next to it, the half panels lie in the back half of their blocks. The left (or bottom) wing owns the split block; the other half is a copy that drops nothing, so splitting creates no items. When the door closes, the halves join again.
   - A door only opens if its open positions are free, and only closes if its closed positions are free; otherwise the player gets a message. The space it passes on its way is not checked (task 11.9): the corners of irregular and round doors pass the corners of the walls around them. Entities in the open panels are pushed out of them.
   - Redstone: a signal at any block of a closed door opens it. When the signal at its blocks (open or closed positions) ends, it closes again; the open door checks this every half second, since its closed positions are empty.
+  - Open blocks keep the texture of their closed position: every corner of an open panel takes its texture from the point it was at in the closed door (task 13.11), so a drawbridge of logs shows the bark when it is open, too.
   - The client draws the moving blocks with a block entity renderer, turned around the axis of their wing, for half a second; meanwhile their static models are hidden.
   - An open door cannot be turned in the dialog or extended; close it first.
 

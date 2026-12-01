@@ -167,3 +167,8 @@ Findings in my current test:
 - The text for the invert button is very long. Just "Block" and "Pass" are sufficient. Place that button left of the redstone button and change that buttons text to "Redstone inverts" , 
 - The checkmarks change the length of the text in the buttons. Instad of using them, just chage the button background color
 - There should be an additional button in the dialog that allows for configuring all connected filter blocks together
+
+## 2026-12-01 – Texture of moving doors
+
+I have tested the filter block in various versions. Everything looks fine. I just noticed one thing:
+The texture of the camouflage block changes when a door moves, e.g. with a drawbridge made of spruce logs: When it is closed, I see the side texture, when it is open, I see the top section. I would expect the texture to stay the same.

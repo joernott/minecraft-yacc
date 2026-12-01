@@ -24,9 +24,10 @@ public record TexturedFace(Face face, List<Uv> uvs, Side textureSide) {
      *     face, a side texture on a horizontal face (e.g. the end grain or the bark of a log)
      */
     public static TexturedFace of(Face face, int rotation, boolean alternate) {
-        Side projection = face.projection();
+        // Projected from the texture points, which are the positions except for moved blocks (open doors)
+        Side projection = face.textureProjection();
         List<double[]> raw = new ArrayList<>();
-        for (Vec3 p : face.positions()) {
+        for (Vec3 p : face.texturePositions()) {
             raw.add(projectRaw(p, projection));
         }
         // Faces reaching beyond the block (ridge tiles) are moved by whole blocks into the texture instead of being
