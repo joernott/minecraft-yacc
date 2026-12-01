@@ -6,6 +6,7 @@ import de.joernott.yacc.core.geometry.Face;
 import de.joernott.yacc.core.geometry.Shape;
 import de.joernott.yacc.core.geometry.Shapes;
 import de.joernott.yacc.core.geometry.Side;
+import de.joernott.yacc.core.geometry.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,9 +65,52 @@ public final class DoorShapes {
         };
         // The large faces show the skin, the narrow ones its edge
         Side large = wing.isHorizontal() ? Side.UP : Side.EAST;
-        List<Face> faces =
-                Shapes.boxFaces(panel, side -> side == large || side == large.opposite() ? SLOT : Face.edge(SLOT));
+        List<Face> faces = new ArrayList<>();
+        for (Face face :
+                Shapes.boxFaces(panel, side -> side == large || side == large.opposite() ? SLOT : Face.edge(SLOT))) {
+            // The texture stays where it was on the closed door, e.g. the bark of a log on a drawbridge (task 13.11)
+            faces.add(face.withTexture(point -> closedPoint(wing, point)));
+        }
         return new Shape(faces, List.of(panel), List.of());
+    }
+
+    /**
+     * The point of the closed door that a point of an open block was before the door opened: the point turned back
+     * around the axis of the wing. Whole blocks between the two don't matter for the texture.
+     */
+    static Vec3 closedPoint(Edge wing, Vec3 open) {
+        double h = THICKNESS / 2;
+        // Opening turns the inside of the door (seen from the axis) to the front (north): closing turns it back
+        return switch (wing) {
+            case LEFT -> {
+                double ax = 1 - h;
+                double az = 1 - h;
+                double dx = open.x() - ax;
+                double dz = open.z() - az;
+                yield new Vec3(ax + dz, open.y(), az - dx);
+            }
+            case RIGHT -> {
+                double ax = h;
+                double az = 1 - h;
+                double dx = open.x() - ax;
+                double dz = open.z() - az;
+                yield new Vec3(ax - dz, open.y(), az + dx);
+            }
+            case BOTTOM -> {
+                double ay = h;
+                double az = 1 - h;
+                double dy = open.y() - ay;
+                double dz = open.z() - az;
+                yield new Vec3(open.x(), ay - dz, az + dy);
+            }
+            case TOP -> {
+                double ay = 1 - h;
+                double az = 1 - h;
+                double dy = open.y() - ay;
+                double dz = open.z() - az;
+                yield new Vec3(open.x(), ay + dz, az - dy);
+            }
+        };
     }
 
     private static Box knuckle(Edge edge, double from, double to) {

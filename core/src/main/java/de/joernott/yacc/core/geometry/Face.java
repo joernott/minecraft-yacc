@@ -104,10 +104,34 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
         return vertices.stream().map(Vertex::position).toList();
     }
 
+    /** The points the corners take their texture from (usually their positions). */
+    public List<Vec3> texturePositions() {
+        return vertices.stream().map(Vertex::texture).toList();
+    }
+
+    /** The side along which the face is textured: the projection of its texture points. */
+    public Side textureProjection() {
+        List<Vertex> points =
+                vertices.stream().map(v -> new Vertex(v.texture())).toList();
+        return Side.projection(normalOf(points));
+    }
+
+    /** The face with texture points computed from the positions of its corners. */
+    public Face withTexture(java.util.function.UnaryOperator<Vec3> texture) {
+        return new Face(
+                vertices.stream()
+                        .map(v -> new Vertex(v.position(), texture.apply(v.position())))
+                        .toList(),
+                slot,
+                cull);
+    }
+
     /** The face after a quarter turn clockwise seen from above. */
     public Face rotateY() {
         return new Face(
-                vertices.stream().map(v -> new Vertex(v.position().rotateY())).toList(),
+                vertices.stream()
+                        .map(v -> new Vertex(v.position().rotateY(), v.texture().rotateY()))
+                        .toList(),
                 slot,
                 cull == null ? null : cull.rotateY());
     }
@@ -116,7 +140,9 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
     public Face mirrorY() {
         List<Vertex> mirrored = new ArrayList<>();
         for (int i = vertices.size() - 1; i >= 0; i--) {
-            mirrored.add(new Vertex(vertices.get(i).position().mirrorY()));
+            Vertex vertex = vertices.get(i);
+            mirrored.add(
+                    new Vertex(vertex.position().mirrorY(), vertex.texture().mirrorY()));
         }
         return new Face(mirrored, slot, cull == null ? null : cull.mirrorY());
     }
@@ -170,5 +196,23 @@ public record Face(List<Vertex> vertices, String slot, Side cull) {
     }
 
     /** A corner of a face. */
-    public record Vertex(Vec3 position) {}
+    /**
+     * A corner of a face.
+     *
+     * @param position where the corner is
+     * @param texture where the corner takes its texture from: usually its position, but the blocks of an open door
+     *     keep the texture of their closed position (task 13.11)
+     */
+    public record Vertex(Vec3 position, Vec3 texture) {
+        public Vertex {
+            Objects.requireNonNull(position);
+            if (texture == null) {
+                texture = position;
+            }
+        }
+
+        public Vertex(Vec3 position) {
+            this(position, position);
+        }
+    }
 }

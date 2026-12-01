@@ -690,3 +690,16 @@ sneak-use 30 -60 88
 wait 20
 screenshot filter-dialog
 close
+
+# Task 13.11: a drawbridge of spruce logs keeps the bark when it is open
+/setblock 36 -60 88 yacc:door_hinge[facing=north,hinge=bottom,bottom=true]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -60 88 yacc:door_extension[facing=north,bottom=true]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 36 -59 88 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -59 88 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/tp @s 39.5 -57.5 85.5 45 30
+wait 30
+screenshot drawbridge-closed
+/setblock 36 -60 89 minecraft:redstone_block
+wait 30
+screenshot drawbridge-open
+/setblock 36 -60 89 minecraft:air

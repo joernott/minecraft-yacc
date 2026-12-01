@@ -11,6 +11,7 @@ The filter block, and the first version on Modrinth and CurseForge.
 - Only the player who placed a filter block and operators can change its settings. With "All connected blocks", every change applies to all filter blocks connected to it.
 - Light passes a filter block like its skin block; inside it there is no suffocation overlay.
 - **Recipe**: one filter block per alloy in the stonecutter.
+- Doors: open doors keep the texture of the closed door (a drawbridge of logs shows the bark, not the end grain), and doors no longer flicker before they reach their open or closed position.
 
 ## 0.2.0
 
