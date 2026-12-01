@@ -104,6 +104,15 @@ public class FilterBlock extends CopycatBlock {
         super.neighborChanged(state, level, pos, neighbour, neighbourPos, moving);
     }
 
+    /**
+     * No faces between two filter blocks, like glass: the see-through wireframes of empty blocks would flicker where
+     * they meet (task 13.10).
+     */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, net.minecraft.core.Direction direction) {
+        return adjacent.getBlock() instanceof FilterBlock || super.skipRendering(state, adjacent, direction);
+    }
+
     /** Mobs never plan a path through the block: it is a trap or an obstacle for them. */
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {

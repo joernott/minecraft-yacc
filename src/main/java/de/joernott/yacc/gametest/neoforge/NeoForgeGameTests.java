@@ -377,6 +377,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void connectedBlocksTogether(GameTestHelper helper) {
+        FilterTests.connectedBlocksTogether(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void lightLikeTheSkin(GameTestHelper helper) {
         FilterTests.lightLikeTheSkin(helper);
     }

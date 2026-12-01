@@ -22,6 +22,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * where it was to where it is now. Meanwhile the static model is hidden ({@link DoorBlockEntity#getModelData}).
  */
 public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
+    /** How long the renderer keeps drawing a block after its swing, while the static model is built again. */
+    private static final int OVERLAP_TICKS = 2;
+
     @Override
     public void render(
             DoorBlockEntity entity,
@@ -35,10 +38,12 @@ public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
             return;
         }
         float time = (entity.getLevel().getGameTime() - swing.start() + partialTick) / DoorBlockEntity.SWING_TICKS;
-        if (time >= 1) {
+        // At the end the static model comes back, but only when its chunk is built again: until then the renderer
+        // keeps drawing the block in its place (task 13.10)
+        if (time >= 1 + (float) OVERLAP_TICKS / DoorBlockEntity.SWING_TICKS) {
             return;
         }
-        float progress = Math.max(0, time);
+        float progress = Math.min(1, Math.max(0, time));
         // Slow at the start and the end, like a door that is pushed
         float eased = progress * progress * (3 - 2 * progress);
         float angle = swing.angle() * (1 - eased);

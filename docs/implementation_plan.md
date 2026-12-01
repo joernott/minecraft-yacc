@@ -245,6 +245,7 @@ A task is done when
 | 13.6 | Redstone: inversion while powered. | ✅ |
 | 13.7 | No suffocation overlay inside the block; light like the skin block. | ✅ |
 | 13.8 | GameTests with cows, baby cows, zombies, baby zombies, villagers, arrows and items. Also pathfinding, redstone, owner, saving and light. Render check scene `filter-blocks`. | ✅ |
+| 13.10 | Findings of the test of sprints 12 and 13: door blocks moved by a door are hidden on the client until their data arrives, and the renderer draws them two ticks beyond the swing until the static model is rebuilt (no more flicker); no faces between filter blocks (the wireframes flickered); the filter settings are in the dialog of the block, with "Block"/"Pass" left of "Redstone inverts", two buttons per row, green buttons instead of check marks, and "All connected blocks". The render check can open dialogs (`sneak-use`, `close`); scene `filter-dialog`. | ✅ |
 | 13.9 | Release 0.3.0: switch on `publish.enabled`, set the CurseForge project ID, publish on Modrinth and CurseForge. Version, changelog, README, Modrinth text and screenshot; Jörn pushes the tag `v0.3.0`. | ✅ |
 
 ## Sprint 14: Fabric

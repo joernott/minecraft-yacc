@@ -682,3 +682,11 @@ wait 40
 wait 40
 /data get entity @s Pos
 /gamemode creative
+
+# Task 13.10: the dialog of a filter block with its settings next to the skin slot
+/tp @s 30.5 -59 86.5 0 40
+wait 20
+sneak-use 30 -60 88
+wait 20
+screenshot filter-dialog
+close

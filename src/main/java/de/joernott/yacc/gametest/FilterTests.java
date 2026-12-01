@@ -148,6 +148,42 @@ public final class FilterTests {
         helper.succeed();
     }
 
+    /** Task 13.10: one change can apply to all connected filter blocks, but only those the player may change. */
+    public static void connectedBlocksTogether(GameTestHelper helper) {
+        filter(helper, FilterSettings.DEFAULT);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player stranger = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos[] connected = {FILTER.east(), FILTER.east().above(), FILTER.west()};
+        for (BlockPos pos : connected) {
+            helper.setBlock(pos, YaccBlocks.FILTER_BLOCK.get());
+        }
+        BlockPos strangers = FILTER.west(2);
+        helper.setBlock(strangers, YaccBlocks.FILTER_BLOCK.get());
+        ((FilterBlockEntity) helper.getBlockEntity(strangers)).setOwner(stranger);
+        BlockPos apart = FILTER.east(3);
+        helper.setBlock(apart, YaccBlocks.FILTER_BLOCK.get());
+        FilterSettings settings = FilterSettings.DEFAULT.withMode(Mode.PASS).toggled(Kind.ITEM);
+        // Only this block
+        de.joernott.yacc.filter.SetFilterPayload.apply(helper.getLevel(), helper.absolutePos(FILTER), settings, false, player);
+        helper.assertTrue(
+                ((FilterBlockEntity) helper.getBlockEntity(FILTER.east())).settings().equals(FilterSettings.DEFAULT),
+                "A connected block changed without the switch");
+        int changed = de.joernott.yacc.filter.SetFilterPayload.apply(
+                helper.getLevel(), helper.absolutePos(FILTER), settings, true, player);
+        helper.assertTrue(changed == 4, "Changed " + changed + " blocks instead of 4");
+        for (BlockPos pos : connected) {
+            helper.assertTrue(
+                    ((FilterBlockEntity) helper.getBlockEntity(pos)).settings().equals(settings), "Not changed: " + pos);
+        }
+        helper.assertTrue(
+                ((FilterBlockEntity) helper.getBlockEntity(strangers)).settings().equals(FilterSettings.DEFAULT),
+                "The block of another player changed");
+        helper.assertTrue(
+                ((FilterBlockEntity) helper.getBlockEntity(apart)).settings().equals(FilterSettings.DEFAULT),
+                "A block that is not connected changed");
+        helper.succeed();
+    }
+
     /** A skin on the filter block: light passes like through the skin (task 13.7). */
     public static void lightLikeTheSkin(GameTestHelper helper) {
         FilterBlockEntity entity = filter(helper, FilterSettings.DEFAULT);

@@ -26,12 +26,21 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private final List<Button> rotateButtons = new ArrayList<>();
     private final List<Button> textureButtons = new ArrayList<>();
     private Button facingButton;
-    private Button filterButton;
+    /** The filter settings, next to the skin slot of filter blocks (task 13.10). */
+    private final FilterPanel filterPanel;
 
     public CopycatScreen(CopycatMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
         imageHeight = 196;
+        if (menu.entity() instanceof de.joernott.yacc.blockentity.FilterBlockEntity filter
+                && net.minecraft.client.Minecraft.getInstance().player != null) {
+            filterPanel = new FilterPanel(filter, filter.mayEdit(net.minecraft.client.Minecraft.getInstance().player));
+            imageWidth = 176 + 8 + FilterPanel.WIDTH + 6;
+            imageHeight = Math.max(imageHeight, FilterPanel.HEIGHT + 12);
+        } else {
+            filterPanel = null;
+        }
         inventoryLabelY = CopycatMenu.INVENTORY_Y - 11;
     }
 
@@ -41,12 +50,12 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         rotateButtons.clear();
         textureButtons.clear();
         facingButton = addRenderableWidget(Button.builder(Component.empty(), b -> click(CopycatMenu.BUTTON_ROTATE_BLOCK))
-                .bounds(leftPos + imageWidth - 82, topPos + 4, 76, 14)
+                .bounds(leftPos + 176 - 82, topPos + 4, 76, 14)
                 .tooltip(Tooltip.create(Component.translatable("yacc.dialog.facing.tooltip")))
                 .build());
-        filterButton = addRenderableWidget(Button.builder(Component.translatable("yacc.filter.open"), b -> openFilter())
-                .bounds(leftPos + imageWidth - 82, topPos + 4, 76, 14)
-                .build());
+        if (filterPanel != null) {
+            filterPanel.init(this::addRenderableWidget, font, leftPos + 176 + 8, topPos + 6);
+        }
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = leftPos + 88 - (spacing * slots.size()) / 2;
@@ -66,15 +75,26 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
     }
 
-    /** The settings of a filter block have a screen of their own (task 13.5). */
-    private void openFilter() {
-        if (minecraft != null
-                && minecraft.player != null
-                && menu.entity() instanceof de.joernott.yacc.blockentity.FilterBlockEntity filter) {
-            boolean editable = filter.mayEdit(minecraft.player);
-            minecraft.player.closeContainer();
-            minecraft.setScreen(new FilterScreen(filter, editable));
+    /** While the entity list of a filter has the focus, keys go to it (E would close the dialog). */
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (filterPanel != null) {
+            if (filterPanel.keyPressed(key)) {
+                return true;
+            }
+            if (key != 256 && getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused()) {
+                return box.keyPressed(key, scanCode, modifiers) || box.canConsumeInput();
+            }
         }
+        return super.keyPressed(key, scanCode, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        if (filterPanel != null) {
+            filterPanel.close();
+        }
+        super.removed();
     }
 
     private void click(int button) {
@@ -97,7 +117,6 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
         BlockState state = entity.getBlockState();
         facingButton.visible = state.hasProperty(HorizontalDirectionalBlock.FACING);
-        filterButton.visible = entity instanceof de.joernott.yacc.blockentity.FilterBlockEntity;
         if (facingButton.visible) {
             facingButton.setMessage(Component.translatable(
                     "yacc.dialog.facing",
@@ -138,6 +157,9 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
+        if (filterPanel != null) {
+            filterPanel.renderLabels(graphics, font, leftPos, topPos);
+        }
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = 88 - (spacing * slots.size()) / 2;
