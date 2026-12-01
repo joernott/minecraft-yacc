@@ -2,6 +2,7 @@ package de.joernott.yacc.gametest;
 
 import de.joernott.yacc.block.DoorBlock;
 import de.joernott.yacc.block.DoorEdgeState;
+import de.joernott.yacc.block.DoorKnucklesState;
 import de.joernott.yacc.block.DoorHingeBlock;
 import de.joernott.yacc.block.DoorPartState;
 import de.joernott.yacc.blockentity.CopycatBlockEntity;
@@ -57,6 +58,35 @@ public final class DoorTests {
         helper.assertTrue(door.structure().cells().size() == 3, "The door has " + door.structure().cells());
         helper.assertTrue(door.structure().canOpen(DoorWorld.maxSize()), "The door cannot open");
         helper.succeed();
+    }
+
+    /** Task 13.14: extensions in one line with the hinge along the axis show the knuckles, the others don't. */
+    public static void extensionsInLineWithTheHingeShowItsKnuckles(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        BlockPos hinge = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        place(helper, extension(), hinge, Direction.UP);
+        place(helper, extension(), hinge.above(), Direction.UP);
+        place(helper, extension(), hinge, Direction.EAST);
+        helper.assertTrue(
+                knuckles(helper, hinge.above()) == DoorKnucklesState.RIGHT,
+                "No knuckles above the hinge: " + helper.getBlockState(hinge.above()));
+        helper.assertTrue(
+                knuckles(helper, hinge.above(2)) == DoorKnucklesState.RIGHT,
+                "No knuckles two blocks above the hinge: " + helper.getBlockState(hinge.above(2)));
+        helper.assertTrue(
+                knuckles(helper, hinge.east()) == DoorKnucklesState.NONE,
+                "Knuckles beside the hinge: " + helper.getBlockState(hinge.east()));
+        // Without the hinge, the line has no knuckles any more
+        helper.setBlock(hinge, Blocks.AIR);
+        helper.assertTrue(
+                knuckles(helper, hinge.above(2)) == DoorKnucklesState.NONE,
+                "Knuckles without a hinge: " + helper.getBlockState(hinge.above(2)));
+        helper.succeed();
+    }
+
+    private static DoorKnucklesState knuckles(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(DoorBlock.KNUCKLES);
     }
 
     /** Task 11.8: an extension placed against the floor joins the door block next to it. */

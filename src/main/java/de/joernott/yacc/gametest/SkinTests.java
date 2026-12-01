@@ -90,6 +90,39 @@ public final class SkinTests {
         helper.succeed();
     }
 
+    /**
+     * Task 13.12: a block hides the faces behind it only while all its skins are opaque and none glows; the state
+     * shows it, because Minecraft remembers hidden faces per pair of states.
+     */
+    public static void clearSkinsHideNothing(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, de.joernott.yacc.content.YaccBlocks.ROOF.get());
+        CopycatBlockEntity roof = (CopycatBlockEntity) helper.getBlockEntity(pos);
+        helper.assertTrue(clear(helper, pos), "An empty roof hides the faces behind it");
+        java.util.function.Consumer<net.minecraft.world.item.Item> skin = item -> {
+            for (var slot : roof.slots()) {
+                roof.setSkin(slot.id(), Skin.EMPTY.withItem(new ItemStack(item)));
+            }
+        };
+        skin.accept(Items.STONE);
+        helper.assertFalse(clear(helper, pos), "A stone roof is clear");
+        helper.assertFalse(
+                helper.getBlockState(pos).getOcclusionShape(helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
+                "A stone roof hides nothing");
+        skin.accept(Items.GLASS);
+        helper.assertTrue(clear(helper, pos), "A glass roof hides the faces behind it");
+        helper.assertTrue(
+                helper.getBlockState(pos).getOcclusionShape(helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
+                "A glass roof hides faces");
+        skin.accept(Items.GLOWSTONE);
+        helper.assertTrue(clear(helper, pos), "A glowing roof keeps its light inside");
+        helper.succeed();
+    }
+
+    private static boolean clear(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(de.joernott.yacc.block.CopycatBlock.CLEAR);
+    }
+
     public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
         CopycatBlockEntity cube = placeCube(helper);
         cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.BRICKS)));

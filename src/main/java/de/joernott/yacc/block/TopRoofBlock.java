@@ -101,6 +101,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(HALF, WATERLOGGED, RAISED);
         SLOPES.values().forEach(builder::add);
         LOW_CORNERS.values().forEach(builder::add);

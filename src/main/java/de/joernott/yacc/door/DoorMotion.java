@@ -454,7 +454,7 @@ public final class DoorMotion {
             for (BlockPos check : List.of(pos, pos.above())) {
                 BlockState state = level.getBlockState(check);
                 if (DoorWorld.doorBlock(state) != null) {
-                    BlockState updated = DoorBlock.withBottom(level, check, state);
+                    BlockState updated = DoorBlock.withLayout(level, check, state);
                     if (updated != state) {
                         level.setBlock(check, updated, Block.UPDATE_CLIENTS);
                     }

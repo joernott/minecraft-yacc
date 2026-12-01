@@ -37,7 +37,8 @@ public class FilterBlock extends CopycatBlock {
 
     private static final String SLOT = "skin";
     private static final List<SkinSlot> SLOTS = List.of(SkinSlot.normal(SLOT));
-    private static final Shape SHAPE = new Shape(Shapes.boxFaces(Box.FULL, side -> SLOT), List.of(Box.FULL), List.of());
+    private static final Shape SHAPE =
+            new Shape(Shapes.boxFaces(Box.FULL, side -> SLOT), List.of(Box.FULL), List.of(Box.FULL));
 
     public FilterBlock(Properties properties) {
         super(properties);
@@ -46,6 +47,7 @@ public class FilterBlock extends CopycatBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(POWERED);
     }
 
@@ -97,11 +99,84 @@ public class FilterBlock extends CopycatBlock {
     @Override
     protected void neighborChanged(
             BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean moving) {
-        boolean powered = level.hasNeighborSignal(pos);
-        if (powered != state.getValue(POWERED)) {
-            level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+        if (!level.isClientSide) {
+            updatePower(level, pos);
         }
         super.neighborChanged(state, level, pos, neighbour, neighbourPos, moving);
+    }
+
+    /** A new filter block joins the redstone signal of the filter blocks it touches (task 13.13). */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
+        super.onPlace(state, level, pos, oldState, moving);
+        if (!level.isClientSide && !oldState.is(this)) {
+            updatePower(level, pos);
+        }
+    }
+
+    /** Without this block, the filter blocks it connected may lose the signal it passed on (task 13.13). */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        super.onRemove(state, level, pos, newState, moving);
+        if (!level.isClientSide && !state.is(newState.getBlock())) {
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if (level.getBlockState(next).getBlock() instanceof FilterBlock) {
+                    updatePower(level, next);
+                }
+            }
+        }
+    }
+
+    /**
+     * A redstone signal at one filter block reaches all filter blocks connected to it (task 13.13): they are powered
+     * together, so that a wall of filter blocks switches as a whole.
+     */
+    public static void updatePower(Level level, BlockPos pos) {
+        java.util.Set<BlockPos> group = connected(level, pos);
+        boolean powered = false;
+        for (BlockPos member : group) {
+            if (level.hasNeighborSignal(member)) {
+                powered = true;
+                break;
+            }
+        }
+        for (BlockPos member : group) {
+            BlockState state = level.getBlockState(member);
+            if (state.getValue(POWERED) != powered) {
+                level.setBlock(member, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    /** The most filter blocks that are connected to each other (settings and redstone). */
+    public static final int MAX_CONNECTED = 4096;
+
+    /**
+     * The positions of the filter block at {@code pos} and of all filter blocks connected to it, sharing a face
+     * directly or through others, up to {@link #MAX_CONNECTED}. Empty if there is no filter block at {@code pos}.
+     */
+    public static java.util.Set<BlockPos> connected(Level level, BlockPos pos) {
+        java.util.Set<BlockPos> found = new java.util.LinkedHashSet<>();
+        if (!(level.getBlockState(pos).getBlock() instanceof FilterBlock)) {
+            return found;
+        }
+        found.add(pos.immutable());
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(found);
+        while (!queue.isEmpty() && found.size() < MAX_CONNECTED) {
+            BlockPos current = queue.removeFirst();
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+                BlockPos next = current.relative(direction);
+                if (!found.contains(next)
+                        && level.isLoaded(next)
+                        && level.getBlockState(next).getBlock() instanceof FilterBlock
+                        && found.size() < MAX_CONNECTED) {
+                    found.add(next);
+                    queue.addLast(next);
+                }
+            }
+        }
+        return found;
     }
 
     /**

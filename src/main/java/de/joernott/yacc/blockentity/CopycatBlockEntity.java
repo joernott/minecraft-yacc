@@ -97,6 +97,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         setChanged();
         if (level != null) {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
+            updateClear();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             if (level.isClientSide) {
                 Platform.INSTANCE.refreshModel(this);
@@ -109,6 +110,38 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         super.onLoad();
         if (level != null) {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
+            checkClear();
+        }
+    }
+
+    /**
+     * Sets {@link CopycatBlock#CLEAR} on the next tick if it doesn't match the skins: blocks from older versions, and
+     * blocks whose skins came with {@code /setblock}. Not at once, because chunks are loading.
+     */
+    private void checkClear() {
+        if (level != null
+                && !level.isClientSide
+                && getBlockState().hasProperty(CopycatBlock.CLEAR)
+                && clear() != getBlockState().getValue(CopycatBlock.CLEAR)) {
+            level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        }
+    }
+
+    /** True if the block with its skins hides nothing behind it ({@link CopycatBlock#CLEAR}). */
+    public boolean clear() {
+        return !(getBlockState().getBlock() instanceof CopycatBlock block) || block.isClear(skins(), skinLight());
+    }
+
+    /** Sets {@link CopycatBlock#CLEAR} from the skins (server only); the clients get the new state. */
+    public void updateClear() {
+        BlockState state = getBlockState();
+        if (level == null || level.isClientSide || !state.hasProperty(CopycatBlock.CLEAR)) {
+            return;
+        }
+        boolean clear = clear();
+        if (state.getValue(CopycatBlock.CLEAR) != clear) {
+            // Without shape updates: the shapes of the neighbours don't depend on it, and doors move blocks with it
+            level.setBlock(worldPosition, state.setValue(CopycatBlock.CLEAR, clear), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 
@@ -131,6 +164,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         if (level != null && level.isClientSide) {
             Platform.INSTANCE.refreshModel(this);
         }
+        checkClear();
     }
 
     @Override

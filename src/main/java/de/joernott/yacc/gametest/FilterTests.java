@@ -56,6 +56,35 @@ public final class FilterTests {
         return zombie;
     }
 
+    /** Task 13.13: a redstone signal at one filter block reaches all filter blocks connected to it. */
+    public static void redstoneReachesConnectedFilterBlocks(GameTestHelper helper) {
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(FILTER.east(i), YaccBlocks.FILTER_BLOCK.get());
+        }
+        helper.setBlock(FILTER.west(), Blocks.REDSTONE_BLOCK);
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(
+                    helper.getBlockState(FILTER.east(i)).getValue(FilterBlock.POWERED),
+                    "Filter block " + i + " is not powered");
+        }
+        // The block in the middle connected the last one to the signal
+        helper.setBlock(FILTER.east(), Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(FILTER).getValue(FilterBlock.POWERED), "The first block lost the signal");
+        helper.assertFalse(
+                helper.getBlockState(FILTER.east(2)).getValue(FilterBlock.POWERED), "The last block is still powered");
+        // A new block between them connects them again
+        helper.setBlock(FILTER.east(), YaccBlocks.FILTER_BLOCK.get());
+        helper.assertTrue(
+                helper.getBlockState(FILTER.east(2)).getValue(FilterBlock.POWERED), "The last block is not powered");
+        helper.setBlock(FILTER.west(), Blocks.AIR);
+        for (int i = 0; i < 3; i++) {
+            helper.assertFalse(
+                    helper.getBlockState(FILTER.east(i)).getValue(FilterBlock.POWERED),
+                    "Filter block " + i + " is still powered");
+        }
+        helper.succeed();
+    }
+
     /** Only baby cows pass: entity list cow, age child, mode pass. */
     public static void onlyBabyCowsPass(GameTestHelper helper) {
         filter(helper, FilterSettings.DEFAULT

@@ -126,9 +126,31 @@ public final class RoofTests {
         helper.succeed();
     }
 
+    /**
+     * Task 13.12: glowstone on the underside of a roof lights the space below it. The roof kept the light inside, and
+     * only light around its sides reached the ground, two levels darker.
+     */
+    public static void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
+        BlockPos roof = new BlockPos(2, 4, 2);
+        helper.setBlock(roof, YaccBlocks.ROOF.get());
+        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(roof);
+        for (var slot : entity.slots()) {
+            var item = slot.id().equals("bottom")
+                    ? net.minecraft.world.item.Items.GLOWSTONE
+                    : net.minecraft.world.item.Items.STONE;
+            entity.setSkin(slot.id(), de.joernott.yacc.skin.Skin.EMPTY.withItem(new net.minecraft.world.item.ItemStack(item)));
+        }
+        BlockPos below = helper.absolutePos(roof.below(2));
+        helper.succeedWhen(() -> {
+            int light = helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, below);
+            helper.assertTrue(light >= 13, "Light two blocks below the glowing roof: " + light);
+        });
+    }
+
     public static void lightFallsThroughTheWindow(GameTestHelper helper) {
         helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
-        helper.setBlock(CENTER.east(), state(Direction.NORTH, Half.BOTTOM));
+        // A roof with opaque skins (task 13.12: empty slots are see-through and let light through)
+        helper.setBlock(CENTER.east(), state(Direction.NORTH, Half.BOTTOM).setValue(de.joernott.yacc.block.CopycatBlock.CLEAR, false));
         BlockPos window = helper.absolutePos(CENTER);
         BlockPos roof = helper.absolutePos(CENTER.east());
         var level = helper.getLevel();
