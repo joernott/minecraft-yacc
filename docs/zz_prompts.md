@@ -172,3 +172,14 @@ Findings in my current test:
 
 I have tested the filter block in various versions. Everything looks fine. I just noticed one thing:
 The texture of the camouflage block changes when a door moves, e.g. with a drawbridge made of spruce logs: When it is closed, I see the side texture, when it is open, I see the top section. I would expect the texture to stay the same.
+
+## 2026-12-01 – Findings: see-through roofs, filter flicker, redstone, hinges, nuggets, alloys, light
+
+I have been running more tests and found a few issues:
+- When looking through the root, the roof top, the shingled roof, the shingled roof top, the steep roof lower half, the steep top roof, the shingled steep roof lower half, the shingled steep top roof, the wide roof upper half, the shingled wide roof lower half, the shingled wide roof upper half and the shingled wide roof top, I see through the block below the roof block and see a off white square there, not the top of the dirt block that is 2 blocks below the roof. My expectation is to see the top of the block below, like with glass. The roof window, top roof, upper steep roof, upper shingled steep roof, lower wide roof and wide roof top are not affected.
+- There is still some texture flickering on the side and bottom of the filter block
+- When one filter block gets a redstone signal, connected blocks should get it, too
+- At the moment, only the hinge gets some visible hinge blocks. All extensions in a line with a hinge should get it.
+- The copper nugget should have the shape of the gold nugget instead of a copper coin
+- The alloy blocks should look more like the create andesite alloy
+- Putting glowstone on the underside of a roof does not emit any light

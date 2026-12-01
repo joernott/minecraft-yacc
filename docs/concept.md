@@ -33,7 +33,7 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
   - The exception is light: a yacc block emits the light level of its brightest skin. This can be turned off in the configuration.
   - When a yacc block is broken, it drops itself and all its skin items.
   - Ctrl + pick block in creative mode keeps the skins on the picked item.
-  - An empty slot shows a see-through wireframe of metal scaffolding, like the copycats of Create. An empty block still hides the faces of its neighbours like a skinned block, because Minecraft decides this per block state and not per skin.
+  - An empty slot shows a see-through wireframe of metal scaffolding, like the copycats of Create. A block hides the faces of its neighbours and blocks light by its shape only while all its skins are opaque and none glows; otherwise it is *clear*, like glass (block state `clear`, task 13.12). Minecraft remembers hidden faces per pair of block states, not per position, so this must be part of the state. Faces of a yacc block against the full face of an opaque neighbour are never drawn, so they don't flicker.
 
 ## Roof blocks
 

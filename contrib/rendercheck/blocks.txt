@@ -703,3 +703,41 @@ screenshot drawbridge-closed
 wait 30
 screenshot drawbridge-open
 /setblock 36 -60 89 minecraft:air
+
+# Task 13.12: through glass roofs, the top of the block below is seen; a stone roof in the same state comes first, so
+# that Minecraft remembers the faces it hides. An empty filter block next to stone shows no flickering faces.
+/setblock 20 -60 82 minecraft:stone_bricks
+/setblock 20 -59 82 yacc:roof[facing=south]{skins:{slope:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}}}
+/setblock 22 -60 82 minecraft:stone_bricks
+/setblock 22 -59 82 yacc:roof[facing=south]{skins:{slope:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b}}}
+/setblock 23 -60 82 minecraft:stone_bricks
+/setblock 23 -59 82 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:glass",count:1},rotation:0,alternate:0b}}}
+/setblock 25 -60 82 yacc:filter_block
+/setblock 26 -60 82 minecraft:stone_bricks
+/setblock 25 -60 81 minecraft:stone_bricks
+wait 20
+/tp @s 22.5 -57 79.5 0 45
+wait 40
+screenshot glass-roofs
+
+# Task 13.12: glowstone on the underside of a roof lights the ground below it, at night
+/fill 29 -60 82 29 -58 82 minecraft:stone_bricks
+/setblock 30 -58 82 yacc:roof[facing=south]{skins:{slope:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:glowstone",count:1},rotation:0,alternate:0b}}}
+/time set midnight
+wait 60
+/tp @s 30.5 -59 78.5 0 15
+wait 40
+screenshot glowing-roof
+/time set noon
+
+# Task 13.14: extensions in one line with a hinge show the knuckles; the hinge is placed last, like a player would
+/fill 18 -60 86 18 -58 86 minecraft:stone_bricks
+/setblock 19 -59 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 19 -58 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 20 -60 86 yacc:door_extension[facing=north,bottom=true]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 20 -59 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 19 -60 86 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+wait 20
+/tp @s 19.5 -58.5 83 0 15
+wait 40
+screenshot door-knuckles

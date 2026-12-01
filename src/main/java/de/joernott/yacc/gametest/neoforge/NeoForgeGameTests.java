@@ -152,6 +152,11 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
+        RoofTests.aGlowingUndersideLightsTheSpaceBelow(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void lightFallsThroughTheWindow(GameTestHelper helper) {
         RoofTests.lightFallsThroughTheWindow(helper);
     }
@@ -269,6 +274,21 @@ public class NeoForgeGameTests {
     @GameTest(template = "empty")
     public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
         SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void clearSkinsHideNothing(GameTestHelper helper) {
+        SkinTests.clearSkinsHideNothing(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void extensionsInLineWithTheHingeShowItsKnuckles(GameTestHelper helper) {
+        DoorTests.extensionsInLineWithTheHingeShowItsKnuckles(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void redstoneReachesConnectedFilterBlocks(GameTestHelper helper) {
+        FilterTests.redstoneReachesConnectedFilterBlocks(helper);
     }
 
     @GameTest(template = "empty")

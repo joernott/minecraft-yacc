@@ -10,7 +10,14 @@ import de.joernott.yacc.skin.SkinActions;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import de.joernott.yacc.skin.Skin;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -40,8 +47,39 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     private final Map<BlockState, VoxelShape> voxelShapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> occlusionShapes = new ConcurrentHashMap<>();
 
+    /**
+     * True if the block hides nothing behind it: a skin slot is empty (the wireframe), a skin is see-through like
+     * glass, or a skin glows (task 13.12). Minecraft remembers which faces a block hides per pair of block states, not
+     * per position, so the skins must show in the state: otherwise a glass roof hides the top of the block below it
+     * and a stone roof does not, depending on which one Minecraft saw first. Clear blocks hide no faces of their
+     * neighbours and let light through, so that a glowing skin lights all sides of the block.
+     */
+    public static final BooleanProperty CLEAR = BooleanProperty.create("clear");
+
     protected CopycatBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CLEAR);
+    }
+
+    /**
+     * True if a block with these skins hides nothing behind it ({@link #CLEAR}).
+     *
+     * @param light the light of the skins
+     */
+    public boolean isClear(Map<String, Skin> skins, int light) {
+        for (SkinSlot slot : slots()) {
+            Skin skin = skins.get(slot.id());
+            BlockState skinState = skin == null ? null : skin.blockState();
+            if (skinState == null || !skinState.canOcclude()) {
+                return true;
+            }
+        }
+        // Light leaves full blocks on all sides anyway
+        return light > 0 && !isFullCube();
     }
 
     /** The skin slots of the block, in the order of the dialog. */
@@ -139,7 +177,33 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+        if (state.getValue(CLEAR)) {
+            return net.minecraft.world.phys.shapes.Shapes.empty();
+        }
         return occlusionShapes.computeIfAbsent(state, s -> toVoxelShape(shape(s).occlusion()));
+    }
+
+    /**
+     * Faces against the full face of an opaque neighbour are not drawn. Minecraft draws all faces of blocks that hide
+     * nothing themselves (clear blocks, doors, filters); faces in the same plane as the face of the neighbour would
+     * flicker (task 13.12).
+     */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
+        if (adjacent.canOcclude()
+                && Block.isFaceFull(
+                        adjacent.getOcclusionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), direction.getOpposite())) {
+            return true;
+        }
+        return super.skipRendering(state, adjacent, direction);
+    }
+
+    /** Sets {@link #CLEAR} of blocks from older versions, whose state does not show their skins yet. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
+            entity.updateClear();
+        }
     }
 
     @Override

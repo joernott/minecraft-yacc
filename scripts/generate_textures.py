@@ -95,48 +95,68 @@ def wrench():
     return from_map(rows, {".": None, "o": rgb("#9a9a9a"), "x": rgb("#d0d0d0"), "c": rgb("#c26a3d")})
 
 
-def ingot(light, mid, dark):
+def ingot(highlight, light, mid, dark, outline, speck_light, speck_dark):
+    """An alloy (task 13.15): a thick bar seen from above at an angle, its top lighter than its front and its end
+    shaded, made of mottled stone like an alloy of crushed stone and metal."""
     rows = [
         "................",
         "................",
         "................",
         "................",
-        "......llllll....",
-        ".....lmmmmmmd...",
-        "....lmmmmmmmd...",
-        "...lmmmmmmmdd...",
-        "..lmmmmmmmdd....",
-        "..ldddddddd.....",
-        "...dddddddd.....",
-        "................",
-        "................",
+        ".....oooooooooo.",
+        "....ohhhllllllo.",
+        "...ohllllllllldo",
+        "..ohlllllllllddo",
+        ".ommmmmmmmmmmddo",
+        ".ommmmmmmmmmmddo",
+        ".ommmmmmmmmmmdo.",
+        ".odddddddddddo..",
+        "..oooooooooooo..",
         "................",
         "................",
         "................",
     ]
-    return from_map(rows, {".": None, "l": rgb(light), "m": rgb(mid), "d": rgb(dark)})
+    palette = {".": None, "o": rgb(outline), "h": rgb(highlight), "l": rgb(light), "m": rgb(mid), "d": rgb(dark)}
+    pixels = from_map(rows, palette)
+    # Specks of the stone in the metal: a fixed pattern, lighter on the dark parts and darker on the light ones
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c in "lm" and (x * 5 + y * 3) % 7 == 0:
+                pixels[y][x] = rgb(speck_dark)
+            elif c in "md" and (x * 3 + y * 5) % 8 == 1:
+                pixels[y][x] = rgb(speck_light)
+    return pixels
 
 
 def nugget():
+    """A copper nugget shaped like the nuggets of Minecraft (task 13.15): a lump with a smaller lump on top."""
     rows = [
         "................",
         "................",
         "................",
         "................",
         "................",
-        "......lll.......",
-        ".....lmmmd......",
-        "....lmmmmmd.....",
-        "....lmmmmmd.....",
-        ".....dmmmd......",
-        "......ddd.......",
-        "................",
-        "................",
-        "................",
-        "................",
+        ".........ooo....",
+        "........ohlmo...",
+        ".....ooooldmo...",
+        "....ohhlmoddo...",
+        "...ohlmmmmooo...",
+        "...olmmmmmmdo...",
+        "...olmmmmmddo...",
+        "....odmmmddo....",
+        ".....oddddo.....",
+        "......oooo......",
         "................",
     ]
-    return from_map(rows, {".": None, "l": rgb("#f3a27b"), "m": rgb("#c26a3d"), "d": rgb("#7d3a1e")})
+    palette = {
+        ".": None,
+        "o": rgb("#5a2a14"),
+        "h": rgb("#ffc9a8"),
+        "l": rgb("#f3a27b"),
+        "m": rgb("#c26a3d"),
+        "d": rgb("#8f4524"),
+    }
+    return from_map(rows, palette)
 
 
 def logo():
@@ -178,8 +198,14 @@ def logo():
 def main():
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
-    png(TEXTURES / "item/granite_alloy.png", ingot("#d9a08a", "#a8705c", "#6e4436"))
-    png(TEXTURES / "item/stone_alloy.png", ingot("#d6d6d6", "#a0a0a0", "#646464"))
+    png(
+        TEXTURES / "item/granite_alloy.png",
+        ingot("#f0c4b0", "#d9a08a", "#b37a64", "#8a5442", "#4a2a20", "#e8b8a2", "#7a4636"),
+    )
+    png(
+        TEXTURES / "item/stone_alloy.png",
+        ingot("#e8ece8", "#c4c8c4", "#a0a4a0", "#787c78", "#3a3c3a", "#bcc0bc", "#686c68"),
+    )
     png(TEXTURES / "item/copper_nugget.png", nugget())
     icon = logo()
     png(ROOT / "src/main/resources/assets/yacc/icon.png", icon)

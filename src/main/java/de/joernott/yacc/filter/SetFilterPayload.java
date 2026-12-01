@@ -34,9 +34,6 @@ public record SetFilterPayload(BlockPos pos, CompoundTag settings, boolean conne
             SetFilterPayload::connected,
             SetFilterPayload::new);
 
-    /** The most filter blocks one change reaches. */
-    public static final int MAX_CONNECTED = 4096;
-
     /** The furthest a player may be from the block to change it, squared (as for menus). */
     private static final double MAX_DISTANCE_SQUARED = 64;
 
@@ -79,21 +76,12 @@ public record SetFilterPayload(BlockPos pos, CompoundTag settings, boolean conne
             return 1;
         }
         int changed = 1;
-        java.util.Set<BlockPos> seen = new java.util.HashSet<>(java.util.List.of(pos));
-        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(java.util.List.of(pos));
-        while (!queue.isEmpty() && seen.size() < MAX_CONNECTED) {
-            BlockPos current = queue.removeFirst();
-            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
-                BlockPos next = current.relative(direction);
-                if (seen.add(next)
-                        && level.isLoaded(next)
-                        && level.getBlockEntity(next) instanceof FilterBlockEntity other) {
-                    queue.addLast(next);
-                    if (other.mayEdit(player)) {
-                        other.setSettings(settings);
-                        changed++;
-                    }
-                }
+        for (BlockPos other : de.joernott.yacc.block.FilterBlock.connected(level, pos)) {
+            if (!other.equals(pos)
+                    && level.getBlockEntity(other) instanceof FilterBlockEntity entity
+                    && entity.mayEdit(player)) {
+                entity.setSettings(settings);
+                changed++;
             }
         }
         return changed;
