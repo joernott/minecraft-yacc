@@ -18,6 +18,11 @@ public class DoorBlockEntity extends CopycatBlockEntity {
     public static final int SWING_TICKS = 10;
 
     private Swing swing;
+    /**
+     * False on the client until the data of the block has arrived: a block that a door moved there is drawn only
+     * then, so that it does not flash at its new place before it starts to swing (task 13.10).
+     */
+    private boolean received;
 
     /**
      * A swing that ends at the current position of the block.
@@ -52,7 +57,10 @@ public class DoorBlockEntity extends CopycatBlockEntity {
                     tag.getLong("start"));
         }
 
-        /** The game time when the swing ends. */
+        /**
+         * The game time when the swing ends. The renderer keeps drawing the block a little longer, until the static
+         * model is built again.
+         */
         public long end() {
             return start + SWING_TICKS;
         }
@@ -89,6 +97,7 @@ public class DoorBlockEntity extends CopycatBlockEntity {
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        received = true;
         if (tag.contains("swing")) {
             swing = Swing.load(tag.getCompound("swing"));
             if (level != null && level.isClientSide) {
@@ -101,7 +110,7 @@ public class DoorBlockEntity extends CopycatBlockEntity {
     //? if neoforge {
     @Override
     public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
-        return modelData(swinging());
+        return modelData(swinging() || (level != null && level.isClientSide && !received));
     }
     //?}
 }

@@ -188,7 +188,8 @@ How the mod implements this (sprint 13):
   - Kinds: players are `player`; `Enemy` mobs are `hostile`, `NeutralMob`s `neutral` (an enderman is both); projectiles, item entities and vehicles (boats, minecarts) have their kind; all other living entities (animals, villagers, golems) are `friendly`. Living entities are a `child` or an `adult`; other entities have no age and never match an age.
   - The entity list is one text field: entries with a namespace or that name a Minecraft entity type (`cow`) are entity types, the others player names (compared without case).
   - The settings are part of the block entity and go to every client, which predicts the movement of its player with them.
-  - The settings have a screen of their own, opened with the button "Filter…" in the dialog of the block. Players who may not change them see them read-only; the server checks again.
+  - The settings are in the dialog of the block, next to its skin slot (task 13.10): "Block" or "Pass", "Redstone inverts", the entity list, kinds and ages (two buttons per row, green when selected), and "All connected blocks", which applies every change to all filter blocks connected to this one (sharing a face) that the player may change. Every change is saved at once, the entity list when the dialog closes or Enter is pressed. Players who may not change the settings see them read-only; the server checks again.
+  - Two filter blocks next to each other draw no faces between them, like glass.
   - A redstone signal sets the property `powered`; with "redstone inverts the filter", the block does the opposite while it is powered.
   - Light: the block passes light like its skin block; an empty block lets all light through.
 

@@ -11,6 +11,7 @@ Version 0.3.0 contains all three: the roofs – the 45° roof, the roof with win
 ![Door skins: a door, a trapdoor, a glass pane and iron bars](docs/images/door-skins.png)
 ![Open doors: one wing and two wings](docs/images/doors-open.png)
 ![Filter blocks: empty, with a stone and with a glass skin](docs/images/filter-blocks.png)
+![The dialog of a filter block](docs/images/filter-dialog.png)
 
   - [Concept](docs/concept.md)
   - [Implementation plan](docs/implementation_plan.md)

@@ -156,3 +156,14 @@ WH
 This door refused to open, because the wall blocks in the upper two layers were in the way. Apparently, the door clips the corner of those blocks. Removing them solves the issue but prevents me from creating walls around round doors.  I think we need to limit the collision check to the initial and final position.
 
 Otherwise, please go ahead with as many sprints as you can until you need something from me
+
+## 2026-12-01 – Findings of the sprint 12 and 13 test
+
+Findings in my current test:
+- Doors flicker before they reach their final open/closed position
+- The cross texture of the filter block flickers on the sides where it touches other blocks
+- Instead of a "Filter..." button on the settings dialog of the filter, show the content of the second dialog directly
+- The buttons for entity types in the dialog are too narrow, the text inside scrolls back and forth. This will be worse in languages with longer translations. Only show 2 next to each other.
+- The text for the invert button is very long. Just "Block" and "Pass" are sufficient. Place that button left of the redstone button and change that buttons text to "Redstone inverts" , 
+- The checkmarks change the length of the text in the buttons. Instad of using them, just chage the button background color
+- There should be an additional button in the dialog that allows for configuring all connected filter blocks together

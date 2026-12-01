@@ -124,6 +124,27 @@ public final class RenderCheck {
                 Screenshot.grab(minecraft.gameDirectory, name, minecraft.getMainRenderTarget(), message -> Yacc.LOGGER
                         .info("Render check: {}", message.getString()));
                 waitTicks = 5;
+            } else if (line.startsWith("sneak-use ")) {
+                // Shift-right-click with an empty hand on a block: opens the dialog of a yacc block
+                String[] parts = line.substring(10).trim().split("\\s+");
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                var player = minecraft.player;
+                player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(
+                        player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
+                player.setShiftKeyDown(true);
+                minecraft.gameMode.useItemOn(
+                        player,
+                        net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(
+                                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+                player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(
+                        player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY));
+                player.setShiftKeyDown(false);
+                waitTicks = 10;
+            } else if (line.equals("close")) {
+                minecraft.player.closeContainer();
+                waitTicks = 2;
             } else if (line.equals("benchmark")) {
                 benchmark.run();
             } else if (line.equals("quit")) {

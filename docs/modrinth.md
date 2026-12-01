@@ -25,7 +25,7 @@
 3. Place the roofs like stairs. Corners and top roofs shape themselves.
 4. For a door, place a **door hinge** against a block (the hinge sits on that side), then **door extensions** next to it. A second hinge on the opposite side makes two wings. Right-click the door with an empty hand, or power it with redstone, to open it.
 5. **Right-click** a face with any full block to give it that block's texture.
-6. **Shift-right-click** with an empty hand opens the dialog: skins, rotation of the block, rotation and choice of the textures. The dialog of a filter block has a button for its filter settings.
+6. **Shift-right-click** with an empty hand opens the dialog: skins, rotation of the block, rotation and choice of the textures. The dialog of a filter block also holds its filter settings.
 7. **Shift-left-click** with an empty hand, or right-click with any wrench, turns the texture of a face. Shift-right-click with a wrench turns the block.
 
 ## Configuration

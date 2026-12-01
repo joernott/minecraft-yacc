@@ -7,8 +7,8 @@ All notable changes of the yacc mod. The section of a version is also its change
 The filter block, and the first version on Modrinth and CurseForge.
 
 - **Filter block**: a full block with one skin that lets some entities pass and stops the others. Mobs never plan a path through it, so it works as a trap or an obstacle.
-- **Filter settings** (button "Filter…" in the dialog): whether matching entities pass or are stopped; a list of entity types (`cow`, `minecraft:zombie`, entities of other mods) and player names; the kinds player, hostile, neutral, friendly, projectile, item and vehicle; and the ages child and adult. An entity matches if all three groups agree, so "cow" and "child" let only calves through. A redstone signal can invert the filter.
-- Only the player who placed a filter block and operators can change its settings.
+- **Filter settings** in the dialog of the block, next to its skin: whether matching entities pass or are stopped; a list of entity types (`cow`, `minecraft:zombie`, entities of other mods) and player names; the kinds player, hostile, neutral, friendly, projectile, item and vehicle; and the ages child and adult. An entity matches if all three groups agree, so "cow" and "child" let only calves through. A redstone signal can invert the filter.
+- Only the player who placed a filter block and operators can change its settings. With "All connected blocks", every change applies to all filter blocks connected to it.
 - Light passes a filter block like its skin block; inside it there is no suffocation overlay.
 - **Recipe**: one filter block per alloy in the stonecutter.
 
