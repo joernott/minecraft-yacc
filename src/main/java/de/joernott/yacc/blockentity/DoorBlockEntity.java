@@ -5,6 +5,7 @@ import de.joernott.yacc.door.DoorAnimations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import de.joernott.yacc.compat.Nbt;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -49,12 +50,12 @@ public class DoorBlockEntity extends CopycatBlockEntity {
 
         static Swing load(CompoundTag tag) {
             return new Swing(
-                    tag.getFloat("x"),
-                    tag.getFloat("y"),
-                    tag.getFloat("z"),
-                    Direction.from3DDataValue(tag.getInt("axis")),
-                    tag.getFloat("angle"),
-                    tag.getLong("start"));
+                    Nbt.floatValue(tag, "x"),
+                    Nbt.floatValue(tag, "y"),
+                    Nbt.floatValue(tag, "z"),
+                    Direction.from3DDataValue(Nbt.integer(tag, "axis")),
+                    Nbt.floatValue(tag, "angle"),
+                    Nbt.longValue(tag, "start"));
         }
 
         /**
@@ -96,20 +97,20 @@ public class DoorBlockEntity extends CopycatBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void load(CompoundTag tag, HolderLookup.Provider registries) {
         received = true;
         if (tag.contains("swing")) {
-            swing = Swing.load(tag.getCompound("swing"));
-            if (level != null && level.isClientSide) {
+            swing = Swing.load(Nbt.compound(tag, "swing"));
+            if (level != null && level.isClientSide()) {
                 DoorAnimations.started(this);
             }
         }
-        super.loadAdditional(tag, registries);
+        super.load(tag, registries);
     }
 
     /** Hidden while it swings, and on the client until its data arrived (task 13.10). */
     @Override
     protected boolean modelHidden() {
-        return swinging() || (level != null && level.isClientSide && !received);
+        return swinging() || (level != null && level.isClientSide() && !received);
     }
 }

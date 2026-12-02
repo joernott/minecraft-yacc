@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "yacc:copycat",
+    "block": "yacc:shingled_wide_roof_lower"
+  }
+}

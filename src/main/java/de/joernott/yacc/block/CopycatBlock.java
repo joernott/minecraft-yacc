@@ -24,7 +24,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -120,7 +119,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
      */
     public boolean rotateInLevel(Level level, BlockPos pos, BlockState state, Player player) {
         BlockState rotated = rotateClockwise(state);
-        if (rotated != state && !level.isClientSide) {
+        if (rotated != state && !level.isClientSide()) {
             level.setBlock(pos, rotated, Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 0.8f);
         }
@@ -201,7 +200,11 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     @Override
+    //? if >=1.21.2 {
+    /*protected VoxelShape getOcclusionShape(BlockState state) {
+    *///?} else {
     protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    //?}
         if (state.getValue(CLEAR)) {
             return net.minecraft.world.phys.shapes.Shapes.empty();
         }
@@ -215,9 +218,12 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
      */
     @Override
     protected boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
-        if (adjacent.canOcclude()
-                && Block.isFaceFull(
-                        adjacent.getOcclusionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), direction.getOpposite())) {
+        //? if >=1.21.2 {
+        /*VoxelShape occlusion = adjacent.getOcclusionShape();
+        *///?} else {
+        VoxelShape occlusion = adjacent.getOcclusionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        //?}
+        if (adjacent.canOcclude() && Block.isFaceFull(occlusion, direction.getOpposite())) {
             return true;
         }
         return super.skipRendering(state, adjacent, direction);
@@ -232,7 +238,11 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    //? if >=1.21.2 {
+    /*protected InteractionResult useItemOn(
+    *///?} else {
+    protected net.minecraft.world.ItemInteractionResult useItemOn(
+    //?}
             ItemStack stack,
             BlockState state,
             Level level,
@@ -241,8 +251,8 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
             InteractionHand hand,
             BlockHitResult hit) {
         return SkinActions.applySkin(level, pos, player, hand, stack, hit)
-                ? ItemInteractionResult.sidedSuccess(level.isClientSide)
-                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                ? de.joernott.yacc.compat.Compat.itemSuccess(level)
+                : de.joernott.yacc.compat.Compat.itemPass();
     }
 
     @Override
@@ -254,21 +264,40 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         if (player instanceof ServerPlayer serverPlayer) {
             CopycatMenu.open(serverPlayer, pos);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return de.joernott.yacc.compat.Compat.success(level);
     }
 
+    //? if >=1.21.5 {
+    /*// The skins drop in CopycatBlockEntity.preRemoveSideEffects
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        Platform.INSTANCE.setDynamicLight(level, pos, 0);
+        removed(state, level, pos);
+    }
+    *///?} else {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
-            if (level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
-                for (int i = 0; i < entity.getContainerSize(); i++) {
-                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), entity.getItem(i));
-                }
+            if (dropsSkins(state) && level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
+                entity.dropSkins();
             }
             Platform.INSTANCE.setDynamicLight(level, pos, 0);
+            if (!level.isClientSide()) {
+                removed(state, level, pos);
+            }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
+    //?}
+
+    /** True if the skins of the block drop when it is broken. */
+    public boolean dropsSkins(BlockState state) {
+        return true;
+    }
+
+    /** Called on the server after the block was removed (not when it changed to another state of itself). */
+    protected void removed(BlockState state, Level level, BlockPos pos) {}
 
     //? if neoforge {
     @Override

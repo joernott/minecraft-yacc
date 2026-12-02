@@ -54,7 +54,7 @@ public class CopycatMenu extends AbstractContainerMenu {
 
     /** The client side, created from the data sent by {@link #open}. */
     public static CopycatMenu client(int id, Inventory inventory, CompoundTag data) {
-        BlockPos pos = BlockPos.of(data.getLong("pos"));
+        BlockPos pos = BlockPos.of(de.joernott.yacc.compat.Nbt.longValue(data, "pos"));
         if (inventory.player.level().getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
             return new CopycatMenu(id, inventory, entity, pos);
         }
@@ -133,7 +133,7 @@ public class CopycatMenu extends AbstractContainerMenu {
             return false;
         }
         String slot = skinSlots.get(index).id();
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             entity.setSkin(slot, (id - 1) % 2 == 0 ? entity.skin(slot).rotated() : entity.skin(slot).toggled());
         }
         return true;

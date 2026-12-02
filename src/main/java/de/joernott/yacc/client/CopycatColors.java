@@ -35,8 +35,41 @@ public final class CopycatColors {
         if (skinState == null) {
             return -1;
         }
+        //? if >=26.1 {
+        /*var source = Minecraft.getInstance()
+                .getBlockColors()
+                .getTintSource(skinState, tintIndex % CopycatQuads.TINT_FACTOR);
+        return source == null ? -1 : source.colorInWorld(skinState, level, pos);
+        *///?} else {
         return Minecraft.getInstance()
                 .getBlockColors()
                 .getColor(skinState, level, pos, tintIndex % CopycatQuads.TINT_FACTOR);
+        //?}
     }
+
+    //? if >=26.1 {
+    /*/^* The tint sources of the yacc blocks: one per tint index of a skin quad (slot and tint index of the skin). ^/
+    public static java.util.List<net.minecraft.client.color.block.BlockTintSource> tintSources() {
+        int slots = de.joernott.yacc.content.YaccBlocks.copycats().stream()
+                .mapToInt(block -> block.slots().size())
+                .max()
+                .orElse(1);
+        var sources = new java.util.ArrayList<net.minecraft.client.color.block.BlockTintSource>();
+        for (int i = 0; i < (slots + 1) * CopycatQuads.TINT_FACTOR; i++) {
+            int tintIndex = i;
+            sources.add(new net.minecraft.client.color.block.BlockTintSource() {
+                @Override
+                public int color(BlockState state) {
+                    return -1;
+                }
+
+                @Override
+                public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                    return CopycatColors.color(state, level, pos, tintIndex);
+                }
+            });
+        }
+        return sources;
+    }
+    *///?}
 }

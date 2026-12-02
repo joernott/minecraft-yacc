@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yacc:stone_alloy",
+  "result": {
+    "id": "yacc:shingled_wide_roof_lower",
+    "count": 2
+  }
+}

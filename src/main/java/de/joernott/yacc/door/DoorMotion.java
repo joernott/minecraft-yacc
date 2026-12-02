@@ -404,10 +404,14 @@ public final class DoorMotion {
         };
         Vec3i a = inside.getNormal();
         Vec3i f = frame.facing().getNormal();
-        Direction axisDirection = Direction.fromDelta(
-                a.getY() * f.getZ() - a.getZ() * f.getY(),
-                a.getZ() * f.getX() - a.getX() * f.getZ(),
-                a.getX() * f.getY() - a.getY() * f.getX());
+        int axisX = a.getY() * f.getZ() - a.getZ() * f.getY();
+        int axisY = a.getZ() * f.getX() - a.getX() * f.getZ();
+        int axisZ = a.getX() * f.getY() - a.getY() * f.getX();
+        //? if >=1.21.11 {
+        /*Direction axisDirection = Direction.getNearest(axisX, axisY, axisZ, null);
+        *///?} else {
+        Direction axisDirection = Direction.fromDelta(axisX, axisY, axisZ);
+        //?}
         return new DoorBlockEntity.Swing(
                 (float) point.x, (float) point.y, (float) point.z, axisDirection, opening ? -90 : 90, now);
     }
@@ -490,7 +494,7 @@ public final class DoorMotion {
 
     private static void tell(Player player, Component message) {
         if (player != null) {
-            player.displayClientMessage(message, true);
+            de.joernott.yacc.compat.Compat.message(player, message, true);
         }
     }
 }

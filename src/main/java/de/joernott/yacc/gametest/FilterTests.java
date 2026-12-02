@@ -32,7 +32,7 @@ public final class FilterTests {
 
     private static FilterBlockEntity filter(GameTestHelper helper, FilterSettings settings) {
         helper.setBlock(FILTER, YaccBlocks.FILTER_BLOCK.get());
-        FilterBlockEntity entity = (FilterBlockEntity) helper.getBlockEntity(FILTER);
+        FilterBlockEntity entity = (FilterBlockEntity) TestCompat.blockEntity(helper, FILTER);
         entity.setSettings(settings);
         return entity;
     }
@@ -171,7 +171,7 @@ public final class FilterTests {
         entity.setSettings(settings);
         var tag = entity.saveWithoutMetadata(helper.getLevel().registryAccess());
         FilterBlockEntity copy = new FilterBlockEntity(helper.absolutePos(FILTER), helper.getBlockState(FILTER));
-        copy.loadWithComponents(tag, helper.getLevel().registryAccess());
+        TestCompat.load(copy, tag, helper);
         helper.assertTrue(copy.settings().equals(settings), "Loaded " + copy.settings() + ", saved " + settings);
         helper.assertTrue(owner.getUUID().equals(copy.owner()), "The owner was not saved");
         helper.succeed();
@@ -188,27 +188,27 @@ public final class FilterTests {
         }
         BlockPos strangers = FILTER.west(2);
         helper.setBlock(strangers, YaccBlocks.FILTER_BLOCK.get());
-        ((FilterBlockEntity) helper.getBlockEntity(strangers)).setOwner(stranger);
+        ((FilterBlockEntity) TestCompat.blockEntity(helper, strangers)).setOwner(stranger);
         BlockPos apart = FILTER.east(3);
         helper.setBlock(apart, YaccBlocks.FILTER_BLOCK.get());
         FilterSettings settings = FilterSettings.DEFAULT.withMode(Mode.PASS).toggled(Kind.ITEM);
         // Only this block
         de.joernott.yacc.filter.SetFilterPayload.apply(helper.getLevel(), helper.absolutePos(FILTER), settings, false, player);
         helper.assertTrue(
-                ((FilterBlockEntity) helper.getBlockEntity(FILTER.east())).settings().equals(FilterSettings.DEFAULT),
+                ((FilterBlockEntity) TestCompat.blockEntity(helper, FILTER.east())).settings().equals(FilterSettings.DEFAULT),
                 "A connected block changed without the switch");
         int changed = de.joernott.yacc.filter.SetFilterPayload.apply(
                 helper.getLevel(), helper.absolutePos(FILTER), settings, true, player);
         helper.assertTrue(changed == 4, "Changed " + changed + " blocks instead of 4");
         for (BlockPos pos : connected) {
             helper.assertTrue(
-                    ((FilterBlockEntity) helper.getBlockEntity(pos)).settings().equals(settings), "Not changed: " + pos);
+                    ((FilterBlockEntity) TestCompat.blockEntity(helper, pos)).settings().equals(settings), "Not changed: " + pos);
         }
         helper.assertTrue(
-                ((FilterBlockEntity) helper.getBlockEntity(strangers)).settings().equals(FilterSettings.DEFAULT),
+                ((FilterBlockEntity) TestCompat.blockEntity(helper, strangers)).settings().equals(FilterSettings.DEFAULT),
                 "The block of another player changed");
         helper.assertTrue(
-                ((FilterBlockEntity) helper.getBlockEntity(apart)).settings().equals(FilterSettings.DEFAULT),
+                ((FilterBlockEntity) TestCompat.blockEntity(helper, apart)).settings().equals(FilterSettings.DEFAULT),
                 "A block that is not connected changed");
         helper.succeed();
     }
@@ -216,13 +216,12 @@ public final class FilterTests {
     /** A skin on the filter block: light passes like through the skin (task 13.7). */
     public static void lightLikeTheSkin(GameTestHelper helper) {
         FilterBlockEntity entity = filter(helper, FilterSettings.DEFAULT);
-        BlockState state = helper.getBlockState(FILTER);
         BlockPos pos = helper.absolutePos(FILTER);
-        helper.assertTrue(state.getLightBlock(helper.getLevel(), pos) == 0, "An empty filter block blocks light");
+        helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 0, "An empty filter block blocks light");
         entity.setSkin("skin", new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.STONE), 0, false));
-        helper.assertTrue(state.getLightBlock(helper.getLevel(), pos) == 15, "A stone filter block lets light through");
+        helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 15, "A stone filter block lets light through");
         entity.setSkin("skin", new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.GLASS), 0, false));
-        helper.assertTrue(state.getLightBlock(helper.getLevel(), pos) == 0, "A glass filter block blocks light");
+        helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 0, "A glass filter block blocks light");
         helper.succeed();
     }
 }

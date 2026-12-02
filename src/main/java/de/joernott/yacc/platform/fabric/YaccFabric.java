@@ -22,7 +22,7 @@ public class YaccFabric implements ModInitializer {
 
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 YaccInteractions.rightClick(player, level, hit.getBlockPos(), hand, hit)
-                        ? InteractionResult.sidedSuccess(level.isClientSide)
+                        ? de.joernott.yacc.compat.Compat.success(level)
                         : InteractionResult.PASS);
 
         // Left-click with a wrench (or sneaking) turns the texture instead of breaking the block; the client stops
@@ -31,7 +31,7 @@ public class YaccFabric implements ModInitializer {
             if (!YaccInteractions.rotatesTexture(player, level, pos)) {
                 return InteractionResult.PASS;
             }
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 YaccInteractions.leftClick(player, level, pos, direction);
             }
             return InteractionResult.SUCCESS;

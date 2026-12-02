@@ -1,8 +1,9 @@
 package de.joernott.yacc.client.fabric;
 
-//? if fabric {
+//? if fabric && <1.21.11 {
 /*import de.joernott.yacc.blockentity.CopycatBlockEntity;
 import de.joernott.yacc.client.CopycatQuads;
+import de.joernott.yacc.client.Layer;
 import de.joernott.yacc.skin.Skin;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -14,7 +15,6 @@ import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.util.TriState;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * data of the block entity, emitted with the Fabric Renderer API. Each quad gets the blend mode of its render type,
  * so one block has solid, cutout and translucent parts.
  ^/
-public class FabricCopycatModel extends ForwardingBakedModel {
+public class FabricCopycatModel extends ForwardingBakedModel implements CopycatQuads.Holder {
     private static final Direction[] SIDES = {
         null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST
     };
@@ -46,10 +46,11 @@ public class FabricCopycatModel extends ForwardingBakedModel {
     public FabricCopycatModel(BakedModel base, @Nullable BlockState itemState) {
         this.wrapped = base;
         this.itemState = itemState;
-        this.quads = new CopycatQuads(base);
+        this.quads = new CopycatQuads(base.getParticleIcon());
     }
 
     /^* The quads of the block, also drawn by the renderer of swinging doors. ^/
+    @Override
     public CopycatQuads quads() {
         return quads;
     }
@@ -87,13 +88,13 @@ public class FabricCopycatModel extends ForwardingBakedModel {
     private void emit(BlockState state, Map<String, Skin> skins, RandomSource random, RenderContext context) {
         QuadEmitter emitter = context.getEmitter();
         MaterialFinder finder = RendererAccess.INSTANCE.getRenderer().materialFinder();
-        for (RenderType type : CopycatQuads.renderTypes(skins, random)) {
-            BlendMode blend = BlendMode.fromRenderLayer(type);
+        for (Layer layer : CopycatQuads.layers(skins, random)) {
+            BlendMode blend = BlendMode.fromRenderLayer(layer.chunk());
             RenderMaterial smooth = finder.clear().blendMode(blend).find();
             // Faces reaching beyond the block are lit evenly (task 9.16)
             RenderMaterial flat = finder.clear().blendMode(blend).ambientOcclusion(TriState.FALSE).find();
             for (Direction side : SIDES) {
-                CopycatQuads.Built built = quads.quads(state, skins, side, random, type);
+                CopycatQuads.Built built = quads.quads(state, skins, side, random, layer);
                 for (int i = 0; i < built.quads().size(); i++) {
                     emitter.fromVanilla(built.quads().get(i), built.ambientOcclusion(i) ? smooth : flat, side);
                     emitter.emit();

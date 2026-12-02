@@ -21,67 +21,68 @@ public class YaccGameTests {
     *///?}
 
     @GameTest(template = EMPTY)
-    public static void modIsInitialized(GameTestHelper helper) {
+    public void modIsInitialized(GameTestHelper helper) {
         SmokeTests.modIsInitialized(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void fullBlocksAreAllowedAsSkins(GameTestHelper helper) {
+    public void fullBlocksAreAllowedAsSkins(GameTestHelper helper) {
         SkinTests.fullBlocksAreAllowedAsSkins(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void configurationChangesTheAllowedSkins(GameTestHelper helper) {
+    public void configurationChangesTheAllowedSkins(GameTestHelper helper) {
         SkinTests.configurationChangesTheAllowedSkins(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void rightClickWithABlockAppliesTheSkinOfTheFace(GameTestHelper helper) {
+    public void rightClickWithABlockAppliesTheSkinOfTheFace(GameTestHelper helper) {
         SkinTests.rightClickWithABlockAppliesTheSkinOfTheFace(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void slotsTurnWithTheBlock(GameTestHelper helper) {
+    public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void texturesAndBlocksRotate(GameTestHelper helper) {
+    public void texturesAndBlocksRotate(GameTestHelper helper) {
         SkinTests.texturesAndBlocksRotate(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void wrenchesRotate(GameTestHelper helper) {
+    public void wrenchesRotate(GameTestHelper helper) {
         SkinTests.wrenchesRotate(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void brokenBlockDropsItsSkins(GameTestHelper helper) {
+    public void brokenBlockDropsItsSkins(GameTestHelper helper) {
         SkinTests.brokenBlockDropsItsSkins(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void dialogOnlyAcceptsAllowedSkins(GameTestHelper helper) {
+    public void dialogOnlyAcceptsAllowedSkins(GameTestHelper helper) {
         SkinTests.dialogOnlyAcceptsAllowedSkins(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void skinsAreSaved(GameTestHelper helper) {
+    public void skinsAreSaved(GameTestHelper helper) {
         SkinTests.skinsAreSaved(helper);
     }
 
-    @GameTest(template = EMPTY)
-    public static void glowingSkinsEmitLight(GameTestHelper helper) {
+    // The light engine works asynchronously; Fabric gives tests only 20 ticks by default
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public void glowingSkinsEmitLight(GameTestHelper helper) {
         SkinTests.glowingSkinsEmitLight(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {
+    public void alloyAndWrenchRecipesExist(GameTestHelper helper) {
         SkinTests.alloyAndWrenchRecipesExist(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void configConditionFollowsTheConfiguration(GameTestHelper helper) {
+    public void configConditionFollowsTheConfiguration(GameTestHelper helper) {
         var original = Yacc.config();
         try {
             var config = de.joernott.yacc.core.config.YaccConfig.defaults();
@@ -105,302 +106,304 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void outerCornersFormLikeStairs(GameTestHelper helper) {
+    public void outerCornersFormLikeStairs(GameTestHelper helper) {
         RoofTests.outerCornersFormLikeStairs(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void innerCornersFormLikeStairs(GameTestHelper helper) {
+    public void innerCornersFormLikeStairs(GameTestHelper helper) {
         RoofTests.innerCornersFormLikeStairs(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void roofsOfDifferentHalvesDontJoin(GameTestHelper helper) {
+    public void roofsOfDifferentHalvesDontJoin(GameTestHelper helper) {
         RoofTests.roofsOfDifferentHalvesDontJoin(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void aRoofInARowStaysStraight(GameTestHelper helper) {
+    public void aRoofInARowStaysStraight(GameTestHelper helper) {
         RoofTests.aRoofInARowStaysStraight(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void shapeFollowsFacingAndHalf(GameTestHelper helper) {
+    public void shapeFollowsFacingAndHalf(GameTestHelper helper) {
         RoofTests.shapeFollowsFacingAndHalf(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void roofsCanBeWaterlogged(GameTestHelper helper) {
+    public void roofsCanBeWaterlogged(GameTestHelper helper) {
         RoofTests.roofsCanBeWaterlogged(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
+    public void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
         RoofTests.theSlopeOfARoofTakesTheSlopeSkin(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void roofRecipesExist(GameTestHelper helper) {
+    public void roofRecipesExist(GameTestHelper helper) {
         RoofTests.roofRecipesExist(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void windowRoofHasAGlassSkin(GameTestHelper helper) {
+    public void windowRoofHasAGlassSkin(GameTestHelper helper) {
         RoofTests.windowRoofHasAGlassSkin(helper);
     }
 
-    @GameTest(template = EMPTY)
-    public static void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
+    // The light engine works asynchronously; Fabric gives tests only 20 ticks by default
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
         RoofTests.aGlowingUndersideLightsTheSpaceBelow(helper);
     }
 
-    @GameTest(template = EMPTY)
-    public static void lightFallsThroughTheWindow(GameTestHelper helper) {
+    // The light engine works asynchronously; Fabric gives tests only 20 ticks by default
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public void lightFallsThroughTheWindow(GameTestHelper helper) {
         RoofTests.lightFallsThroughTheWindow(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void windowRoofsJoinRoofsButStayStraight(GameTestHelper helper) {
+    public void windowRoofsJoinRoofsButStayStraight(GameTestHelper helper) {
         RoofTests.windowRoofsJoinRoofsButStayStraight(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void ridgeFollowsTheRoofsBelow(GameTestHelper helper) {
+    public void ridgeFollowsTheRoofsBelow(GameTestHelper helper) {
         TopRoofTests.ridgeFollowsTheRoofsBelow(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void pyramidOnFourRoofs(GameTestHelper helper) {
+    public void pyramidOnFourRoofs(GameTestHelper helper) {
         TopRoofTests.pyramidOnFourRoofs(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void roofsFacingAwayDontLeadUp(GameTestHelper helper) {
+    public void roofsFacingAwayDontLeadUp(GameTestHelper helper) {
         TopRoofTests.roofsFacingAwayDontLeadUp(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void upsideDownCapFollowsTheRoofsAbove(GameTestHelper helper) {
+    public void upsideDownCapFollowsTheRoofsAbove(GameTestHelper helper) {
         TopRoofTests.upsideDownCapFollowsTheRoofsAbove(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void innerCornersLeadUpOnBothSides(GameTestHelper helper) {
+    public void innerCornersLeadUpOnBothSides(GameTestHelper helper) {
         TopRoofTests.innerCornersLeadUpOnBothSides(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
+    public void diagonalInnerCornerMakesALowCorner(GameTestHelper helper) {
         TopRoofTests.diagonalInnerCornerMakesALowCorner(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
+    public void capOnOneSidedRoofHasARidge(GameTestHelper helper) {
         TopRoofTests.capOnOneSidedRoofHasARidge(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void capCornerWithoutOuterRoofs(GameTestHelper helper) {
+    public void capCornerWithoutOuterRoofs(GameTestHelper helper) {
         TopRoofTests.capCornerWithoutOuterRoofs(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void steepHalvesFormCornersWithTheirOwnHalf(GameTestHelper helper) {
+    public void steepHalvesFormCornersWithTheirOwnHalf(GameTestHelper helper) {
         SteepRoofTests.steepHalvesFormCornersWithTheirOwnHalf(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void theUpperHalfTakesTheFacingOfTheLowerHalf(GameTestHelper helper) {
+    public void theUpperHalfTakesTheFacingOfTheLowerHalf(GameTestHelper helper) {
         SteepRoofTests.theUpperHalfTakesTheFacingOfTheLowerHalf(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void steepCapIsAFullBlockHigh(GameTestHelper helper) {
+    public void steepCapIsAFullBlockHigh(GameTestHelper helper) {
         SteepRoofTests.steepCapIsAFullBlockHigh(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void theUpperHalfTakesTheFacingOfTheLowerHalfNextToIt(GameTestHelper helper) {
+    public void theUpperHalfTakesTheFacingOfTheLowerHalfNextToIt(GameTestHelper helper) {
         WideRoofTests.theUpperHalfTakesTheFacingOfTheLowerHalfNextToIt(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void outerCornersOfBothRings(GameTestHelper helper) {
+    public void outerCornersOfBothRings(GameTestHelper helper) {
         WideRoofTests.outerCornersOfBothRings(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void wideCapBetweenLowerHalvesIsRaised(GameTestHelper helper) {
+    public void wideCapBetweenLowerHalvesIsRaised(GameTestHelper helper) {
         WideRoofTests.wideCapBetweenLowerHalvesIsRaised(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void wideCapAboveUpperHalves(GameTestHelper helper) {
+    public void wideCapAboveUpperHalves(GameTestHelper helper) {
         WideRoofTests.wideCapAboveUpperHalves(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void eavesPartsFormMixedCorners(GameTestHelper helper) {
+    public void eavesPartsFormMixedCorners(GameTestHelper helper) {
         MixedCornerTests.eavesPartsFormMixedCorners(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void upperHalvesFormNoMixedCorners(GameTestHelper helper) {
+    public void upperHalvesFormNoMixedCorners(GameTestHelper helper) {
         MixedCornerTests.upperHalvesFormNoMixedCorners(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void aWindowRoofLeadsToAMixedCorner(GameTestHelper helper) {
+    public void aWindowRoofLeadsToAMixedCorner(GameTestHelper helper) {
         MixedCornerTests.aWindowRoofLeadsToAMixedCorner(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void shingledAndPlainRoofsFormCorners(GameTestHelper helper) {
+    public void shingledAndPlainRoofsFormCorners(GameTestHelper helper) {
         ShingleTests.shingledAndPlainRoofsFormCorners(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void shingledCapFollowsTheRoofsBelow(GameTestHelper helper) {
+    public void shingledCapFollowsTheRoofsBelow(GameTestHelper helper) {
         ShingleTests.shingledCapFollowsTheRoofsBelow(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void shinglesStandOutOfTheSlope(GameTestHelper helper) {
+    public void shinglesStandOutOfTheSlope(GameTestHelper helper) {
         ShingleTests.shinglesStandOutOfTheSlope(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
+    public void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
         SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void clearSkinsHideNothing(GameTestHelper helper) {
+    public void clearSkinsHideNothing(GameTestHelper helper) {
         SkinTests.clearSkinsHideNothing(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void extensionsInLineWithTheHingeShowItsKnuckles(GameTestHelper helper) {
+    public void extensionsInLineWithTheHingeShowItsKnuckles(GameTestHelper helper) {
         DoorTests.extensionsInLineWithTheHingeShowItsKnuckles(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void redstoneReachesConnectedFilterBlocks(GameTestHelper helper) {
+    public void redstoneReachesConnectedFilterBlocks(GameTestHelper helper) {
         FilterTests.redstoneReachesConnectedFilterBlocks(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void extensionsNeedAHinge(GameTestHelper helper) {
+    public void extensionsNeedAHinge(GameTestHelper helper) {
         DoorTests.extensionsNeedAHinge(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
+    public void extensionsJoinNeighbouringDoorBlocks(GameTestHelper helper) {
         DoorTests.extensionsJoinNeighbouringDoorBlocks(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void hehHasTwoHinges(GameTestHelper helper) {
+    public void hehHasTwoHinges(GameTestHelper helper) {
         DoorTests.hehHasTwoHinges(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void invalidHingesAreRefused(GameTestHelper helper) {
+    public void invalidHingesAreRefused(GameTestHelper helper) {
         DoorTests.invalidHingesAreRefused(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void breakingHinges(GameTestHelper helper) {
+    public void breakingHinges(GameTestHelper helper) {
         DoorTests.breakingHinges(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void joiningAndSplittingDoors(GameTestHelper helper) {
+    public void joiningAndSplittingDoors(GameTestHelper helper) {
         DoorTests.joiningAndSplittingDoors(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void turningTheWholeDoor(GameTestHelper helper) {
+    public void turningTheWholeDoor(GameTestHelper helper) {
         DoorTests.turningTheWholeDoor(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void openingAndClosingByHand(GameTestHelper helper) {
+    public void openingAndClosingByHand(GameTestHelper helper) {
         DoorTests.openingAndClosingByHand(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void blockedDoorsStayClosed(GameTestHelper helper) {
+    public void blockedDoorsStayClosed(GameTestHelper helper) {
         DoorTests.blockedDoorsStayClosed(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
+    public void irregularDoorsOpenInsideWalls(GameTestHelper helper) {
         DoorTests.irregularDoorsOpenInsideWalls(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void redstoneOpensAndCloses(GameTestHelper helper) {
+    public void redstoneOpensAndCloses(GameTestHelper helper) {
         DoorTests.redstoneOpensAndCloses(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
+    public void hehSplitsTheMiddleBlock(GameTestHelper helper) {
         DoorTests.hehSplitsTheMiddleBlock(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void garageDoorsSwingUp(GameTestHelper helper) {
+    public void garageDoorsSwingUp(GameTestHelper helper) {
         DoorTests.garageDoorsSwingUp(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void doorSlotsAcceptDoorSkins(GameTestHelper helper) {
+    public void doorSlotsAcceptDoorSkins(GameTestHelper helper) {
         DoorTests.doorSlotsAcceptDoorSkins(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void doorSkinsShowTheUpperHalfAbove(GameTestHelper helper) {
+    public void doorSkinsShowTheUpperHalfAbove(GameTestHelper helper) {
         DoorTests.doorSkinsShowTheUpperHalfAbove(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void onlyBabyCowsPass(GameTestHelper helper) {
+    public void onlyBabyCowsPass(GameTestHelper helper) {
         FilterTests.onlyBabyCowsPass(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void onlyBabyZombiesAreStopped(GameTestHelper helper) {
+    public void onlyBabyZombiesAreStopped(GameTestHelper helper) {
         FilterTests.onlyBabyZombiesAreStopped(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void kindsOfEntities(GameTestHelper helper) {
+    public void kindsOfEntities(GameTestHelper helper) {
         FilterTests.kindsOfEntities(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void mobsSeeASolidBlock(GameTestHelper helper) {
+    public void mobsSeeASolidBlock(GameTestHelper helper) {
         FilterTests.mobsSeeASolidBlock(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void redstoneInvertsTheFilter(GameTestHelper helper) {
+    public void redstoneInvertsTheFilter(GameTestHelper helper) {
         FilterTests.redstoneInvertsTheFilter(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void onlyTheOwnerMayEdit(GameTestHelper helper) {
+    public void onlyTheOwnerMayEdit(GameTestHelper helper) {
         FilterTests.onlyTheOwnerMayEdit(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void connectedBlocksTogether(GameTestHelper helper) {
+    public void connectedBlocksTogether(GameTestHelper helper) {
         FilterTests.connectedBlocksTogether(helper);
     }
 
     @GameTest(template = EMPTY)
-    public static void lightLikeTheSkin(GameTestHelper helper) {
+    public void lightLikeTheSkin(GameTestHelper helper) {
         FilterTests.lightLikeTheSkin(helper);
     }
 
@@ -409,7 +412,7 @@ public class YaccGameTests {
      * the version only changes with "Refresh active project"; release 0.1.0 nearly logged 0.0.1 (task 9.4).
      */
     @GameTest(template = EMPTY)
-    public static void versionInTheCodeIsTheModVersion(GameTestHelper helper) {
+    public void versionInTheCodeIsTheModVersion(GameTestHelper helper) {
         String loaded = de.joernott.yacc.platform.Platform.INSTANCE.modVersion(Yacc.MOD_ID);
         helper.assertTrue(
                 loaded.equals(Yacc.VERSION),

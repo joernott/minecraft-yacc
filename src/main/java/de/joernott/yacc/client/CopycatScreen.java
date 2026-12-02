@@ -30,14 +30,16 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private final FilterPanel filterPanel;
 
     public CopycatScreen(CopycatMenu menu, Inventory inventory, Component title) {
+        //? if >=26.1 {
+        /*super(menu, inventory, title, width(menu), height(menu));
+        *///?} else {
         super(menu, inventory, title);
-        imageWidth = 176;
-        imageHeight = 196;
+        imageWidth = width(menu);
+        imageHeight = height(menu);
+        //?}
         if (menu.entity() instanceof de.joernott.yacc.blockentity.FilterBlockEntity filter
                 && net.minecraft.client.Minecraft.getInstance().player != null) {
             filterPanel = new FilterPanel(filter, filter.mayEdit(net.minecraft.client.Minecraft.getInstance().player));
-            imageWidth = 176 + 8 + FilterPanel.WIDTH + 6;
-            imageHeight = Math.max(imageHeight, FilterPanel.HEIGHT + 12);
         } else {
             filterPanel = null;
         }
@@ -76,6 +78,21 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     }
 
     /** While the entity list of a filter has the focus, keys go to it (E would close the dialog). */
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key();
+        if (filterPanel != null) {
+            if (filterPanel.keyPressed(key)) {
+                return true;
+            }
+            if (key != 256 && getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused()) {
+                return box.keyPressed(event) || box.canConsumeInput();
+            }
+        }
+        return super.keyPressed(event);
+    }
+    *///?} else {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (filterPanel != null) {
@@ -88,6 +105,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
         return super.keyPressed(key, scanCode, modifiers);
     }
+    //?}
 
     @Override
     public void removed() {
@@ -103,10 +121,30 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
     }
 
+    /** The width of the dialog: wider with the filter settings (task 13.10). */
+    private static int width(CopycatMenu menu) {
+        return hasFilter(menu) ? 176 + 8 + FilterPanel.WIDTH + 6 : 176;
+    }
+
+    private static int height(CopycatMenu menu) {
+        return hasFilter(menu) ? Math.max(196, FilterPanel.HEIGHT + 12) : 196;
+    }
+
+    private static boolean hasFilter(CopycatMenu menu) {
+        return menu.entity() instanceof de.joernott.yacc.blockentity.FilterBlockEntity
+                && net.minecraft.client.Minecraft.getInstance().player != null;
+    }
+
+    //? if >=26.1 {
+    /*@Override
+    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    *///?} else {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    //?}
         updateButtons();
         super.render(graphics, mouseX, mouseY, partialTick);
+        //? if <26.1
         renderTooltip(graphics, mouseX, mouseY);
     }
 
@@ -131,8 +169,14 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
     }
 
+    //? if >=26.1 {
+    /*@Override
+    public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    *///?} else {
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+    //?}
         int x = leftPos;
         int y = topPos;
         graphics.fill(x, y, x + imageWidth, y + imageHeight, BACKGROUND);
@@ -153,8 +197,13 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         graphics.fill(x + 17, y + 1, x + 18, y + 18, LIGHT);
     }
 
+    //? if >=26.1 {
+    /*@Override
+    protected void extractLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    *///?} else {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    //?}
         graphics.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
         graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
         if (filterPanel != null) {

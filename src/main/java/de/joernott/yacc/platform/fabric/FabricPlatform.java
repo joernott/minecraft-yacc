@@ -18,8 +18,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -97,7 +95,11 @@ public final class FabricPlatform implements Platform {
             CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
             BiConsumer<T, ServerPlayer> handler) {
+        //? if >=26.1 {
+        /^PayloadTypeRegistry.serverboundPlay().register(type, codec);
+        ^///?} else {
         PayloadTypeRegistry.playC2S().register(type, codec);
+        //?}
         ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(payload, context.player()));
     }
 
@@ -106,7 +108,11 @@ public final class FabricPlatform implements Platform {
             CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
             Supplier<Consumer<T>> handler) {
+        //? if >=26.1 {
+        /^PayloadTypeRegistry.clientboundPlay().register(type, codec);
+        ^///?} else {
         PayloadTypeRegistry.playS2C().register(type, codec);
+        //?}
         CLIENTBOUND.add(new Clientbound<>(type, handler));
     }
 
@@ -122,12 +128,21 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public <T extends AbstractContainerMenu> MenuType<T> menuType(MenuFactory<T> factory) {
-        return new ExtendedScreenHandlerType<>(factory::create, ByteBufCodecs.COMPOUND_TAG);
+        //? if >=26.1 {
+        /^return new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>(factory::create, ByteBufCodecs.COMPOUND_TAG);
+        ^///?} else {
+        return new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>(
+                factory::create, ByteBufCodecs.COMPOUND_TAG);
+        //?}
     }
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, CompoundTag data) {
-        player.openMenu(new ExtendedScreenHandlerFactory<CompoundTag>() {
+        //? if >=26.1 {
+        /^player.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<CompoundTag>() {
+        ^///?} else {
+        player.openMenu(new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory<CompoundTag>() {
+        //?}
             @Override
             public CompoundTag getScreenOpeningData(ServerPlayer target) {
                 return data;
@@ -185,7 +200,7 @@ public final class FabricPlatform implements Platform {
     public void refreshModel(BlockEntity entity) {
         // Fabric reads the render data when the chunk section is built again
         Level level = entity.getLevel();
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             BlockState state = entity.getBlockState();
             level.sendBlockUpdated(entity.getBlockPos(), state, state, Block.UPDATE_ALL);
         }

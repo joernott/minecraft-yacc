@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,7 +44,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class DoorBlock extends CopycatBlock {
     /** The side the front of the door faces; the panel lies at the back of the block, like vanilla doors. */
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     /** True while the door is open; {@code facing} stays the facing of the closed door (sprint 11). */
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
@@ -237,6 +236,17 @@ public class DoorBlock extends CopycatBlock {
     }
 
     @Override
+    //? if >=1.21.2 {
+    /*protected BlockState updateShape(
+            BlockState state,
+            net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighbourPos,
+            BlockState neighbour,
+            RandomSource random) {
+    *///?} else {
     protected BlockState updateShape(
             BlockState state,
             Direction direction,
@@ -244,6 +254,7 @@ public class DoorBlock extends CopycatBlock {
             LevelAccessor level,
             BlockPos pos,
             BlockPos neighbourPos) {
+    //?}
         return withKnuckles(level, pos, direction == Direction.DOWN ? withBottom(level, pos, state) : state);
     }
 
@@ -270,8 +281,8 @@ public class DoorBlock extends CopycatBlock {
     /** No block is placed; the player learns why (once, from the server). */
     private static BlockState refuse(BlockPlaceContext context, Component message) {
         Player player = context.getPlayer();
-        if (player != null && !context.getLevel().isClientSide) {
-            player.displayClientMessage(message, true);
+        if (player != null && !context.getLevel().isClientSide()) {
+            de.joernott.yacc.compat.Compat.message(player, message, true);
         }
         return null;
     }
@@ -286,10 +297,10 @@ public class DoorBlock extends CopycatBlock {
         if (player.isShiftKeyDown()) {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             DoorMotion.toggle(level, pos, player);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return de.joernott.yacc.compat.Compat.success(level);
     }
 
     /**
@@ -297,9 +308,19 @@ public class DoorBlock extends CopycatBlock {
      * While it is open, the hinge checks regularly whether the signal at the closed door has ended.
      */
     @Override
+    //? if >=1.21.2 {
+    /*protected void neighborChanged(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Block neighbour,
+            net.minecraft.world.level.redstone.Orientation neighbourPos,
+            boolean moving) {
+    *///?} else {
     protected void neighborChanged(
             BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean moving) {
-        if (!level.isClientSide) {
+    //?}
+        if (!level.isClientSide()) {
             DoorMotion.updatePower(level, pos);
         }
         super.neighborChanged(state, level, pos, neighbour, neighbourPos, moving);
@@ -313,11 +334,8 @@ public class DoorBlock extends CopycatBlock {
 
     /** The copy of a split half holds no skin of its own: it drops nothing when it is broken. */
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (state.getValue(PART) == DoorPartState.HALF_COPY && !state.is(newState.getBlock())) {
-            level.removeBlockEntity(pos);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+    public boolean dropsSkins(BlockState state) {
+        return state.getValue(PART) != DoorPartState.HALF_COPY;
     }
 
     /** The dialog and the wrench turn the whole door (task 10.5). */

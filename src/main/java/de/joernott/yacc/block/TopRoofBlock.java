@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -272,12 +273,23 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (!level.isClientSide && !oldState.is(this)) {
+        if (!level.isClientSide() && !oldState.is(this)) {
             refresh(level, pos);
         }
     }
 
     @Override
+    //? if >=1.21.2 {
+    /*protected BlockState updateShape(
+            BlockState state,
+            net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random) {
+    *///?} else {
     protected BlockState updateShape(
             BlockState state,
             Direction direction,
@@ -285,8 +297,10 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
             LevelAccessor level,
             BlockPos pos,
             BlockPos neighborPos) {
+        LevelAccessor ticks = level;
+    //?}
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return withSlopes(state, level, pos);
     }

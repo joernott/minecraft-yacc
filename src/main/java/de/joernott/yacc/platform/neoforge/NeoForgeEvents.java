@@ -28,7 +28,7 @@ public final class NeoForgeEvents {
             if (YaccInteractions.rightClick(
                     event.getEntity(), event.getLevel(), event.getPos(), event.getHand(), event.getHitVec())) {
                 event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+                event.setCancellationResult(de.joernott.yacc.compat.Compat.success(event.getLevel()));
             }
         });
 
@@ -42,7 +42,7 @@ public final class NeoForgeEvents {
             event.setUseBlock(TriState.FALSE);
             event.setUseItem(TriState.FALSE);
             event.setCanceled(true);
-            if (!event.getLevel().isClientSide && event.getFace() != null) {
+            if (!event.getLevel().isClientSide() && event.getFace() != null) {
                 YaccInteractions.leftClick(event.getEntity(), event.getLevel(), event.getPos(), event.getFace());
             }
         });

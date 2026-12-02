@@ -3,6 +3,11 @@
 recipes and the block names in the language files. All yacc blocks share one model (the neutral texture); the mod
 replaces it with the copycat model, which builds the shape from core.
 
+Files whose format changed between the Minecraft versions go to src/main/versioned/<topic>/<first version>
+(sprint 15): the recipes are written in the format of 1.21.1 (the hand-written ones are kept there), and converted
+to the format of 1.21.2 (ingredients as IDs and #tags); from 1.21.9 on, the copper nugget and its recipes are
+Minecraft's. The item model definitions (assets/yacc/items) exist since 1.21.4.
+
 Usage: py scripts/generate_content.py   (CI fails if the committed files differ from the generated ones)
 """
 import json
@@ -10,6 +15,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "src/main/resources"
+VERSIONED = ROOT / "src/main/versioned"
+
+# Recipes of yacc's copper nugget, which Minecraft has itself since 1.21.9
+NUGGET_RECIPES = {"copper_nugget.json", "copper_ingot_from_nuggets.json"}
+
+# Items that are not blocks, with the item model of the same name
+PLAIN_ITEMS = ["wrench", "granite_alloy", "stone_alloy", "copper_nugget"]
 
 # id: (English name, German name, alloy count per stonecutter recipe or None for no recipe)
 BLOCKS = {
@@ -49,6 +61,48 @@ def write(path, data):
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def ingredient_1_21_2(value):
+    """An ingredient in the format of 1.21.2: an item ID, or a tag with #."""
+    if isinstance(value, dict) and set(value) == {"item"}:
+        return value["item"]
+    if isinstance(value, dict) and set(value) == {"tag"}:
+        return "#" + value["tag"]
+    if isinstance(value, list):
+        return [ingredient_1_21_2(v) for v in value]
+    return value
+
+
+def recipe_1_21_2(recipe):
+    """A recipe of 1.21.1 in the format of 1.21.2."""
+    converted = dict(recipe)
+    if "ingredient" in converted:
+        converted["ingredient"] = ingredient_1_21_2(converted["ingredient"])
+    if "ingredients" in converted:
+        converted["ingredients"] = [ingredient_1_21_2(v) for v in converted["ingredients"]]
+    if "key" in converted:
+        converted["key"] = {k: ingredient_1_21_2(v) for k, v in converted["key"].items()}
+    return converted
+
+
+def write_versioned_recipes():
+    """Converts the recipes of 1.21.1 to the format of 1.21.2, and without the copper nugget for 1.21.9."""
+    source = VERSIONED / "recipes/1.21.1/data/yacc/recipe"
+    targets = {
+        "1.21.2": lambda name: True,
+        "1.21.9": lambda name: name not in NUGGET_RECIPES,
+    }
+    for version, wanted in targets.items():
+        target = VERSIONED / f"recipes/{version}/data/yacc/recipe"
+        names = set()
+        for path in sorted(source.glob("*.json")):
+            if wanted(path.name):
+                names.add(path.name)
+                write(target / path.name, recipe_1_21_2(json.loads(path.read_text(encoding="utf-8"))))
+        for old in target.glob("*.json"):
+            if old.name not in names:
+                old.unlink()
 
 
 def main():
@@ -95,7 +149,18 @@ def main():
                         "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [condition["modid"]]}],
                         **recipe,
                     }
-                write(data / f"yacc/recipe/{block}_from_{alloy}.json", recipe)
+                write(VERSIONED / f"recipes/1.21.1/data/yacc/recipe/{block}_from_{alloy}.json", recipe)
+    write_versioned_recipes()
+    # Item model definitions since 1.21.4: the blocks are drawn by the item model type yacc:copycat
+    items = VERSIONED / "item-models/1.21.4/assets/yacc/items"
+    for block in BLOCKS:
+        write(items / f"{block}.json", {"model": {"type": "yacc:copycat", "block": f"yacc:{block}"}})
+    for item in PLAIN_ITEMS:
+        write(items / f"{item}.json", {"model": {"type": "minecraft:model", "model": f"yacc:item/{item}"}})
+    # The copper nugget of Minecraft (since 1.21.9) belongs to the tags of copper nuggets
+    nuggets = VERSIONED / "nugget-tags/1.21.9/data/c/tags/item"
+    write(nuggets / "nuggets.json", {"values": ["minecraft:copper_nugget"]})
+    write(nuggets / "nuggets/copper.json", {"values": ["minecraft:copper_nugget"]})
     blocks = [f"yacc:{block}" for block in BLOCKS]
     write(data / "minecraft/tags/block/mineable/axe.json", {"values": blocks})
     write(data / "minecraft/tags/block/mineable/pickaxe.json", {"values": blocks})

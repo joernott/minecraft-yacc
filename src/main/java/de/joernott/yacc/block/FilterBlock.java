@@ -97,9 +97,19 @@ public class FilterBlock extends CopycatBlock {
     }
 
     @Override
+    //? if >=1.21.2 {
+    /*protected void neighborChanged(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Block neighbour,
+            net.minecraft.world.level.redstone.Orientation neighbourPos,
+            boolean moving) {
+    *///?} else {
     protected void neighborChanged(
             BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos neighbourPos, boolean moving) {
-        if (!level.isClientSide) {
+    //?}
+        if (!level.isClientSide()) {
             updatePower(level, pos);
         }
         super.neighborChanged(state, level, pos, neighbour, neighbourPos, moving);
@@ -109,21 +119,18 @@ public class FilterBlock extends CopycatBlock {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
-        if (!level.isClientSide && !oldState.is(this)) {
+        if (!level.isClientSide() && !oldState.is(this)) {
             updatePower(level, pos);
         }
     }
 
     /** Without this block, the filter blocks it connected may lose the signal it passed on (task 13.13). */
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        super.onRemove(state, level, pos, newState, moving);
-        if (!level.isClientSide && !state.is(newState.getBlock())) {
-            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
-                BlockPos next = pos.relative(direction);
-                if (level.getBlockState(next).getBlock() instanceof FilterBlock) {
-                    updatePower(level, next);
-                }
+    protected void removed(BlockState state, Level level, BlockPos pos) {
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (level.getBlockState(next).getBlock() instanceof FilterBlock) {
+                updatePower(level, next);
             }
         }
     }
@@ -194,6 +201,31 @@ public class FilterBlock extends CopycatBlock {
         return false;
     }
 
+    //? if >=26.1 {
+    /*// Since 1.21.2 light depends on the block state only: light passes clear filter blocks (empty, see-through or
+    // glowing skin, CLEAR), and is stopped by the others
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return state.getValue(CLEAR) ? 0 : 15;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(CLEAR);
+    }
+    *///?} elif >=1.21.2 {
+    /*// Since 1.21.2 light depends on the block state only: light passes clear filter blocks (empty, see-through or
+    // glowing skin, CLEAR), and is stopped by the others
+    @Override
+    protected int getLightBlock(BlockState state) {
+        return state.getValue(CLEAR) ? 0 : 15;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(CLEAR);
+    }
+    *///?} else {
     /** Light passes like through the skin block (task 13.7). */
     @Override
     protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
@@ -206,6 +238,7 @@ public class FilterBlock extends CopycatBlock {
         BlockState skin = skin(level, pos);
         return skin == null || skin.propagatesSkylightDown(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
+    //?}
 
     /** The skin block, from a block entity that exists already (the light engine runs on other threads). */
     private static BlockState skin(BlockGetter level, BlockPos pos) {

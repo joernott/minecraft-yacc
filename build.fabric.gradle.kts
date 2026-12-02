@@ -23,6 +23,9 @@ repositories {
 // The geometry is compiled into every node
 sourceSets.main {
     java.srcDir(rootProject.file("core/src/main/java"))
+    // Data whose format changed between the Minecraft versions (buildSrc/VersionedResources.kt)
+    versionedResourceDirs(rootProject.file("src/main/versioned")) { sc.current.parsed >= it }
+        .forEach { resources.srcDir(it) }
 }
 
 dependencies {
@@ -46,7 +49,10 @@ dependencies {
     }
 
     modImplementation("net.fabricmc:fabric-loader:${sc.properties.get("deps.fabric_loader")}")
-    fapi(
+    if (sc.current.parsed > "1.21.1") {
+        // Fabric API renamed and merged modules after 1.21.1; newer nodes compile against all of it (like c0de)
+        modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties.get("deps.fabric_api")}")
+    } else fapi(
         "fabric-api-base",
         "fabric-lifecycle-events-v1",
         "fabric-resource-loader-v0",
@@ -68,7 +74,10 @@ dependencies {
 
 loom {
     fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
-    accessWidenerPath = rootProject.file("src/main/resources/yacc.accesswidener")
+    // The access widener of the newest format the node uses (src/main/versioned/accesswidener)
+    accessWidenerPath = versionedResourceDirs(rootProject.file("src/main/versioned")) { sc.current.parsed >= it }
+        .map { it.resolve("yacc.accesswidener") }
+        .single { it.exists() }
 
     runConfigs.all {
         preferGradleTask = true

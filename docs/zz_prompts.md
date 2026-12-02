@@ -187,3 +187,15 @@ I have been running more tests and found a few issues:
 ## 2026-12-01 – Start sprint 14
 
 Tag pushed, start sprint 14
+
+## 2026-12-02 – Release 0.4.0
+
+git push --tags
+
+## 2026-12-02 – Start sprint 15
+
+start sprint 15 and please update the modrinth.md with the current project state
+
+## 2026-12-02 – Warning of the 26.2 client
+
+The 26.2 client that you left open, shows a warning: Mod yacc uses the deprecated `logoFile´ property; change to ´bannerFile´ and/or (for square icons)´iconFile´. Did you see and address that?

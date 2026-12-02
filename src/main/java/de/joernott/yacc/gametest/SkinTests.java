@@ -97,7 +97,7 @@ public final class SkinTests {
     public static void clearSkinsHideNothing(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 2, 1);
         helper.setBlock(pos, de.joernott.yacc.content.YaccBlocks.ROOF.get());
-        CopycatBlockEntity roof = (CopycatBlockEntity) helper.getBlockEntity(pos);
+        CopycatBlockEntity roof = (CopycatBlockEntity) TestCompat.blockEntity(helper, pos);
         helper.assertTrue(clear(helper, pos), "An empty roof hides the faces behind it");
         java.util.function.Consumer<net.minecraft.world.item.Item> skin = item -> {
             for (var slot : roof.slots()) {
@@ -107,12 +107,12 @@ public final class SkinTests {
         skin.accept(Items.STONE);
         helper.assertFalse(clear(helper, pos), "A stone roof is clear");
         helper.assertFalse(
-                helper.getBlockState(pos).getOcclusionShape(helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
+                TestCompat.occlusionShape(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
                 "A stone roof hides nothing");
         skin.accept(Items.GLASS);
         helper.assertTrue(clear(helper, pos), "A glass roof hides the faces behind it");
         helper.assertTrue(
-                helper.getBlockState(pos).getOcclusionShape(helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
+                TestCompat.occlusionShape(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos)).isEmpty(),
                 "A glass roof hides faces");
         skin.accept(Items.GLOWSTONE);
         helper.assertTrue(clear(helper, pos), "A glowing roof keeps its light inside");
@@ -213,7 +213,7 @@ public final class SkinTests {
         cube.setSkin("west", new Skin(new ItemStack(Items.OAK_LOG), 3, true));
         var tag = cube.saveWithoutMetadata(helper.getLevel().registryAccess());
         CopycatBlockEntity copy = new CopycatBlockEntity(cube.getBlockPos(), cube.getBlockState());
-        copy.loadWithComponents(tag, helper.getLevel().registryAccess());
+        TestCompat.load(copy, tag, helper);
         Skin skin = copy.skin("west");
         helper.assertTrue(skin.item().is(Items.OAK_LOG) && skin.rotation() == 3 && skin.alternate(), "lost: " + skin);
         helper.succeed();
@@ -229,10 +229,16 @@ public final class SkinTests {
     }
 
     public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {
-        for (String recipe : java.util.List.of(
-                "granite_alloy", "stone_alloy", "wrench", "copper_nugget", "copper_ingot_from_nuggets")) {
+        //? if <1.21.9 {
+        var recipes = java.util.List.of(
+                "granite_alloy", "stone_alloy", "wrench", "copper_nugget", "copper_ingot_from_nuggets");
+        //?} else {
+        /*// Since 1.21.9 the copper nugget and its recipes are Minecraft's
+        var recipes = java.util.List.of("granite_alloy", "stone_alloy", "wrench");
+        *///?}
+        for (String recipe : recipes) {
             helper.assertTrue(
-                    helper.getLevel().getRecipeManager().byKey(Yacc.id(recipe)).isPresent(),
+                    TestCompat.hasRecipe(helper, recipe),
                     "Recipe yacc:" + recipe + " is missing");
         }
         helper.assertTrue(
@@ -249,7 +255,7 @@ public final class SkinTests {
 
     private static CopycatBlockEntity placeCube(GameTestHelper helper) {
         helper.setBlock(CUBE, YaccBlocks.TEST_CUBE.get().defaultBlockState());
-        return (CopycatBlockEntity) helper.getBlockEntity(CUBE);
+        return (CopycatBlockEntity) TestCompat.blockEntity(helper, CUBE);
     }
 
     private static YaccConfig config(String text) {

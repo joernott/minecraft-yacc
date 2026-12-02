@@ -1,6 +1,6 @@
 package de.joernott.yacc.client.neoforge;
 
-//? if neoforge {
+//? if neoforge && <1.21.11 {
 import de.joernott.yacc.Yacc;
 import de.joernott.yacc.block.CopycatBlock;
 import de.joernott.yacc.blockentity.CopycatBlockEntity;

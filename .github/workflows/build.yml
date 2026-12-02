@@ -31,8 +31,8 @@ jobs:
       - name: Generated files are up to date
         run: |
           python3 scripts/generate_content.py
-          if [ -n "$(git status --porcelain -- src/main/resources)" ]; then
-            git status --short -- src/main/resources
+          if [ -n "$(git status --porcelain -- src/main/resources src/main/versioned)" ]; then
+            git status --short -- src/main/resources src/main/versioned
             echo "::error title=Generated files::Run scripts/generate_content.py and commit the result"
             exit 1
           fi
@@ -74,6 +74,22 @@ jobs:
           - node: 1.21.1-fabric
             gametest: runGameTestServer
           - node: 1.21.1-neoforge
+            gametest: runGameTestServer
+          - node: 1.21.11-fabric
+            gametest: runGameTestServer
+          - node: 1.21.11-neoforge
+            gametest: runGameTestServer
+          - node: 26.1.2-fabric
+            gametest: runGameTestServer
+          - node: 26.1.2-neoforge
+            gametest: runGameTestServer
+          - node: 26.2-fabric
+            gametest: runGameTestServer
+          - node: 26.2-neoforge
+            gametest: runGameTestServer
+          - node: 26.3-fabric
+            gametest: runGameTestServer
+          - node: 26.3-neoforge
             gametest: runGameTestServer
     steps:
       - uses: actions/checkout@v7

@@ -16,52 +16,64 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The quads of yacc blocks, the same for all loaders (sprint 14): the faces of the block's shape from {@code core},
- * each with the texture of the skin of its slot. The model of the loader (NeoForge: {@code CopycatModel}, Fabric:
- * {@code FabricCopycatModel}) asks for them per side and render type. Empty slots show the texture of the wrapped
- * model, the wireframe.
+ * The quads of yacc blocks, the same for all loaders (sprint 14) and Minecraft versions (sprint 15): the faces of the
+ * block's shape from {@code core}, each with the texture of the skin of its slot. The model of the loader asks for
+ * them per side and layer. Empty slots show the wireframe texture.
  */
 public final class CopycatQuads {
-    /** Tint indices of skins: {@code (slot index + 1) · TINT_FACTOR + tint index of the skin's quad}. */
+    /**
+     * Tint indices of skins: {@code (slot index + 1) · TINT_FACTOR + tint index of the skin's quad}. Since 26.1 the
+     * tint index is the index into a list of tint sources, so the factor is small.
+     */
+    //? if >=26.1 {
+    /*public static final int TINT_FACTOR = 4;
+    *///?} else {
     public static final int TINT_FACTOR = 1000;
+    //?}
 
     /** Brightness of the edges of shingles and ridges (255 is the normal brightness). */
     private static final int EDGE_SHADE = 165;
 
-    /** Integers per vertex of {@code DefaultVertexFormat.BLOCK}: position, color, texture, light, normal. */
-    private static final int VERTEX_SIZE = 8;
+    /** A model that draws yacc blocks with these quads (the door renderer uses them too). */
+    public interface Holder {
+        CopycatQuads quads();
+    }
 
     /**
-     * The quads of a side and render type.
+     * The quads of a side and layer.
      *
      * @param flat the indices of the quads without smooth lighting
+     * @param edges the indices of the darker quads of the edges of shingles and ridges
      */
-    public record Built(List<BakedQuad> quads, BitSet flat) {
+    public record Built(List<BakedQuad> quads, BitSet flat, BitSet edges) {
         public boolean ambientOcclusion(int index) {
             return !flat.get(index);
+        }
+
+        /** The color of the quad (ARGB): white, or grey for edges. */
+        public int color(int index) {
+            int b = edges.get(index) ? EDGE_SHADE : 255;
+            return 0xFF << 24 | b << 16 | b << 8 | b;
         }
     }
 
     private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
 
-    private record Key(
-            BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable RenderType renderType) {}
+    private record Key(BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
 
-    private final BakedModel original;
+    private final TextureAtlasSprite wireframe;
 
     /**
-     * Built quads per block state, skins, side and render type. Chunks are rebuilt often, and the same roof with the
-     * same skins is usually used many times. The cache belongs to the model, so a resource reload empties it.
+     * Built quads per block state, skins, side and layer. Chunks are rebuilt often, and the same roof with the same
+     * skins is usually used many times. The cache belongs to the model, so a resource reload empties it.
      */
     private final Map<Key, Built> cache = Collections.synchronizedMap(new LinkedHashMap<>(256, 0.75f, true) {
         @Override
@@ -70,58 +82,49 @@ public final class CopycatQuads {
         }
     });
 
-    /** @param original the model of the block state, whose texture is the wireframe of empty slots */
-    public CopycatQuads(BakedModel original) {
-        this.original = original;
+    /** @param wireframe the texture of empty slots, the particle texture of the block's model */
+    public CopycatQuads(TextureAtlasSprite wireframe) {
+        this.wireframe = wireframe;
     }
 
     /**
      * The quads of a yacc block state with its skins on one side ({@code null}: the faces inside the block), of one
-     * render type ({@code null}: all).
+     * layer ({@code null}: all).
      */
     public Built quads(
-            BlockState state,
-            Map<String, Skin> skins,
-            @Nullable Direction side,
-            RandomSource rand,
-            @Nullable RenderType renderType) {
+            BlockState state, Map<String, Skin> skins, @Nullable Direction side, RandomSource rand, @Nullable Layer layer) {
         if (!(state.getBlock() instanceof CopycatBlock block)) {
-            return new Built(List.of(), new BitSet());
+            return new Built(List.of(), new BitSet(), new BitSet());
         }
         Map<String, Skin> shown = block instanceof DoorBlock ? DoorBlock.displaySkins(state, skins) : skins;
         Map<String, SkinKey> key = new HashMap<>();
         shown.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
         return cache.computeIfAbsent(
-                new Key(state, key, side, renderType), k -> build(block, state, shown, side, rand, renderType));
+                new Key(state, key, side, layer), k -> build(block, state, shown, side, rand, layer));
     }
 
-    /** The render types of a block with these skins: solid, cutout for the wireframe, and those of the skins. */
-    public static List<RenderType> renderTypes(Map<String, Skin> skins, RandomSource rand) {
-        List<RenderType> types = new ArrayList<>();
-        types.add(RenderType.solid());
-        types.add(RenderType.cutout());
+    /** All quads of a block state without skins (items): the faces of all sides. */
+    public List<BakedQuad> allQuads(BlockState state) {
+        RandomSource rand = RandomSource.create(42);
+        List<BakedQuad> all = new ArrayList<>(quads(state, Map.of(), null, rand, null).quads());
+        for (Direction side : Direction.values()) {
+            all.addAll(quads(state, Map.of(), side, rand, null).quads());
+        }
+        return all;
+    }
+
+    /** The layers of a block with these skins: solid, cutout for the wireframe, and those of the skins. */
+    public static List<Layer> layers(Map<String, Skin> skins, RandomSource rand) {
+        List<Layer> layers = new ArrayList<>();
+        layers.add(Layer.SOLID);
+        layers.add(Layer.CUTOUT);
         for (Skin skin : skins.values()) {
-            RenderType type = renderType(skin.blockState(), rand);
-            if (!types.contains(type)) {
-                types.add(type);
+            Layer layer = Layer.of(skin.blockState(), rand);
+            if (!layers.contains(layer)) {
+                layers.add(layer);
             }
         }
-        return types;
-    }
-
-    /** The render type of a skin: the first chunk render type of its model; cutout for the wireframe of empty slots. */
-    public static RenderType renderType(@Nullable BlockState skin, RandomSource rand) {
-        if (skin == null) {
-            return RenderType.cutout();
-        }
-        //? if neoforge {
-        List<RenderType> types = modelOf(skin)
-                .getRenderTypes(skin, rand, net.neoforged.neoforge.client.model.data.ModelData.EMPTY)
-                .asList();
-        return types.isEmpty() ? RenderType.solid() : types.get(0);
-        //?} else {
-        /*return net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(skin);
-        *///?}
+        return layers;
     }
 
     /** The sprite of particles of a block with these skins: the one of the first skin, else the wireframe. */
@@ -129,10 +132,10 @@ public final class CopycatQuads {
         for (Skin skin : skins.values()) {
             BlockState state = skin.blockState();
             if (state != null) {
-                return modelOf(state).getParticleIcon();
+                return particle(state);
             }
         }
-        return original.getParticleIcon();
+        return wireframe;
     }
 
     private Built build(
@@ -141,11 +144,12 @@ public final class CopycatQuads {
             Map<String, Skin> skins,
             @Nullable Direction side,
             RandomSource rand,
-            @Nullable RenderType renderType) {
+            @Nullable Layer layer) {
         List<SkinSlot> slots = block.slots();
         Side cull = side == null ? null : Side.values()[side.ordinal()];
         List<BakedQuad> quads = new ArrayList<>();
         BitSet flat = new BitSet();
+        BitSet edges = new BitSet();
         for (Face face : block.shape(state).faces()) {
             if (face.cull() != cull) {
                 continue;
@@ -154,7 +158,7 @@ public final class CopycatQuads {
             boolean edge = Face.isEdge(face.slot());
             Skin skin = skins.getOrDefault(slot, Skin.EMPTY);
             BlockState skinState = skin.blockState();
-            if (renderType != null && renderType != renderType(skinState, rand)) {
+            if (layer != null && layer != Layer.of(skinState, rand)) {
                 continue;
             }
             int index = slotIndex(slots, slot);
@@ -162,7 +166,6 @@ public final class CopycatQuads {
             // results (task 9.16): such faces, and the ridge tiles as a whole, are lit evenly
             boolean ambientOcclusion = !Face.isFlat(face.slot()) && insideBlock(face);
             List<TexturedFace> textured = new ArrayList<>();
-            List<Integer> brightness = new ArrayList<>();
             if (edge) {
                 // The edges of shingles and ridges always show the side texture, darker
                 TexturedFace edgeFace = TexturedFace.of(face, skin.rotation(), false);
@@ -170,12 +173,10 @@ public final class CopycatQuads {
                     edgeFace = new TexturedFace(face, edgeFace.uvs(), Side.NORTH);
                 }
                 textured.add(edgeFace);
-                brightness.add(EDGE_SHADE);
             } else {
                 // For doors the alternate texture is the upper half, not the top
                 boolean alternate = skin.alternate() && !skin.isDoor();
                 textured.add(TexturedFace.of(face, skin.rotation(), alternate));
-                brightness.add(255);
             }
             if (skinState == null) {
                 // The wireframe of an empty slot is seen through: its faces are drawn from both sides
@@ -183,16 +184,25 @@ public final class CopycatQuads {
                 Collections.reverse(corners);
                 Face back = Face.of(face.slot(), face.cull(), corners.toArray(Vec3[]::new));
                 textured.add(TexturedFace.of(back, skin.rotation(), false));
-                brightness.add(255);
             }
-            for (int i = 0; i < textured.size(); i++) {
+            for (TexturedFace texturedFace : textured) {
                 if (!ambientOcclusion) {
                     flat.set(quads.size());
                 }
-                quads.add(bake(textured.get(i), skinState, index, rand, brightness.get(i), ambientOcclusion));
+                if (edge) {
+                    edges.set(quads.size());
+                }
+                quads.add(bake(
+                        texturedFace,
+                        skinState,
+                        Layer.of(skinState, rand),
+                        index,
+                        rand,
+                        edge ? EDGE_SHADE : 255,
+                        ambientOcclusion));
             }
         }
-        return new Built(List.copyOf(quads), flat);
+        return new Built(List.copyOf(quads), flat, edges);
     }
 
     private static int slotIndex(List<SkinSlot> slots, String id) {
@@ -204,61 +214,178 @@ public final class CopycatQuads {
         return 0;
     }
 
-    private static BakedModel modelOf(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+    /** The particle sprite of a skin block. */
+    private static TextureAtlasSprite particle(BlockState state) {
+        //? if >=26.1 {
+        /*return Minecraft.getInstance()
+                .getModelManager()
+                .getBlockStateModelSet()
+                .get(state)
+                .particleMaterial()
+                .sprite();
+        *///?} elif >=1.21.11 {
+        /*return Minecraft.getInstance().getBlockRenderer().getBlockModel(state).particleIcon();
+        *///?} else {
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state).getParticleIcon();
+        //?}
     }
 
     private BakedQuad bake(
             TexturedFace textured,
             @Nullable BlockState skin,
+            Layer layer,
             int slotIndex,
             RandomSource rand,
             int brightness,
             boolean ambientOcclusion) {
-        TextureAtlasSprite sprite = original.getParticleIcon();
+        TextureAtlasSprite sprite = wireframe;
         int tint = -1;
         if (skin != null) {
             BakedQuad source = sourceQuad(skin, Direction.values()[textured.textureSide().ordinal()], rand);
             if (source != null) {
-                sprite = source.getSprite();
-                if (source.isTinted()) {
-                    tint = (slotIndex + 1) * TINT_FACTOR + source.getTintIndex();
+                sprite = sprite(source);
+                if (tintIndex(source) >= 0) {
+                    tint = (slotIndex + 1) * TINT_FACTOR + tintIndex(source);
                 }
             } else {
-                sprite = modelOf(skin).getParticleIcon();
+                sprite = particle(skin);
             }
         }
         Face face = textured.face();
         Vec3 normal = face.normal();
+        List<Vec3> positions = face.positions();
+        float[] x = new float[4];
+        float[] y = new float[4];
+        float[] z = new float[4];
+        float[] u = new float[4];
+        float[] v = new float[4];
+        for (int i = 0; i < 4; i++) {
+            // A triangle is a quad whose last corner repeats the third
+            int corner = Math.min(i, positions.size() - 1);
+            Vec3 p = positions.get(corner);
+            TexturedFace.Uv uv = textured.uvs().get(corner);
+            x[i] = (float) p.x();
+            y[i] = (float) p.y();
+            z[i] = (float) p.z();
+            u[i] = sprite.getU((float) uv.u());
+            v[i] = sprite.getV((float) uv.v());
+        }
+        //? if >=1.21.11 {
+        /*Direction direction =
+                Direction.getApproximateNearest((float) normal.x(), (float) normal.y(), (float) normal.z());
+        org.joml.Vector3fc[] corners = new org.joml.Vector3fc[4];
+        long[] uvs = new long[4];
+        for (int i = 0; i < 4; i++) {
+            corners[i] = new org.joml.Vector3f(x[i], y[i], z[i]);
+            uvs[i] = net.minecraft.client.model.geom.builders.UVPair.pack(u[i], v[i]);
+        }
+        *///?} else {
+        Direction direction = Direction.getNearest(normal.x(), normal.y(), normal.z());
+        //?}
+        //? if >=26.3 {
+        /*var material = new net.minecraft.client.resources.model.sprite.Material.Baked(sprite, false);
+        var transparency = switch (layer) {
+            case SOLID -> com.mojang.blaze3d.platform.Transparency.NONE;
+            case TRANSLUCENT -> com.mojang.blaze3d.platform.Transparency.TRANSLUCENT;
+            default -> com.mojang.blaze3d.platform.Transparency.TRANSPARENT;
+        };
+        *///?} elif >=26.1 {
+        /*var itemRenderType = layer == Layer.TRANSLUCENT
+                ? net.minecraft.client.renderer.Sheets.translucentBlockItemSheet()
+                : net.minecraft.client.renderer.Sheets.cutoutBlockItemSheet();
+        *///?}
+        //? if >=26.3 && neoforge {
+        /*int color = 0xFF << 24 | brightness << 16 | brightness << 8 | brightness;
+        return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                direction,
+                BakedQuad.MaterialInfo.of(material, transparency, tint, null, 0, ambientOcclusion),
+                net.neoforged.neoforge.client.model.quad.BakedNormals.of(
+                        net.neoforged.neoforge.client.model.quad.BakedNormals.pack(
+                                (float) normal.x(), (float) normal.y(), (float) normal.z())),
+                net.neoforged.neoforge.client.model.quad.BakedColors.of(color));
+        *///?} elif >=26.3 {
+        /*return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                direction,
+                BakedQuad.MaterialInfo.of(material, transparency, tint, null, 0));
+        *///?} elif >=26.1 && neoforge {
+        /*int color = 0xFF << 24 | brightness << 16 | brightness << 8 | brightness;
+        return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                direction,
+                new BakedQuad.MaterialInfo(sprite, layer.section(), itemRenderType, tint, true, 0, ambientOcclusion),
+                net.neoforged.neoforge.client.model.quad.BakedNormals.of(
+                        net.neoforged.neoforge.client.model.quad.BakedNormals.pack(
+                                (float) normal.x(), (float) normal.y(), (float) normal.z())),
+                net.neoforged.neoforge.client.model.quad.BakedColors.of(color));
+        *///?} elif >=26.1 {
+        /*// The color of edges and smooth light are set when the quads are emitted (Built)
+        return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                direction,
+                new BakedQuad.MaterialInfo(sprite, layer.section(), itemRenderType, tint, true, 0));
+        *///?} elif >=1.21.11 && neoforge {
+        /*int color = 0xFF << 24 | brightness << 16 | brightness << 8 | brightness;
+        return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                tint, direction, sprite, true, 0,
+                net.neoforged.neoforge.client.model.quad.BakedNormals.of(
+                        net.neoforged.neoforge.client.model.quad.BakedNormals.pack(
+                                (float) normal.x(), (float) normal.y(), (float) normal.z())),
+                net.neoforged.neoforge.client.model.quad.BakedColors.of(color),
+                ambientOcclusion);
+        *///?} elif >=1.21.11 {
+        /*// The color of edges is set when the quads are emitted (Built.color)
+        return new BakedQuad(
+                corners[0], corners[1], corners[2], corners[3], uvs[0], uvs[1], uvs[2], uvs[3],
+                tint, direction, sprite, true, 0);
+        *///?} else {
+        return legacyQuad(x, y, z, u, v, normal, brightness, tint, direction, sprite, ambientOcclusion);
+        //?}
+    }
+
+    //? if <1.21.11 {
+    /** Integers per vertex of {@code DefaultVertexFormat.BLOCK}: position, color, texture, light, normal. */
+    private static final int VERTEX_SIZE = 8;
+
+    /** A quad in the vertex format of Minecraft before 1.21.5: eight integers per vertex. */
+    private static BakedQuad legacyQuad(
+            float[] x,
+            float[] y,
+            float[] z,
+            float[] u,
+            float[] v,
+            Vec3 normal,
+            int brightness,
+            int tint,
+            Direction direction,
+            TextureAtlasSprite sprite,
+            boolean ambientOcclusion) {
         int packedNormal = ((int) Math.round(normal.x() * 127) & 0xFF)
                 | ((int) Math.round(normal.y() * 127) & 0xFF) << 8
                 | ((int) Math.round(normal.z() * 127) & 0xFF) << 16;
         // Colors are stored as bytes R, G, B, A, read as a little-endian integer
         int color = 0xFF << 24 | brightness << 16 | brightness << 8 | brightness;
         int[] vertices = new int[4 * VERTEX_SIZE];
-        List<Vec3> positions = face.positions();
         for (int i = 0; i < 4; i++) {
-            // A triangle is a quad whose last corner repeats the third
-            int corner = Math.min(i, positions.size() - 1);
-            Vec3 p = positions.get(corner);
-            TexturedFace.Uv uv = textured.uvs().get(corner);
             int offset = i * VERTEX_SIZE;
-            vertices[offset] = Float.floatToRawIntBits((float) p.x());
-            vertices[offset + 1] = Float.floatToRawIntBits((float) p.y());
-            vertices[offset + 2] = Float.floatToRawIntBits((float) p.z());
+            vertices[offset] = Float.floatToRawIntBits(x[i]);
+            vertices[offset + 1] = Float.floatToRawIntBits(y[i]);
+            vertices[offset + 2] = Float.floatToRawIntBits(z[i]);
             vertices[offset + 3] = color;
-            vertices[offset + 4] = Float.floatToRawIntBits(sprite.getU((float) uv.u()));
-            vertices[offset + 5] = Float.floatToRawIntBits(sprite.getV((float) uv.v()));
+            vertices[offset + 4] = Float.floatToRawIntBits(u[i]);
+            vertices[offset + 5] = Float.floatToRawIntBits(v[i]);
             vertices[offset + 6] = 0;
             vertices[offset + 7] = packedNormal;
         }
-        Direction direction = Direction.getNearest(normal.x(), normal.y(), normal.z());
         //? if neoforge {
         return new BakedQuad(vertices, tint, direction, sprite, true, ambientOcclusion);
         //?} else {
         /*return new BakedQuad(vertices, tint, direction, sprite, true);
         *///?}
     }
+    //?}
 
     private static boolean insideBlock(Face face) {
         double e = 1e-4;
@@ -270,25 +397,81 @@ public final class CopycatQuads {
         return true;
     }
 
+    /** The sprite of a quad. */
+    public static TextureAtlasSprite sprite(BakedQuad quad) {
+        //? if >=26.1 {
+        /*return quad.materialInfo().sprite();
+        *///?} elif >=1.21.11 {
+        /*return quad.sprite();
+        *///?} else {
+        return quad.getSprite();
+        //?}
+    }
+
+    /** The tint index of a quad, -1 if it is not tinted. */
+    public static int tintIndex(BakedQuad quad) {
+        //? if >=26.1 {
+        /*return quad.materialInfo().tintIndex();
+        *///?} elif >=1.21.11 {
+        /*return quad.tintIndex();
+        *///?} else {
+        return quad.getTintIndex();
+        //?}
+    }
+
+    /** The direction of a quad. */
+    public static Direction direction(BakedQuad quad) {
+        //? if >=1.21.11 {
+        /*return quad.direction();
+        *///?} else {
+        return quad.getDirection();
+        //?}
+    }
+
     /** The first quad of the skin's model on that side, or of the unculled quads if there is none. */
     @Nullable
     private static BakedQuad sourceQuad(BlockState skin, Direction side, RandomSource rand) {
-        BakedModel model = modelOf(skin);
-        //? if neoforge {
-        RenderType type = renderType(skin, rand);
+        //? if >=26.1 {
+        /*List<BakedQuad> quads = new ArrayList<>();
+        List<BakedQuad> inside = new ArrayList<>();
+        var parts = new ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(skin).collectParts(rand, parts);
+        for (var part : parts) {
+            quads.addAll(part.getQuads(side));
+            inside.addAll(part.getQuads(null));
+        }
+        if (quads.isEmpty()) {
+            quads = inside;
+        }
+        *///?} elif >=1.21.11 {
+        /*List<BakedQuad> quads = new ArrayList<>();
+        List<BakedQuad> inside = new ArrayList<>();
+        for (var part : Minecraft.getInstance().getBlockRenderer().getBlockModel(skin).collectParts(rand)) {
+            quads.addAll(part.getQuads(side));
+            inside.addAll(part.getQuads(null));
+        }
+        if (quads.isEmpty()) {
+            quads = inside;
+        }
+        *///?} elif neoforge {
+        net.minecraft.client.resources.model.BakedModel model =
+                Minecraft.getInstance().getBlockRenderer().getBlockModel(skin);
+        net.minecraft.client.renderer.RenderType type = Layer.of(skin, rand).chunk();
         net.neoforged.neoforge.client.model.data.ModelData empty = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
         List<BakedQuad> quads = model.getQuads(skin, side, rand, empty, type);
         if (quads.isEmpty()) {
             quads = model.getQuads(skin, null, rand, empty, type);
         }
         //?} else {
-        /*List<BakedQuad> quads = model.getQuads(skin, side, rand);
+        /*net.minecraft.client.resources.model.BakedModel model =
+                Minecraft.getInstance().getBlockRenderer().getBlockModel(skin);
+        List<BakedQuad> quads = model.getQuads(skin, side, rand);
         if (quads.isEmpty()) {
             quads = model.getQuads(skin, null, rand);
         }
         *///?}
         for (BakedQuad quad : quads) {
-            if (quad.getDirection() == side) {
+            if (direction(quad) == side) {
                 return quad;
             }
         }

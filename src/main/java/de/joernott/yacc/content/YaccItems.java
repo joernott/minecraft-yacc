@@ -42,10 +42,15 @@ public final class YaccItems {
     private YaccItems() {}
 
     public static void register() {
-        WRENCH = item("wrench", () -> new Item(new Item.Properties().stacksTo(1)));
-        GRANITE_ALLOY = item("granite_alloy", () -> new Item(new Item.Properties()));
-        STONE_ALLOY = item("stone_alloy", () -> new Item(new Item.Properties()));
-        COPPER_NUGGET = item("copper_nugget", () -> new Item(new Item.Properties()));
+        WRENCH = item("wrench", p -> new Item(p.stacksTo(1)));
+        GRANITE_ALLOY = item("granite_alloy", Item::new);
+        STONE_ALLOY = item("stone_alloy", Item::new);
+        //? if <1.21.9 {
+        // Since 1.21.9 Minecraft has its own copper nugget
+        COPPER_NUGGET = item("copper_nugget", Item::new);
+        //?} else {
+        /*COPPER_NUGGET = () -> net.minecraft.world.item.Items.COPPER_NUGGET;
+        *///?}
         TEST_CUBE = blockItem("test_cube", YaccBlocks.TEST_CUBE);
         ROOF = blockItem("roof", YaccBlocks.ROOF);
         WINDOW_ROOF = blockItem("window_roof", YaccBlocks.WINDOW_ROOF);
@@ -91,14 +96,28 @@ public final class YaccItems {
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));
+        //? if <1.21.9 {
         YaccCreativeTab.add(COPPER_NUGGET, () -> true);
+        //?}
     }
 
-    private static Supplier<Item> item(String name, Supplier<Item> factory) {
-        return Platform.INSTANCE.register(BuiltInRegistries.ITEM, name, factory);
+    /** Registers an item; since 1.21.2 the properties contain its ID. */
+    private static Supplier<Item> item(String name, java.util.function.Function<Item.Properties, Item> factory) {
+        return Platform.INSTANCE.register(BuiltInRegistries.ITEM, name, () -> {
+            Item.Properties properties = new Item.Properties();
+            //? if >=1.21.2 {
+            /*properties.setId(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.ITEM, Yacc.id(name)));
+            *///?}
+            return factory.apply(properties);
+        });
     }
 
     private static Supplier<Item> blockItem(String name, Supplier<? extends Block> block) {
-        return item(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        //? if >=1.21.2 {
+        /*return item(name, properties -> new BlockItem(block.get(), properties.useBlockDescriptionPrefix()));
+        *///?} else {
+        return item(name, properties -> new BlockItem(block.get(), properties));
+        //?}
     }
 }

@@ -47,7 +47,7 @@ public record SetFilterPayload(BlockPos pos, CompoundTag settings, boolean conne
     }
 
     private static void handle(SetFilterPayload payload, ServerPlayer player) {
-        var level = player.serverLevel();
+        var level = de.joernott.yacc.compat.Compat.level(player);
         if (!level.isLoaded(payload.pos())
                 || player.distanceToSqr(Vec3.atCenterOf(payload.pos())) > MAX_DISTANCE_SQUARED) {
             return;
@@ -68,7 +68,7 @@ public record SetFilterPayload(BlockPos pos, CompoundTag settings, boolean conne
             return 0;
         }
         if (!filter.mayEdit(player)) {
-            player.displayClientMessage(Component.translatable("yacc.filter.not_owner", filter.ownerName()), true);
+            de.joernott.yacc.compat.Compat.message(player, Component.translatable("yacc.filter.not_owner", filter.ownerName()), true);
             return 0;
         }
         filter.setSettings(settings);

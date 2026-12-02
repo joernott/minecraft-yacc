@@ -49,43 +49,43 @@ public final class YaccBlocks {
     private YaccBlocks() {}
 
     public static void register() {
-        TEST_CUBE = copycat("test_cube", () -> new TestCubeBlock(copycatProperties()));
-        ROOF = copycat("roof", () -> new RoofBlock(copycatProperties(), RoofProfile.ROOF));
-        WINDOW_ROOF = copycat("window_roof", () -> new WindowRoofBlock(copycatProperties()));
-        TOP_ROOF = copycat("top_roof", () -> new TopRoofBlock(copycatProperties(), "roof", 1));
-        STEEP_ROOF_LOWER = copycat("steep_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true));
-        STEEP_ROOF_UPPER = copycat("steep_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true));
-        STEEP_TOP_ROOF = copycat("steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2));
-        WIDE_ROOF_LOWER = copycat("wide_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false));
-        WIDE_ROOF_UPPER = copycat("wide_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false));
+        TEST_CUBE = copycat("test_cube", p -> new TestCubeBlock(p));
+        ROOF = copycat("roof", p -> new RoofBlock(p, RoofProfile.ROOF));
+        WINDOW_ROOF = copycat("window_roof", p -> new WindowRoofBlock(p));
+        TOP_ROOF = copycat("top_roof", p -> new TopRoofBlock(p, "roof", 1));
+        STEEP_ROOF_LOWER = copycat("steep_roof_lower", p -> new StackedRoofBlock(
+                p, RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true));
+        STEEP_ROOF_UPPER = copycat("steep_roof_upper", p -> new StackedRoofBlock(
+                p, RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true));
+        STEEP_TOP_ROOF = copycat("steep_top_roof", p -> new TopRoofBlock(p, "steep_upper", 2));
+        WIDE_ROOF_LOWER = copycat("wide_roof_lower", p -> new StackedRoofBlock(
+                p, RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false));
+        WIDE_ROOF_UPPER = copycat("wide_roof_upper", p -> new StackedRoofBlock(
+                p, RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false));
         WIDE_TOP_ROOF = copycat(
-                "wide_top_roof", () -> new TopRoofBlock(copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5));
+                "wide_top_roof", p -> new TopRoofBlock(p, "wide_upper", 0.5, "wide_lower", 0.5));
         // The shingled versions (task 9.6): same families, so they join the plain roofs
-        SHINGLED_ROOF = copycat("shingled_roof", () -> new RoofBlock(copycatProperties(), RoofProfile.ROOF, true));
+        SHINGLED_ROOF = copycat("shingled_roof", p -> new RoofBlock(p, RoofProfile.ROOF, true));
         SHINGLED_TOP_ROOF = copycat(
-                "shingled_top_roof", () -> new TopRoofBlock(copycatProperties(), "roof", 1).shingled());
-        SHINGLED_STEEP_ROOF_LOWER = copycat("shingled_steep_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true, true));
-        SHINGLED_STEEP_ROOF_UPPER = copycat("shingled_steep_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true, true));
+                "shingled_top_roof", p -> new TopRoofBlock(p, "roof", 1).shingled());
+        SHINGLED_STEEP_ROOF_LOWER = copycat("shingled_steep_roof_lower", p -> new StackedRoofBlock(
+                p, RoofProfile.STEEP_LOWER, RoofProfile.STEEP_UPPER, false, true, true));
+        SHINGLED_STEEP_ROOF_UPPER = copycat("shingled_steep_roof_upper", p -> new StackedRoofBlock(
+                p, RoofProfile.STEEP_UPPER, RoofProfile.STEEP_LOWER, true, true, true));
         SHINGLED_STEEP_TOP_ROOF = copycat(
-                "shingled_steep_top_roof", () -> new TopRoofBlock(copycatProperties(), "steep_upper", 2).shingled());
-        SHINGLED_WIDE_ROOF_LOWER = copycat("shingled_wide_roof_lower", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false, true));
-        SHINGLED_WIDE_ROOF_UPPER = copycat("shingled_wide_roof_upper", () -> new StackedRoofBlock(
-                copycatProperties(), RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false, true));
-        SHINGLED_WIDE_TOP_ROOF = copycat("shingled_wide_top_roof", () -> new TopRoofBlock(
-                        copycatProperties(), "wide_upper", 0.5, "wide_lower", 0.5)
+                "shingled_steep_top_roof", p -> new TopRoofBlock(p, "steep_upper", 2).shingled());
+        SHINGLED_WIDE_ROOF_LOWER = copycat("shingled_wide_roof_lower", p -> new StackedRoofBlock(
+                p, RoofProfile.WIDE_LOWER, RoofProfile.WIDE_UPPER, false, false, true));
+        SHINGLED_WIDE_ROOF_UPPER = copycat("shingled_wide_roof_upper", p -> new StackedRoofBlock(
+                p, RoofProfile.WIDE_UPPER, RoofProfile.WIDE_LOWER, true, false, true));
+        SHINGLED_WIDE_TOP_ROOF = copycat("shingled_wide_top_roof", p -> new TopRoofBlock(
+                        p, "wide_upper", 0.5, "wide_lower", 0.5)
                 .shingled());
         // Doors (sprint 10)
-        DOOR_HINGE = copycat("door_hinge", () -> new DoorHingeBlock(copycatProperties()));
-        DOOR_EXTENSION = copycat("door_extension", () -> new DoorBlock(copycatProperties()));
+        DOOR_HINGE = copycat("door_hinge", p -> new DoorHingeBlock(p));
+        DOOR_EXTENSION = copycat("door_extension", p -> new DoorBlock(p));
         // The filter block (sprint 13): its collision and light depend on the block entity, so they are not cached
-        FILTER_BLOCK = copycat("filter_block", () -> new FilterBlock(copycatProperties().dynamicShape()));
+        FILTER_BLOCK = copycat("filter_block", p -> new FilterBlock(p.dynamicShape()));
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
@@ -99,8 +99,17 @@ public final class YaccBlocks {
                 .isRedstoneConductor((state, level, pos) -> false);
     }
 
-    private static <T extends CopycatBlock> Supplier<T> copycat(String name, Supplier<T> factory) {
-        Supplier<T> block = Platform.INSTANCE.register(BuiltInRegistries.BLOCK, name, factory);
+    /** Registers a yacc block with {@link #copycatProperties}; since 1.21.2 the properties contain its ID. */
+    private static <T extends CopycatBlock> Supplier<T> copycat(
+            String name, java.util.function.Function<BlockBehaviour.Properties, T> factory) {
+        Supplier<T> block = Platform.INSTANCE.register(BuiltInRegistries.BLOCK, name, () -> {
+            BlockBehaviour.Properties properties = copycatProperties();
+            //? if >=1.21.2 {
+            /*properties.setId(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.BLOCK, de.joernott.yacc.Yacc.id(name)));
+            *///?}
+            return factory.apply(properties);
+        });
         COPYCATS.add(block);
         return block;
     }

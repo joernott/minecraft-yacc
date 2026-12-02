@@ -54,7 +54,7 @@ public final class SkinActions {
         if (!old.isEmpty() && ItemStack.isSameItemSameComponents(old.item(), stack)) {
             return false;
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack applied = stack.copyWithCount(1);
             entity.setSkin(slot.id(), old.withItem(applied));
             if (!player.getAbilities().instabuild) {
@@ -62,7 +62,11 @@ public final class SkinActions {
             }
             // The replaced skin goes back to the player, also in creative mode
             if (!old.isEmpty()) {
+                //? if >=26.3 {
+                /*player.getInventory().placeItemBackInInventory(old.item(), net.minecraft.util.Prediction.SERVER_ONLY);
+                *///?} else {
                 player.getInventory().placeItemBackInInventory(old.item());
+                //?}
             }
             playSound(level, pos, applied);
         }
@@ -78,7 +82,7 @@ public final class SkinActions {
         if (slot.isEmpty()) {
             return false;
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             entity.setSkin(slot.get().id(), entity.skin(slot.get().id()).next());
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 1.2f);
         }
