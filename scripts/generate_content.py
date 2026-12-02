@@ -90,7 +90,11 @@ def main():
                     "result": {"id": f"yacc:{block}", "count": count},
                 }
                 if condition:
-                    recipe = {"neoforge:conditions": [condition], **recipe}
+                    recipe = {
+                        "neoforge:conditions": [condition],
+                        "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [condition["modid"]]}],
+                        **recipe,
+                    }
                 write(data / f"yacc/recipe/{block}_from_{alloy}.json", recipe)
     blocks = [f"yacc:{block}" for block in BLOCKS]
     write(data / "minecraft/tags/block/mineable/axe.json", {"values": blocks})

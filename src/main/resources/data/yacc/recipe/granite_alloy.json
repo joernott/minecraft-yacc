@@ -5,6 +5,12 @@
       "option": "enableGraniteAlloy"
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "yacc:config",
+      "option": "enableGraniteAlloy"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

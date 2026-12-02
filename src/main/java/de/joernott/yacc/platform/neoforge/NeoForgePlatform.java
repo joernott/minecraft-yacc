@@ -60,6 +60,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public String modVersion(String id) {
+        return ModList.get().getModContainerById(id).orElseThrow().getModInfo().getVersion().toString();
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public <T> Supplier<T> register(Registry<? super T> registry, String name, Supplier<T> factory) {
         DeferredRegister<Object> deferred = (DeferredRegister<Object>) registers.computeIfAbsent(registry.key(), key -> {

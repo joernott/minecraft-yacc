@@ -2,6 +2,12 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.4.0
+
+Fabric.
+
+- yacc is now also available for **Fabric** on Minecraft 1.21.1 (with Fabric API), with all blocks of the NeoForge version: roofs, doors and filter blocks, skins with tints and light, the dialog, recipes and the configuration.
+
 ## 0.3.0
 
 The filter block, and the first version on Modrinth and CurseForge.

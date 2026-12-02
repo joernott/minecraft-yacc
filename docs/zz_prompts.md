@@ -183,3 +183,7 @@ I have been running more tests and found a few issues:
 - The copper nugget should have the shape of the gold nugget instead of a copper coin
 - The alloy blocks should look more like the create andesite alloy
 - Putting glowstone on the underside of a roof does not emit any light
+
+## 2026-12-01 – Start sprint 14
+
+Tag pushed, start sprint 14

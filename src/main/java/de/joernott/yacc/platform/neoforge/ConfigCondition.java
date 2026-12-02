@@ -19,13 +19,7 @@ public record ConfigCondition(String option) implements ICondition {
 
     @Override
     public boolean test(IContext context) {
-        for (YaccConfig.Setting<?> setting : YaccConfig.SETTINGS) {
-            if (setting.key().equals(option) && setting instanceof YaccConfig.BooleanSetting booleanSetting) {
-                return Yacc.config().get(booleanSetting);
-            }
-        }
-        Yacc.LOGGER.warn("Recipe condition yacc:config with unknown option {}", option);
-        return false;
+        return Yacc.configEnabled(option);
     }
 
     @Override

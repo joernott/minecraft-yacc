@@ -16,14 +16,15 @@ import net.minecraft.world.inventory.MenuType;
 
 /**
  * Access to the functionality of the mod loader. All loader-specific code outside of the entry points
- * goes through this interface, so that the rest of the mod is the same for all loaders (Fabric follows in
- * sprint 14).
+ * goes through this interface, so that the rest of the mod is the same for all loaders.
  */
 public interface Platform {
     Platform INSTANCE =
             //? if neoforge {
             new de.joernott.yacc.platform.neoforge.NeoForgePlatform();
-            //?}
+            //?} else {
+            /*new de.joernott.yacc.platform.fabric.FabricPlatform();
+            *///?}
 
     /** Name of the mod loader, e.g. "NeoForge". */
     String loaderName();
@@ -36,6 +37,9 @@ public interface Platform {
 
     /** True if a mod with this ID is loaded. */
     boolean isModLoaded(String id);
+
+    /** The version of a loaded mod. */
+    String modVersion(String id);
 
     /**
      * Registers an object in a registry of Minecraft under the name {@code yacc:<name>}. The returned

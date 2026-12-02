@@ -2,7 +2,7 @@
 
 yacc (**Y**et **A**nother **C**opy**C**at) is another copycat mod for Minecraft. It is inspired by the copycat blocks of the original Create mod, by [Macaw's Roofs](https://modrinth.com/mod/macaws-roofs), [Create: More Copycats](https://github.com/Bennyboy1695/Create-More-Copycats), its successor [Copycats+](https://github.com/copycats-plus/copycats) and countless others like Create: Extra Copycats, Create: Copyfoxes, [Copycats+ Additions](https://github.com/Agent772/create-copycat-plus-additions) and more. These mods are only inspiration. No code or assets are taken from them.
 
-The mod is developed first for NeoForge and Minecraft 1.21.1. Fabric and newer Minecraft versions follow later. It is therefore standalone and does not rely on other mods being present. If Create is installed, its andesite alloy can be used in the recipes (see [Recipes](#recipes)).
+The mod was developed first for NeoForge and Minecraft 1.21.1; since 0.4.0 it is also available for Fabric (with Fabric API). Newer Minecraft versions follow later. It is standalone and does not rely on other mods being present. If Create is installed, its andesite alloy can be used in the recipes (see [Recipes](#recipes)).
 
 The purpose of this mod is to provide more skinnable blocks to build with, starting with roof blocks similar in shape to the ones of Macaw's Roofs.
 

@@ -63,6 +63,8 @@ jobs:
       matrix:
         # One entry per Stonecutter node (see settings.gradle.kts)
         include:
+          - node: 1.21.1-fabric
+            gametest: runGameTestServer
           - node: 1.21.1-neoforge
             gametest: runGameTestServer
     steps:

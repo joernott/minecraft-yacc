@@ -262,10 +262,14 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 14.1 | Node `1.21.1-fabric`; platform implementation (registration, networking, menus, configuration). | |
-| 14.2 | Rendering with the Fabric Renderer API (`FabricBakedModel`, render data instead of `ModelData`), several render types per block. | |
-| 14.3 | Replacements for NeoForge hooks: light, pick block, recipe conditions. | |
-| 14.4 | Fabric test server on the VM, GameTests in CI for both loaders, release for both loaders. | |
+| 14.1 | Node `1.21.1-fabric`; platform implementation (registration, networking, menus, configuration). | ✅ |
+| 14.2 | Rendering with the Fabric Renderer API (`FabricBakedModel`, render data instead of `ModelData`), several render types per block. | ✅ |
+| 14.3 | Replacements for NeoForge hooks: light, pick block, recipe conditions. | ✅ |
+| 14.4 | Fabric test server on the VM, GameTests in CI for both loaders, release for both loaders. | ✅ |
+| 14.4.1 | The render check of the Fabric client: the options exist only after the entry point, so the render check mutes the sounds on the first tick. | ✅ |
+| 14.4.2 | Light from skins on Fabric clients: the light is set when the data of the block entity arrives, not only when the block entity is loaded (a glowing roof stayed dark). | ✅ |
+| 14.4.3 | The Fabric client was dropped when it joined a server: it computed the shapes of all yacc block states on the render thread when the tags arrived. The shapes are now computed faster and in advance on a background thread; the render check quits when it is disconnected. | ✅ |
+| 14.5 | Release 0.4.0 for both loaders: version, changelog, README, Modrinth text; Jörn pushes the tag `v0.4.0`. | ✅ |
 
 ## Sprint 15: Newer Minecraft versions
 
