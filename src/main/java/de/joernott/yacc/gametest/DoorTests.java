@@ -189,7 +189,7 @@ public final class DoorTests {
         BlockPos hingePos = WALL.east();
         place(helper, hinge(), WALL, Direction.EAST);
         place(helper, extension(), hingePos, Direction.EAST);
-        if (helper.getBlockEntity(hingePos.east()) instanceof CopycatBlockEntity entity) {
+        if (TestCompat.blockEntity(helper, hingePos.east()) instanceof CopycatBlockEntity entity) {
             entity.setSkin(DoorShapes.SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
         }
         // Blocked: no space south of the hinge
@@ -205,7 +205,7 @@ public final class DoorTests {
         helper.assertTrue(
                 helper.getBlockState(hingePos).getValue(DoorBlock.FACING) == Direction.EAST, "The hinge didn't turn");
         helper.assertTrue(
-                helper.getBlockEntity(hingePos.south()) instanceof CopycatBlockEntity entity
+                TestCompat.blockEntity(helper, hingePos.south()) instanceof CopycatBlockEntity entity
                         && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                 "The skin was lost");
         helper.succeed();
@@ -328,7 +328,7 @@ public final class DoorTests {
     /** Task 11.1: hinge – extension – hinge opens into two wings of 1.5 blocks; the middle block is split. */
     public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
         BlockPos[] heh = heh(helper);
-        if (helper.getBlockEntity(heh[1]) instanceof CopycatBlockEntity entity) {
+        if (TestCompat.blockEntity(helper, heh[1]) instanceof CopycatBlockEntity entity) {
             entity.setSkin(DoorShapes.SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
         }
         toggle(helper, heh[1]);
@@ -342,7 +342,7 @@ public final class DoorTests {
         helper.assertTrue(half.minZ > 0.45 && half.minX > 0.8, "The east half is " + half);
         for (BlockPos pos : new BlockPos[] {heh[0].north(), heh[2].north()}) {
             helper.assertTrue(
-                    helper.getBlockEntity(pos) instanceof CopycatBlockEntity entity
+                    TestCompat.blockEntity(helper, pos) instanceof CopycatBlockEntity entity
                             && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                     "No skin on the half at " + pos);
         }
@@ -354,7 +354,7 @@ public final class DoorTests {
                 middle.getBlock() == extension() && middle.getValue(DoorBlock.PART) == DoorPartState.FULL,
                 "The middle block is " + middle);
         helper.assertTrue(
-                helper.getBlockEntity(heh[1]) instanceof CopycatBlockEntity entity
+                TestCompat.blockEntity(helper, heh[1]) instanceof CopycatBlockEntity entity
                         && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                 "The middle block lost its skin");
         helper.succeed();

@@ -76,6 +76,21 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     }
 
     /** While the entity list of a filter has the focus, keys go to it (E would close the dialog). */
+    //? if >=1.21.9 {
+    /*@Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key();
+        if (filterPanel != null) {
+            if (filterPanel.keyPressed(key)) {
+                return true;
+            }
+            if (key != 256 && getFocused() instanceof net.minecraft.client.gui.components.EditBox box && box.isFocused()) {
+                return box.keyPressed(event) || box.canConsumeInput();
+            }
+        }
+        return super.keyPressed(event);
+    }
+    *///?} else {
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (filterPanel != null) {
@@ -88,6 +103,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         }
         return super.keyPressed(key, scanCode, modifiers);
     }
+    //?}
 
     @Override
     public void removed() {

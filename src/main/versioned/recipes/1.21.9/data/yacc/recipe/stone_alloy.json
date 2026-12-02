@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "yacc:config",
+      "option": "enableStoneAlloy"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "yacc:config",
+      "option": "enableStoneAlloy"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:nuggets/iron",
+    "#c:nuggets/iron",
+    "minecraft:smooth_stone",
+    "minecraft:smooth_stone"
+  ],
+  "result": {
+    "id": "yacc:stone_alloy",
+    "count": 1
+  }
+}

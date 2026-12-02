@@ -51,7 +51,11 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isClient() {
+        //? if >=1.21.11 {
+        /*return FMLEnvironment.getDist().isClient();
+        *///?} else {
         return FMLEnvironment.dist.isClient();
+        //?}
     }
 
     @Override
@@ -101,7 +105,11 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public void sendToServer(CustomPacketPayload payload) {
+        //? if >=1.21.11 {
+        /*net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(payload);
+        *///?} else {
         PacketDistributor.sendToServer(payload);
+        //?}
     }
 
     @Override
@@ -115,8 +123,12 @@ public final class NeoForgePlatform implements Platform {
                     java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, T>
                             factory,
                     net.minecraft.world.level.block.Block... blocks) {
+        //? if >=1.21.2 {
+        /*return new net.minecraft.world.level.block.entity.BlockEntityType<>(factory::apply, java.util.Set.of(blocks));
+        *///?} else {
         return net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(factory::apply, blocks)
                 .build(null);
+        //?}
     }
 
     @Override
@@ -140,7 +152,7 @@ public final class NeoForgePlatform implements Platform {
         entity.requestModelDataUpdate();
         // The new model data is only used when the chunk section is built again
         net.minecraft.world.level.Level level = entity.getLevel();
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             net.minecraft.world.level.block.state.BlockState state = entity.getBlockState();
             level.sendBlockUpdated(entity.getBlockPos(), state, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
         }

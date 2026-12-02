@@ -30,15 +30,32 @@ public class ToggleButton extends Button {
         this.on = on;
     }
 
+    //? if >=1.21.11 {
+    /*@Override
+    protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (on) {
+            renderOn(graphics);
+        } else {
+            renderDefaultSprite(graphics);
+        }
+        renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+    }
+    *///?} else {
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (!on) {
             super.renderWidget(graphics, mouseX, mouseY, partialTick);
             return;
         }
+        renderOn(graphics);
+        renderString(graphics, Minecraft.getInstance().font, 0xFFFFFF);
+    }
+    //?}
+
+    /** The green background of a button that is on. */
+    private void renderOn(GuiGraphics graphics) {
         int background = !active ? ON_INACTIVE : isHoveredOrFocused() ? ON_HOVERED : ON;
         graphics.fill(getX(), getY(), getX() + width, getY() + height, BORDER);
         graphics.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, background);
-        renderString(graphics, Minecraft.getInstance().font, 0xFFFFFF);
     }
 }

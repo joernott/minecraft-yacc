@@ -278,7 +278,11 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 15.1 | Stonecutter nodes for the versions c0de supports; the vanilla copper nugget from 1.21.9 on. | |
+| 15.1.1 | Node 1.21.11 for both loaders. Version differences behind `compat/Compat`, `Nbt`, `Persist` (block entities keep saving compounds) and `gametest/TestCompat`, taken from c0de; data whose format changed in `src/main/versioned` (recipes 1.21.1/1.21.2/1.21.9, item model definitions, tags, access widener). | ✅ |
+| 15.1.2 | Block methods of 1.21.2–1.21.5: shape updates, neighbour changes and removal (skins drop in `preRemoveSideEffects`), registry IDs in the block and item properties. Since 1.21.2 light depends on the block state only: filter blocks let light through when they are `CLEAR`. | ✅ |
+| 15.1.3 | GameTests since 1.21.5: NeoForge registers the tests itself (`GameTestRegistration`), Fabric needs instance methods; the test structure is 8 blocks high, because tests are enclosed in barriers. | ✅ |
 | 15.2 | Adapt the rendering to the changed model and item model systems (1.21.4 and later). | |
+| 15.2.1 | Rendering since 1.21.11: `Layer` instead of render types, quads as records, a `BlockStateModel` per loader (NeoForge: model parts per layer, Fabric: emitted quads), the item model type `yacc:copycat`, the door renderer with render states. | ✅ |
 | 15.3 | Tests and release for all nodes. | |
 | 15.3.1 | The Modrinth text describes the state of 0.4.0: filter settings, see-through and glowing skins, loaders and what they need. | ✅ |
 

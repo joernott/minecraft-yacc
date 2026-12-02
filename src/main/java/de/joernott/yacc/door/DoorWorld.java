@@ -168,7 +168,7 @@ public final class DoorWorld {
         if (door == null) {
             return false;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return true;
         }
         BlockPos pivot = door.structure().hinges().keySet().stream()

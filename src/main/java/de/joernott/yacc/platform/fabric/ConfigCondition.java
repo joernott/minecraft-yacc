@@ -27,7 +27,11 @@ public record ConfigCondition(String option) implements ResourceCondition {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /^public boolean test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registries) {
+    ^///?} else {
     public boolean test(@Nullable net.minecraft.core.HolderLookup.Provider registries) {
+    //?}
         return Yacc.configEnabled(option);
     }
 }

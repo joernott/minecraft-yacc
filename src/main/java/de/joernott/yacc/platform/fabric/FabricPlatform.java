@@ -185,7 +185,7 @@ public final class FabricPlatform implements Platform {
     public void refreshModel(BlockEntity entity) {
         // Fabric reads the render data when the chunk section is built again
         Level level = entity.getLevel();
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             BlockState state = entity.getBlockState();
             level.sendBlockUpdated(entity.getBlockPos(), state, state, Block.UPDATE_ALL);
         }

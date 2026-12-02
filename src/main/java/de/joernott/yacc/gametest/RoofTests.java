@@ -88,7 +88,7 @@ public final class RoofTests {
     public static void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
         place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
         BlockPos pos = helper.absolutePos(CENTER);
-        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(CENTER);
+        CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
         helper.assertTrue(entity.slots().size() == 3, "A roof has not three skins");
         BlockHitResult slope =
                 new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0.5), Direction.UP, pos, false);
@@ -101,11 +101,10 @@ public final class RoofTests {
     }
 
     public static void roofRecipesExist(GameTestHelper helper) {
-        var recipes = helper.getLevel().getRecipeManager();
-        helper.assertTrue(recipes.byKey(Yacc.id("roof_from_granite_alloy")).isPresent(), "granite alloy");
-        helper.assertTrue(recipes.byKey(Yacc.id("roof_from_stone_alloy")).isPresent(), "stone alloy");
+                helper.assertTrue(TestCompat.hasRecipe(helper, "roof_from_granite_alloy"), "granite alloy");
+        helper.assertTrue(TestCompat.hasRecipe(helper, "roof_from_stone_alloy"), "stone alloy");
         helper.assertTrue(
-                recipes.byKey(Yacc.id("roof_from_andesite_alloy")).isPresent()
+                TestCompat.hasRecipe(helper, "roof_from_andesite_alloy")
                         == de.joernott.yacc.platform.Platform.INSTANCE.isModLoaded("create"),
                 "andesite alloy without Create");
         helper.succeed();
@@ -113,7 +112,7 @@ public final class RoofTests {
 
     public static void windowRoofHasAGlassSkin(GameTestHelper helper) {
         helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
-        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(CENTER);
+        CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
         helper.assertTrue(entity.slots().size() == 4, "A window roof has not four skins");
         helper.assertTrue(entity.canPlaceItem(3, new net.minecraft.world.item.ItemStack(
                 net.minecraft.world.item.Items.GLASS_PANE)), "The glass slot does not accept a pane");
@@ -133,7 +132,7 @@ public final class RoofTests {
     public static void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
         BlockPos roof = new BlockPos(2, 4, 2);
         helper.setBlock(roof, YaccBlocks.ROOF.get());
-        CopycatBlockEntity entity = (CopycatBlockEntity) helper.getBlockEntity(roof);
+        CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, roof);
         for (var slot : entity.slots()) {
             var item = slot.id().equals("bottom")
                     ? net.minecraft.world.item.Items.GLOWSTONE
@@ -156,11 +155,11 @@ public final class RoofTests {
         var level = helper.getLevel();
         helper.assertFalse(
                 net.minecraft.world.level.block.Block.isFaceFull(
-                        helper.getBlockState(CENTER).getOcclusionShape(level, window), Direction.DOWN),
+                        TestCompat.occlusionShape(helper.getBlockState(CENTER), level, window), Direction.DOWN),
                 "The window roof blocks the light downwards");
         helper.assertTrue(
                 net.minecraft.world.level.block.Block.isFaceFull(
-                        helper.getBlockState(CENTER.east()).getOcclusionShape(level, roof), Direction.DOWN),
+                        TestCompat.occlusionShape(helper.getBlockState(CENTER.east()), level, roof), Direction.DOWN),
                 "The roof lets light through");
         // But it is as solid as a roof
         helper.assertTrue(

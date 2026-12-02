@@ -99,11 +99,31 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
             updateClear();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 Platform.INSTANCE.refreshModel(this);
             }
         }
     }
+
+    /** Drops the items of the skins at the block. */
+    public void dropSkins() {
+        if (level != null) {
+            for (int i = 0; i < getContainerSize(); i++) {
+                net.minecraft.world.Containers.dropItemStack(
+                        level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), getItem(i));
+            }
+        }
+    }
+
+    //? if >=1.21.5 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (state.getBlock() instanceof CopycatBlock block && block.dropsSkins(state)) {
+            dropSkins();
+        }
+    }
+    *///?}
 
     //? if neoforge {
     @Override
@@ -130,7 +150,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
      */
     private void checkClear() {
         if (level != null
-                && !level.isClientSide
+                && !level.isClientSide()
                 && getBlockState().hasProperty(CopycatBlock.CLEAR)
                 && clear() != getBlockState().getValue(CopycatBlock.CLEAR)) {
             level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
@@ -145,7 +165,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
     /** Sets {@link CopycatBlock#CLEAR} from the skins (server only); the clients get the new state. */
     public void updateClear() {
         BlockState state = getBlockState();
-        if (level == null || level.isClientSide || !state.hasProperty(CopycatBlock.CLEAR)) {
+        if (level == null || level.isClientSide() || !state.hasProperty(CopycatBlock.CLEAR)) {
             return;
         }
         boolean clear = clear();
@@ -155,23 +175,49 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         }
     }
 
+    //? if >=1.21.6 {
+    /*@Override
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
+        save(tag, level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY);
+        output.store(de.joernott.yacc.compat.Persist.ALL, tag);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        load(input.read(de.joernott.yacc.compat.Persist.ALL).orElseGet(CompoundTag::new), input.lookup());
+    }
+    *///?} else {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        CompoundTag skinsTag = new CompoundTag();
-        skins.forEach((slot, skin) -> skinsTag.put(slot, skin.save(registries)));
-        tag.put("skins", skinsTag);
+        save(tag, registries);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        load(tag, registries);
+    }
+    //?}
+
+    /** Writes the data of the block entity into the tag (the same format on all Minecraft versions). */
+    protected void save(CompoundTag tag, HolderLookup.Provider registries) {
+        CompoundTag skinsTag = new CompoundTag();
+        skins.forEach((slot, skin) -> skinsTag.put(slot, skin.save(registries)));
+        tag.put("skins", skinsTag);
+    }
+
+    /** Reads the data of the block entity from the tag: from the world, and on clients from the server. */
+    protected void load(CompoundTag tag, HolderLookup.Provider registries) {
         skins.clear();
-        CompoundTag skinsTag = tag.getCompound("skins");
-        for (String slot : skinsTag.getAllKeys()) {
-            skins.put(slot, Skin.load(skinsTag.getCompound(slot), registries));
+        CompoundTag skinsTag = de.joernott.yacc.compat.Nbt.compound(tag, "skins");
+        for (String slot : de.joernott.yacc.compat.Nbt.keys(skinsTag)) {
+            skins.put(slot, Skin.load(de.joernott.yacc.compat.Nbt.compound(skinsTag, slot), registries));
         }
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             Platform.INSTANCE.refreshModel(this);
         }
         if (level != null) {

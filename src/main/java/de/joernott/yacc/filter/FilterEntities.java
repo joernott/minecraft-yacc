@@ -30,7 +30,7 @@ public final class FilterEntities {
         String playerName = null;
         if (entity instanceof Player player) {
             kinds.add(Kind.PLAYER);
-            playerName = player.getGameProfile().getName();
+            playerName = de.joernott.yacc.compat.Compat.name(player.getGameProfile());
         }
         if (entity instanceof Enemy) {
             kinds.add(Kind.HOSTILE);
@@ -75,7 +75,7 @@ public final class FilterEntities {
 
     /** The settings saved in the tag; unknown values are left out. */
     public static FilterSettings load(CompoundTag tag) {
-        FilterSettings.Mode mode = "pass".equals(tag.getString("mode")) ? FilterSettings.Mode.PASS : FilterSettings.Mode.BLOCK;
+        FilterSettings.Mode mode = "pass".equals(de.joernott.yacc.compat.Nbt.string(tag, "mode")) ? FilterSettings.Mode.PASS : FilterSettings.Mode.BLOCK;
         Set<Kind> kinds = EnumSet.noneOf(Kind.class);
         for (String kind : list(tag, "kinds")) {
             for (Kind value : Kind.values()) {
@@ -98,7 +98,7 @@ public final class FilterEntities {
                 Set.copyOf(list(tag, "players")),
                 kinds,
                 ages,
-                tag.getBoolean("invert"));
+                de.joernott.yacc.compat.Nbt.bool(tag, "invert"));
     }
 
     private static ListTag strings(java.util.Collection<String> values) {
@@ -108,10 +108,10 @@ public final class FilterEntities {
     }
 
     private static java.util.List<String> list(CompoundTag tag, String key) {
-        ListTag list = tag.getList(key, Tag.TAG_STRING);
+        ListTag list = de.joernott.yacc.compat.Nbt.list(tag, key, Tag.TAG_STRING);
         java.util.List<String> values = new java.util.ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
-            values.add(list.getString(i));
+        for (Tag value : list) {
+            values.add(de.joernott.yacc.compat.Nbt.text(value));
         }
         return values;
     }

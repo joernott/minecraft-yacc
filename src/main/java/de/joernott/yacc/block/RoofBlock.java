@@ -9,6 +9,7 @@ import de.joernott.yacc.core.skin.SkinSlot;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
  * and can be waterlogged.
  */
 public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
-    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction> FACING =
             HorizontalDirectionalBlock.FACING;
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<Half> HALF =
             BlockStateProperties.HALF;
@@ -115,6 +116,17 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     }
 
     @Override
+    //? if >=1.21.2 {
+    /*protected BlockState updateShape(
+            BlockState state,
+            net.minecraft.world.level.LevelReader level,
+            net.minecraft.world.level.ScheduledTickAccess ticks,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random) {
+    *///?} else {
     protected BlockState updateShape(
             BlockState state,
             Direction direction,
@@ -122,12 +134,19 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
             LevelAccessor level,
             BlockPos pos,
             BlockPos neighborPos) {
+        LevelAccessor ticks = level;
+    //?}
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return direction.getAxis().isHorizontal()
-                ? withCorner(state, level, pos)
-                : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        if (direction.getAxis().isHorizontal()) {
+            return withCorner(state, level, pos);
+        }
+        //? if >=1.21.2 {
+        /*return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+        *///?} else {
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        //?}
     }
 
     /**
@@ -153,11 +172,9 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        super.onRemove(state, level, pos, newState, movedByPiston);
-        if (!newState.is(this)) {
-            refreshTopRoofs(level, pos, state);
-        }
+    protected void removed(BlockState state, Level level, BlockPos pos) {
+        super.removed(state, level, pos);
+        refreshTopRoofs(level, pos, state);
     }
 
     /**
@@ -165,7 +182,7 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
      * down), and diagonally next to it (raised caps on wide roofs; the caps next to it are updated by Minecraft).
      */
     private static void refreshTopRoofs(Level level, BlockPos pos, BlockState state) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         BlockPos layer = state.getValue(HALF) == Half.BOTTOM ? pos.above() : pos.below();

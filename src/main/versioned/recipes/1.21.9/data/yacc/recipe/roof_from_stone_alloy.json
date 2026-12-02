@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yacc:stone_alloy",
+  "result": {
+    "id": "yacc:roof",
+    "count": 2
+  }
+}

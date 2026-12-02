@@ -2,18 +2,11 @@ package de.joernott.yacc.platform.neoforge;
 
 //? if neoforge {
 import de.joernott.yacc.block.CopycatBlock;
-import de.joernott.yacc.blockentity.CopycatBlockEntity;
 import de.joernott.yacc.client.CopycatScreen;
 import de.joernott.yacc.client.YaccClient;
-import de.joernott.yacc.client.neoforge.CopycatModel;
 import de.joernott.yacc.content.YaccBlocks;
 import de.joernott.yacc.content.YaccMenus;
-import de.joernott.yacc.skin.Skin;
-import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -27,7 +20,15 @@ public final class YaccNeoForgeClient {
 
     public static void init(IEventBus modEventBus) {
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(YaccClient::init));
+        //? if <1.21.11 {
         de.joernott.yacc.client.RenderCheck.benchmark = de.joernott.yacc.client.neoforge.ModelBenchmark::run;
+        //?} else {
+        /*modEventBus.addListener(
+                net.neoforged.neoforge.client.event.RegisterItemModelsEvent.class,
+                event -> event.register(
+                        de.joernott.yacc.client.CopycatItemModel.TYPE,
+                        de.joernott.yacc.client.CopycatItemModel.MAP_CODEC));
+        *///?}
         modEventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(YaccMenus.COPYCAT.get(), CopycatScreen::new));
         modEventBus.addListener(ModelEvent.ModifyBakingResult.class, YaccNeoForgeClient::wrapModels);
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, YaccNeoForgeClient::registerColors);
@@ -44,25 +45,40 @@ public final class YaccNeoForgeClient {
                         context -> new de.joernott.yacc.client.DoorSwingRenderer()));
     }
 
-    /** Replaces the models of all states of the yacc blocks with {@link CopycatModel}. */
+    //? if >=1.21.11 {
+    /*/^* Replaces the models of all states of the yacc blocks with {@code CopycatStateModel}. ^/
     private static void wrapModels(ModelEvent.ModifyBakingResult event) {
-        Map<ModelResourceLocation, BakedModel> models = event.getModels();
+        var models = event.getBakingResult().blockStateModels();
         for (CopycatBlock block : YaccBlocks.copycats()) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
-                BakedModel model = models.get(location);
-                if (model != null && !(model instanceof CopycatModel)) {
-                    models.put(location, new CopycatModel(model));
+                var model = models.get(state);
+                if (model != null && !(model instanceof de.joernott.yacc.client.neoforge.CopycatStateModel)) {
+                    models.put(state, new de.joernott.yacc.client.neoforge.CopycatStateModel(model));
                 }
-            }
-            ModelResourceLocation item = ModelResourceLocation.inventory(
-                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()));
-            BakedModel itemModel = models.get(item);
-            if (itemModel != null && !(itemModel instanceof CopycatModel)) {
-                models.put(item, new CopycatModel(itemModel, block.itemState()));
             }
         }
     }
+    *///?} else {
+    /** Replaces the models of all states of the yacc blocks with {@code CopycatModel}. */
+    private static void wrapModels(ModelEvent.ModifyBakingResult event) {
+        var models = event.getModels();
+        for (CopycatBlock block : YaccBlocks.copycats()) {
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                var location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                var model = models.get(location);
+                if (model != null && !(model instanceof de.joernott.yacc.client.neoforge.CopycatModel)) {
+                    models.put(location, new de.joernott.yacc.client.neoforge.CopycatModel(model));
+                }
+            }
+            var item = net.minecraft.client.resources.model.ModelResourceLocation.inventory(
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(block.asItem()));
+            var itemModel = models.get(item);
+            if (itemModel != null && !(itemModel instanceof de.joernott.yacc.client.neoforge.CopycatModel)) {
+                models.put(item, new de.joernott.yacc.client.neoforge.CopycatModel(itemModel, block.itemState()));
+            }
+        }
+    }
+    //?}
 
     /** The color of a tinted skin (grass, leaves): the color of the skin block at this position. */
     private static void registerColors(RegisterColorHandlersEvent.Block event) {

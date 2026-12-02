@@ -24,6 +24,9 @@ repositories {
 // The geometry is compiled into every node
 sourceSets.main {
     java.srcDir(rootProject.file("core/src/main/java"))
+    // Data whose format changed between the Minecraft versions (buildSrc/VersionedResources.kt)
+    versionedResourceDirs(rootProject.file("src/main/versioned")) { sc.current.parsed >= it }
+        .forEach { resources.srcDir(it) }
 }
 
 neoForge {

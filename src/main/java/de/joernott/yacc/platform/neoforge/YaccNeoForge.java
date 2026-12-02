@@ -17,6 +17,9 @@ public class YaccNeoForge {
         if (Platform.INSTANCE.isClient()) {
             YaccNeoForgeClient.init(modEventBus);
         }
+        //? if >=1.21.11 {
+        /*de.joernott.yacc.gametest.neoforge.GameTestRegistration.register(modEventBus);
+        *///?}
     }
 }
 //?}

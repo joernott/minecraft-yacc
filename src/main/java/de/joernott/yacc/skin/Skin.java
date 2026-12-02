@@ -1,6 +1,7 @@
 package de.joernott.yacc.skin;
 
 import net.minecraft.core.HolderLookup;
+import de.joernott.yacc.compat.Nbt;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -77,7 +78,7 @@ public record Skin(ItemStack item, int rotation, boolean alternate) {
     public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         if (!item.isEmpty()) {
-            tag.put("item", item.save(registries));
+            tag.put("item", de.joernott.yacc.compat.Persist.saveItem(item, registries));
         }
         tag.putInt("rotation", rotation);
         tag.putBoolean("alternate", alternate);
@@ -86,8 +87,8 @@ public record Skin(ItemStack item, int rotation, boolean alternate) {
 
     public static Skin load(CompoundTag tag, HolderLookup.Provider registries) {
         ItemStack item = tag.contains("item")
-                ? ItemStack.parse(registries, tag.getCompound("item")).orElse(ItemStack.EMPTY)
+                ? de.joernott.yacc.compat.Persist.loadItem(tag.get("item"), registries).orElse(ItemStack.EMPTY)
                 : ItemStack.EMPTY;
-        return new Skin(item, tag.getInt("rotation"), tag.getBoolean("alternate"));
+        return new Skin(item, Nbt.integer(tag, "rotation"), Nbt.bool(tag, "alternate"));
     }
 }

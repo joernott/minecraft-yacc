@@ -1,9 +1,10 @@
 package de.joernott.yacc.client.neoforge;
 
-//? if neoforge {
+//? if neoforge && <1.21.11 {
 import de.joernott.yacc.block.CopycatBlock;
 import de.joernott.yacc.blockentity.CopycatBlockEntity;
 import de.joernott.yacc.client.CopycatQuads;
+import de.joernott.yacc.client.Layer;
 import de.joernott.yacc.skin.Skin;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * the block entity. The wrapped model of the block state (the neutral texture) is used for empty slots, items and
  * particles.
  */
-public class CopycatModel extends BakedModelWrapper<BakedModel> {
+public class CopycatModel extends BakedModelWrapper<BakedModel> implements CopycatQuads.Holder {
     /** Tint indices of skins (see {@link CopycatQuads#TINT_FACTOR}). */
     public static final int TINT_FACTOR = CopycatQuads.TINT_FACTOR;
 
@@ -44,7 +45,7 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
     public CopycatModel(BakedModel base, @Nullable BlockState itemState) {
         super(base);
         this.itemState = itemState;
-        this.quads = new CopycatQuads(base);
+        this.quads = new CopycatQuads(base.getParticleIcon());
     }
 
     /**
@@ -88,12 +89,18 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> {
         if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
             return List.of();
         }
-        return quads.quads(state, skins(data), side, rand, renderType).quads();
+        return quads.quads(state, skins(data), side, rand, renderType == null ? null : Layer.of(renderType)).quads();
+    }
+
+    /** The quads of the block, also drawn by the renderer of swinging doors. */
+    @Override
+    public CopycatQuads quads() {
+        return quads;
     }
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-        return ChunkRenderTypeSet.of(CopycatQuads.renderTypes(skins(data), rand));
+        return ChunkRenderTypeSet.of(CopycatQuads.layers(skins(data), rand).stream().map(Layer::chunk).toList());
     }
 
     @Override

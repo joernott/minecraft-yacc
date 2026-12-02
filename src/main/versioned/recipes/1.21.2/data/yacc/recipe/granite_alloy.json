@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "yacc:config",
+      "option": "enableGraniteAlloy"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "yacc:config",
+      "option": "enableGraniteAlloy"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:nuggets/copper",
+    "#c:nuggets/copper",
+    "minecraft:granite",
+    "minecraft:granite"
+  ],
+  "result": {
+    "id": "yacc:granite_alloy",
+    "count": 1
+  }
+}
