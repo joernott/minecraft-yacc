@@ -2,7 +2,7 @@
 
 **Roofs, doors and filter blocks that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps and skylights, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; and filter blocks that let only the entities you choose pass.
 
-Available for **NeoForge** and **Fabric** on Minecraft 1.21.1.
+Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 
 > yacc is young. Expect rough edges, and please report bugs and ideas on GitHub.
 
@@ -56,9 +56,9 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1.
 
 | Loader | Minecraft | Needs |
 |---|---|---|
-| NeoForge | 1.21.1 | nothing else |
-| Fabric | 1.21.1 | Fabric API |
+| NeoForge | 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 | nothing else |
+| Fabric | 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 | Fabric API |
 
-Newer Minecraft versions are coming next.
+From 1.21.9 on, Minecraft has its own copper nugget; yacc uses it there instead of its own.
 
 yacc must be installed on the server and on every client. Source code and license (BSD 3-Clause): https://github.com/joernott/minecraft-yacc

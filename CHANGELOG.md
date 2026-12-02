@@ -2,6 +2,14 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.5.0
+
+Newer Minecraft versions.
+
+- yacc is now available for Minecraft **1.21.11, 26.1.2, 26.2 and 26.3**, on NeoForge and Fabric, with all blocks: roofs, doors and filter blocks.
+- From Minecraft 1.21.9 on, the granite alloy is made from Minecraft's copper nuggets; yacc has its own copper nugget only on 1.21.1.
+- Since Minecraft 1.21.2 light depends on the block state only: a filter block lets light through when its skin is see-through or glowing, or when it has none.
+
 ## 0.4.0
 
 Fabric.
