@@ -52,6 +52,19 @@ public final class Compat {
         //?}
     }
 
+    /** Shows a message to the player: above the hotbar (overlay) or in the chat. */
+    public static void message(Player player, net.minecraft.network.chat.Component message, boolean overlay) {
+        //? if >=26.1 {
+        /*if (overlay) {
+            player.sendOverlayMessage(message);
+        } else {
+            player.sendSystemMessage(message);
+        }
+        *///?} else {
+        player.displayClientMessage(message, overlay);
+        //?}
+    }
+
     /** True for operators with permission level 2 or higher. */
     public static boolean isOperator(Player player) {
         //? if >=1.21.11 {

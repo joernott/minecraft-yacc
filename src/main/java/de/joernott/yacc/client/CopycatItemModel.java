@@ -8,7 +8,6 @@ import de.joernott.yacc.block.CopycatBlock;
 import java.util.List;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.client.renderer.item.BlockModelWrapper;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.resources.model.ModelBaker;
@@ -38,6 +37,22 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
         resolver.markDependency(MODEL);
     }
 
+    //? if >=26.1 {
+    /^@Override
+    public ItemModel bake(ItemModel.BakingContext context, org.joml.Matrix4fc transformation) {
+        ModelBaker baker = context.blockModelBaker();
+        ResolvedModel model = baker.getModel(MODEL);
+        TextureSlots slots = model.getTopTextureSlots();
+        ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, model, slots);
+        if (!(BuiltInRegistries.BLOCK.getValue(block) instanceof CopycatBlock copycat)) {
+            return context.missingItemModel();
+        }
+        var quads = new net.minecraft.client.resources.model.geometry.QuadCollection.Builder();
+        new CopycatQuads(properties.particleMaterial().sprite()).allQuads(copycat.itemState()).forEach(quads::addUnculledFace);
+        return new net.minecraft.client.renderer.item.CuboidItemModelWrapper(
+                List.of(), quads.build(), properties, transformation);
+    }
+    ^///?} else {
     @Override
     public ItemModel bake(ItemModel.BakingContext context) {
         ModelBaker baker = context.blockModelBaker();
@@ -49,8 +64,10 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
         }
         List<net.minecraft.client.renderer.block.model.BakedQuad> quads =
                 new CopycatQuads(properties.particleIcon()).allQuads(copycat.itemState());
-        return new BlockModelWrapper(List.of(), quads, properties, stack -> Sheets.cutoutBlockSheet());
+        return new net.minecraft.client.renderer.item.BlockModelWrapper(
+                List.of(), quads, properties, stack -> Sheets.cutoutBlockSheet());
     }
+    //?}
 
     @Override
     public MapCodec<CopycatItemModel> type() {

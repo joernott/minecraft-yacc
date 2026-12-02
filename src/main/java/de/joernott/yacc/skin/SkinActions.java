@@ -62,7 +62,11 @@ public final class SkinActions {
             }
             // The replaced skin goes back to the player, also in creative mode
             if (!old.isEmpty()) {
+                //? if >=26.3 {
+                /*player.getInventory().placeItemBackInInventory(old.item(), net.minecraft.util.Prediction.SERVER_ONLY);
+                *///?} else {
                 player.getInventory().placeItemBackInInventory(old.item());
+                //?}
             }
             playSound(level, pos, applied);
         }

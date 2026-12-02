@@ -1,6 +1,120 @@
 package de.joernott.yacc.client.neoforge;
 
-//? if neoforge && >=1.21.11 {
+//? if neoforge && >=26.1 {
+/*import de.joernott.yacc.blockentity.CopycatBlockEntity;
+import de.joernott.yacc.client.CopycatQuads;
+import de.joernott.yacc.client.Layer;
+import de.joernott.yacc.skin.Skin;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
+import net.neoforged.neoforge.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
+
+/^*
+ * The model of all yacc blocks on NeoForge since 26.1 (sprint 15): one model part with the quads of
+ * {@link CopycatQuads}, with the skins from the model data of the block entity. Each quad names its layer and says
+ * itself whether it is smoothly lit.
+ ^/
+public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.Holder {
+    private final BlockStateModel original;
+    private final CopycatQuads quads;
+
+    /^* @param original the model of the block state (its particle texture is the wireframe of empty slots) ^/
+    public CopycatStateModel(BlockStateModel original) {
+        this.original = original;
+        this.quads = new CopycatQuads(original.particleMaterial().sprite());
+    }
+
+    @Override
+    public CopycatQuads quads() {
+        return quads;
+    }
+
+    @Override
+    public void collectParts(
+            BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+        ModelData data = level.getModelData(pos);
+        if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
+            return;
+        }
+        parts.add(new Part(state, skins(data), random));
+    }
+
+    @Override
+    public Material.Baked particleMaterial() {
+        return original.particleMaterial();
+    }
+
+    @Override
+    public Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return new Material.Baked(quads.particleIcon(skins(level.getModelData(pos))), false);
+    }
+
+    @Override
+    public int materialFlags() {
+        return original.materialFlags();
+    }
+
+    @Override
+    public int materialFlags(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return flags(CopycatQuads.layers(skins(level.getModelData(pos)), RandomSource.create(42)));
+    }
+
+    /^* The material flags of quads in these layers: translucent if one of them is. ^/
+    private static int flags(List<Layer> layers) {
+        return layers.contains(Layer.TRANSLUCENT) ? BakedQuad.FLAG_TRANSLUCENT : 0;
+    }
+
+    private static Map<String, Skin> skins(ModelData data) {
+        Map<String, Skin> skins = data.get(CopycatBlockEntity.SKINS);
+        return skins == null ? Map.of() : skins;
+    }
+
+    /^* All quads of the block. ^/
+    private final class Part implements BlockStateModelPart {
+        private final BlockState state;
+        private final Map<String, Skin> skins;
+        private final RandomSource random;
+
+        Part(BlockState state, Map<String, Skin> skins, RandomSource random) {
+            this.state = state;
+            this.skins = skins;
+            this.random = random;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(@Nullable Direction direction) {
+            return quads.quads(state, skins, direction, random, null).quads();
+        }
+
+        @Override
+        public boolean useAmbientOcclusion() {
+            return true;
+        }
+
+        @Override
+        public Material.Baked particleMaterial() {
+            return new Material.Baked(quads.particleIcon(skins), false);
+        }
+
+        @Override
+        public int materialFlags() {
+            return flags(CopycatQuads.layers(skins, random));
+        }
+    }
+}
+*///?} elif neoforge && >=1.21.11 {
 /*import de.joernott.yacc.blockentity.CopycatBlockEntity;
 import de.joernott.yacc.client.CopycatQuads;
 import de.joernott.yacc.client.Layer;

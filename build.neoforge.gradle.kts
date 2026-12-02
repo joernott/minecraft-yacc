@@ -113,6 +113,8 @@ tasks {
             register("sources", sc.properties["mod.sources_url"])
             register("issues", sc.properties["mod.issues_url"])
             register("minecraft", sc.properties["mod.mc_compat"])
+            // NeoForge 26.2 deprecated logoFile: the square icon is an iconFile there
+            register("logo_key", if (sc.current.parsed >= "26.2") "iconFile" else "logoFile")
         }
 
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }

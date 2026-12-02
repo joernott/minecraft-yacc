@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -33,7 +32,13 @@ public class YaccFabricClient implements ClientModInitializer {
         FabricPlatform.CLIENTBOUND.forEach(YaccFabricClient::receive);
         MenuScreens.register(YaccMenus.COPYCAT.get(), CopycatScreen::new);
         BlockEntityRendererRegistry.register(YaccBlockEntities.DOOR.get(), context -> new DoorSwingRenderer());
-        ColorProviderRegistry.BLOCK.register(CopycatColors::color, YaccBlocks.copycats().toArray(CopycatBlock[]::new));
+        //? if >=26.1 {
+        /^net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+                CopycatColors.tintSources(), YaccBlocks.copycats().toArray(CopycatBlock[]::new));
+        ^///?} else {
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+                CopycatColors::color, YaccBlocks.copycats().toArray(CopycatBlock[]::new));
+        //?}
         registerModels();
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             RenderCheck.tick(minecraft);

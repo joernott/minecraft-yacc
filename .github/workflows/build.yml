@@ -79,6 +79,18 @@ jobs:
             gametest: runGameTestServer
           - node: 1.21.11-neoforge
             gametest: runGameTestServer
+          - node: 26.1.2-fabric
+            gametest: runGameTestServer
+          - node: 26.1.2-neoforge
+            gametest: runGameTestServer
+          - node: 26.2-fabric
+            gametest: runGameTestServer
+          - node: 26.2-neoforge
+            gametest: runGameTestServer
+          - node: 26.3-fabric
+            gametest: runGameTestServer
+          - node: 26.3-neoforge
+            gametest: runGameTestServer
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

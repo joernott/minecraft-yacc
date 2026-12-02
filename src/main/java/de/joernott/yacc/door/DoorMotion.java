@@ -494,7 +494,7 @@ public final class DoorMotion {
 
     private static void tell(Player player, Component message) {
         if (player != null) {
-            player.displayClientMessage(message, true);
+            de.joernott.yacc.compat.Compat.message(player, message, true);
         }
     }
 }

@@ -201,7 +201,19 @@ public class FilterBlock extends CopycatBlock {
         return false;
     }
 
-    //? if >=1.21.2 {
+    //? if >=26.1 {
+    /*// Since 1.21.2 light depends on the block state only: light passes clear filter blocks (empty, see-through or
+    // glowing skin, CLEAR), and is stopped by the others
+    @Override
+    protected int getLightDampening(BlockState state) {
+        return state.getValue(CLEAR) ? 0 : 15;
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(CLEAR);
+    }
+    *///?} elif >=1.21.2 {
     /*// Since 1.21.2 light depends on the block state only: light passes clear filter blocks (empty, see-through or
     // glowing skin, CLEAR), and is stopped by the others
     @Override

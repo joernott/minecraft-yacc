@@ -40,7 +40,9 @@ final class TestCompat {
 
     /** How much light the block state stops at the position (since 1.21.2 it depends on the state only). */
     static int lightBlock(BlockState state, BlockGetter level, BlockPos pos) {
-        //? if >=1.21.2 {
+        //? if >=26.1 {
+        /*return state.getLightDampening();
+        *///?} elif >=1.21.2 {
         /*return state.getLightBlock();
         *///?} else {
         return state.getLightBlock(level, pos);

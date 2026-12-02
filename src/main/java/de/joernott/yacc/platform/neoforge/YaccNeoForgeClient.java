@@ -31,7 +31,12 @@ public final class YaccNeoForgeClient {
         *///?}
         modEventBus.addListener(RegisterMenuScreensEvent.class, event -> event.register(YaccMenus.COPYCAT.get(), CopycatScreen::new));
         modEventBus.addListener(ModelEvent.ModifyBakingResult.class, YaccNeoForgeClient::wrapModels);
+        //? if >=26.1 {
+        /*modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources.class, event -> event.register(
+                de.joernott.yacc.client.CopycatColors.tintSources(), YaccBlocks.copycats().toArray(CopycatBlock[]::new)));
+        *///?} else {
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, YaccNeoForgeClient::registerColors);
+        //?}
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
                 event -> {
@@ -80,10 +85,12 @@ public final class YaccNeoForgeClient {
     }
     //?}
 
+    //? if <26.1 {
     /** The color of a tinted skin (grass, leaves): the color of the skin block at this position. */
     private static void registerColors(RegisterColorHandlersEvent.Block event) {
         event.register(
                 de.joernott.yacc.client.CopycatColors::color, YaccBlocks.copycats().toArray(CopycatBlock[]::new));
     }
+    //?}
 }
 //?}

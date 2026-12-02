@@ -181,7 +181,7 @@ public final class DoorWorld {
             BlockPos to = pivot.offset(from.subtract(pivot).rotate(Rotation.CLOCKWISE_90));
             if (!own.contains(to) && !level.getBlockState(to).canBeReplaced()) {
                 if (player != null) {
-                    player.displayClientMessage(Component.translatable("yacc.door.no_space"), true);
+                    de.joernott.yacc.compat.Compat.message(player, Component.translatable("yacc.door.no_space"), true);
                 }
                 return true;
             }

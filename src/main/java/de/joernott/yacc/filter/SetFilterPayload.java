@@ -68,7 +68,7 @@ public record SetFilterPayload(BlockPos pos, CompoundTag settings, boolean conne
             return 0;
         }
         if (!filter.mayEdit(player)) {
-            player.displayClientMessage(Component.translatable("yacc.filter.not_owner", filter.ownerName()), true);
+            de.joernott.yacc.compat.Compat.message(player, Component.translatable("yacc.filter.not_owner", filter.ownerName()), true);
             return 0;
         }
         filter.setSettings(settings);

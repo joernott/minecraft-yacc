@@ -119,7 +119,12 @@ public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
             return;
         }
         BlockState state = entity.getBlockState();
-        if (!(Minecraft.getInstance().getBlockRenderer().getBlockModel(state) instanceof CopycatQuads.Holder model)) {
+        //? if >=26.1 {
+        /*var blockModel = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        *///?} else {
+        var blockModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+        //?}
+        if (!(blockModel instanceof CopycatQuads.Holder model)) {
             return;
         }
         float progress = Math.min(1, Math.max(0, time));
@@ -128,7 +133,11 @@ public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         float angle = swing.angle() * (1 - eased);
         pose.pushPose();
         pose.translate(swing.axisX(), swing.axisY(), swing.axisZ());
+        //? if >=26.3 {
+        /*pose.mulPose(new org.joml.Matrix4f().rotation(Axis.of(swing.axis().step()).rotationDegrees(angle)));
+        *///?} else {
         pose.mulPose(Axis.of(swing.axis().step()).rotationDegrees(angle));
+        //?}
         pose.translate(-swing.axisX(), -swing.axisY(), -swing.axisZ());
         RandomSource random = RandomSource.create(42);
         Map<String, de.joernott.yacc.skin.Skin> skins = entity.renderData(false).skins();
@@ -161,7 +170,14 @@ public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         *///?}
         float[] brightness = {shade, shade, shade, shade};
         int[] lights = {light, light, light, light};
-        //? if >=1.21.11 {
+        //? if >=26.1 {
+        /*var instance = new com.mojang.blaze3d.vertex.QuadInstance();
+        int grey = Math.round(shade * 255);
+        instance.setColor(0xFF << 24 | grey << 16 | grey << 8 | grey);
+        instance.setLightCoords(light);
+        instance.setOverlayCoords(overlay);
+        buffer.putBakedQuad(pose, quad, instance);
+        *///?} elif >=1.21.11 {
         /*buffer.putBulkData(pose, quad, brightness, 1, 1, 1, 1, lights, overlay);
         *///?} else {
         buffer.putBulkData(pose, quad, brightness, 1, 1, 1, 1, lights, overlay, true);

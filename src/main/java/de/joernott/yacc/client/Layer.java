@@ -19,7 +19,26 @@ public enum Layer {
         if (skin == null) {
             return CUTOUT;
         }
-        //? if >=1.21.11 && neoforge {
+        //? if >=26.1 {
+        /*var parts = new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        net.minecraft.client.Minecraft.getInstance()
+                .getModelManager()
+                .getBlockStateModelSet()
+                .get(skin)
+                .collectParts(rand, parts);
+        // Minecraft chooses the layer of a quad by the pixels it shows; a skin shows the whole texture
+        for (var part : parts) {
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                for (var quad : part.getQuads(side)) {
+                    return of(quad);
+                }
+            }
+            for (var quad : part.getQuads(null)) {
+                return of(quad);
+            }
+        }
+        return SOLID;
+        *///?} elif >=1.21.11 && neoforge {
         /*var parts = net.minecraft.client.Minecraft.getInstance()
                 .getBlockRenderer()
                 .getBlockModel(skin)
@@ -39,12 +58,24 @@ public enum Layer {
         *///?}
     }
 
+    //? if >=26.1 {
+    /*/^* The layer of a quad that shows the whole texture of its sprite. ^/
+    private static Layer of(net.minecraft.client.resources.model.geometry.BakedQuad quad) {
+        if (quad.materialInfo().layer() == net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT) {
+            return TRANSLUCENT;
+        }
+        return of(net.minecraft.client.renderer.chunk.ChunkSectionLayer.byTransparency(
+                quad.materialInfo().sprite().contents().transparency()));
+    }
+    *///?}
+
     //? if >=1.21.11 {
     /*public static Layer of(net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
         return switch (layer) {
             case SOLID -> SOLID;
-            case TRANSLUCENT, TRIPWIRE -> TRANSLUCENT;
-            default -> CUTOUT;
+            case TRANSLUCENT -> TRANSLUCENT;
+            // TRIPWIRE until 26.1
+            default -> layer.name().equals("TRIPWIRE") ? TRANSLUCENT : CUTOUT;
         };
     }
 
@@ -60,8 +91,9 @@ public enum Layer {
     /^* The render type that block entity renderers use for quads of this layer. ^/
     public net.minecraft.client.renderer.rendertype.RenderType entity() {
         return switch (this) {
-            case SOLID -> net.minecraft.client.renderer.Sheets.solidBlockSheet();
+            // Solid quads are drawn like cutout ones (26.1 has no solid sheet)
             case TRANSLUCENT -> net.minecraft.client.renderer.Sheets.translucentBlockItemSheet();
+            // Since 26.2 the item sheet of the block atlas
             default -> net.minecraft.client.renderer.Sheets.cutoutBlockSheet();
         };
     }

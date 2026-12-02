@@ -30,7 +30,17 @@ public class ToggleButton extends Button {
         this.on = on;
     }
 
-    //? if >=1.21.11 {
+    //? if >=26.1 {
+    /*@Override
+    protected void extractContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (on) {
+            renderOn(graphics);
+        } else {
+            extractDefaultSprite(graphics);
+        }
+        extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+    }
+    *///?} elif >=1.21.11 {
     /*@Override
     protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (on) {

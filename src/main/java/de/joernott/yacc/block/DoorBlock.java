@@ -282,7 +282,7 @@ public class DoorBlock extends CopycatBlock {
     private static BlockState refuse(BlockPlaceContext context, Component message) {
         Player player = context.getPlayer();
         if (player != null && !context.getLevel().isClientSide()) {
-            player.displayClientMessage(message, true);
+            de.joernott.yacc.compat.Compat.message(player, message, true);
         }
         return null;
     }

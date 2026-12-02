@@ -49,8 +49,8 @@ A task is done when
 | 11 | Door II: movement | Doors swing open and closed by hand and redstone, animated, split in the middle | ✅ |
 | 12 | Door III: special skins, version 0.2.0 | Doors, trapdoors, panes and iron bars as door skins; released on GitHub only | ✅ |
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | ✅ |
-| 14 | Fabric | All blocks on Fabric 1.21.1 | |
-| 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | |
+| 14 | Fabric | All blocks on Fabric 1.21.1 | ✅ |
+| 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -277,14 +277,19 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 15.1 | Stonecutter nodes for the versions c0de supports; the vanilla copper nugget from 1.21.9 on. | |
+| 15.1 | Stonecutter nodes for the versions c0de supports; the vanilla copper nugget from 1.21.9 on. | ✅ |
 | 15.1.1 | Node 1.21.11 for both loaders. Version differences behind `compat/Compat`, `Nbt`, `Persist` (block entities keep saving compounds) and `gametest/TestCompat`, taken from c0de; data whose format changed in `src/main/versioned` (recipes 1.21.1/1.21.2/1.21.9, item model definitions, tags, access widener). | ✅ |
 | 15.1.2 | Block methods of 1.21.2–1.21.5: shape updates, neighbour changes and removal (skins drop in `preRemoveSideEffects`), registry IDs in the block and item properties. Since 1.21.2 light depends on the block state only: filter blocks let light through when they are `CLEAR`. | ✅ |
 | 15.1.3 | GameTests since 1.21.5: NeoForge registers the tests itself (`GameTestRegistration`), Fabric needs instance methods; the test structure is 8 blocks high, because tests are enclosed in barriers. | ✅ |
-| 15.2 | Adapt the rendering to the changed model and item model systems (1.21.4 and later). | |
+| 15.2 | Adapt the rendering to the changed model and item model systems (1.21.4 and later). | ✅ |
 | 15.2.1 | Rendering since 1.21.11: `Layer` instead of render types, quads as records, a `BlockStateModel` per loader (NeoForge: model parts per layer, Fabric: emitted quads), the item model type `yacc:copycat`, the door renderer with render states. | ✅ |
-| 15.3 | Tests and release for all nodes. | |
+| 15.2.2 | Since 26.1 every quad names its layer and item render type; the layer of a skin comes from the transparency of its whole texture (Minecraft decides by the pixels a quad shows: the post of iron bars is solid). Block tints are tint sources since 26.1. | ✅ |
+| 15.2.3 | Nodes 26.1.2, 26.2 and 26.3: unobfuscated names, Java 25, renamed Fabric API modules (the newer nodes compile against all of Fabric API, like c0de), the extracted screens and widgets of 26.1, the screen and HUD of 26.2, the material info of 26.3. | ✅ |
+| 15.3 | Tests and release for all nodes. | ✅ |
 | 15.3.1 | The Modrinth text describes the state of 0.4.0: filter settings, see-through and glowing skins, loaders and what they need. | ✅ |
+| 15.3.2 | The light tests get 100 ticks: Fabric gives tests 20 ticks by default, and the light engine works asynchronously. | ✅ |
+| 15.3.3 | NeoForge 26.2 deprecated `logoFile` in `neoforge.mods.toml`; the square icon is an `iconFile` there. The warning screen stopped the render check. | ✅ |
+| 15.4 | Release 0.5.0 for all nodes: version, changelog, README, Modrinth text; Jörn pushes the tag `v0.5.0`. | ✅ |
 
 ## Risks
 

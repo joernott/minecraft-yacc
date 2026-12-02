@@ -49,7 +49,10 @@ dependencies {
     }
 
     modImplementation("net.fabricmc:fabric-loader:${sc.properties.get("deps.fabric_loader")}")
-    fapi(
+    if (sc.current.parsed > "1.21.1") {
+        // Fabric API renamed and merged modules after 1.21.1; newer nodes compile against all of it (like c0de)
+        modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties.get("deps.fabric_api")}")
+    } else fapi(
         "fabric-api-base",
         "fabric-lifecycle-events-v1",
         "fabric-resource-loader-v0",
