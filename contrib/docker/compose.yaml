@@ -3,7 +3,7 @@
 # The mod jars are copied to contrib/docker/mods/<node>/ by contrib/itest/smoke.sh and deploy.sh.
 # See https://docker-minecraft-server.readthedocs.io/.
 #
-#   docker compose -f contrib/docker/compose.yaml up -d yacc-1.21.1-neoforge
+#   docker compose -f contrib/docker/compose.yaml up -d yacc-1.21.1-fabric yacc-1.21.1-neoforge
 #   docker compose -f contrib/docker/compose.yaml exec yacc-1.21.1-neoforge rcon-cli list
 #   docker compose -f contrib/docker/compose.yaml down -v     # also removes the worlds
 
@@ -34,6 +34,20 @@ x-server: &server
   stdin_open: true
 
 services:
+  yacc-1.21.1-fabric:
+    <<: *server
+    environment:
+      <<: *environment
+      TYPE: FABRIC
+      FABRIC_LOADER_VERSION: "0.19.5"
+      MODRINTH_PROJECTS: "fabric-api:0.116.17+1.21.1"
+    ports:
+      - "25581:25565"
+    volumes:
+      - ./mods/1.21.1-fabric:/mods:ro
+      - ./ops.json:/extras/ops.json:ro
+      - fabric-1.21.1:/data
+
   yacc-1.21.1-neoforge:
     <<: *server
     environment:
@@ -48,4 +62,5 @@ services:
       - neoforge-1.21.1:/data
 
 volumes:
+  fabric-1.21.1:
   neoforge-1.21.1:

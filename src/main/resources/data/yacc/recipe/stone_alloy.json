@@ -5,6 +5,12 @@
       "option": "enableStoneAlloy"
     }
   ],
+  "fabric:load_conditions": [
+    {
+      "condition": "yacc:config",
+      "option": "enableStoneAlloy"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

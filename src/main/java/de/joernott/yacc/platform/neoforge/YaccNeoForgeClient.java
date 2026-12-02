@@ -41,7 +41,7 @@ public final class YaccNeoForgeClient {
                 net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerBlockEntityRenderer(
                         de.joernott.yacc.content.YaccBlockEntities.DOOR.get(),
-                        context -> new de.joernott.yacc.client.neoforge.DoorSwingRenderer()));
+                        context -> new de.joernott.yacc.client.DoorSwingRenderer()));
     }
 
     /** Replaces the models of all states of the yacc blocks with {@link CopycatModel}. */
@@ -67,29 +67,7 @@ public final class YaccNeoForgeClient {
     /** The color of a tinted skin (grass, leaves): the color of the skin block at this position. */
     private static void registerColors(RegisterColorHandlersEvent.Block event) {
         event.register(
-                (state, level, pos, tintIndex) -> {
-                    if (level == null || pos == null || tintIndex < CopycatModel.TINT_FACTOR) {
-                        return -1;
-                    }
-                    if (!(level.getBlockEntity(pos) instanceof CopycatBlockEntity entity)
-                            || !(state.getBlock() instanceof CopycatBlock block)) {
-                        return -1;
-                    }
-                    int slotIndex = tintIndex / CopycatModel.TINT_FACTOR - 1;
-                    List<de.joernott.yacc.core.skin.SkinSlot> slots = block.slots();
-                    if (slotIndex >= slots.size()) {
-                        return -1;
-                    }
-                    Skin skin = entity.skin(slots.get(slotIndex).id());
-                    BlockState skinState = skin.blockState();
-                    if (skinState == null) {
-                        return -1;
-                    }
-                    return Minecraft.getInstance()
-                            .getBlockColors()
-                            .getColor(skinState, level, pos, tintIndex % CopycatModel.TINT_FACTOR);
-                },
-                YaccBlocks.copycats().toArray(CopycatBlock[]::new));
+                de.joernott.yacc.client.CopycatColors::color, YaccBlocks.copycats().toArray(CopycatBlock[]::new));
     }
 }
 //?}

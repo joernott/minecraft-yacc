@@ -40,6 +40,7 @@ public final class RenderCheck {
     public static Runnable benchmark = () -> {};
     private static boolean worldRequested;
     private static int waitTicks = START_TICKS;
+    private static boolean muted;
 
     private RenderCheck() {}
 
@@ -66,10 +67,6 @@ public final class RenderCheck {
             lines = new ArrayDeque<>(Files.readAllLines(Path.of(script)));
             lines.add("quit");
             Yacc.LOGGER.info("Render check with {} lines from {}", lines.size(), script);
-            // The check runs on the desktop of a person: no music, no sounds
-            var options = net.minecraft.client.Minecraft.getInstance().options;
-            options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
-            options.save();
         } catch (IOException e) {
             Yacc.LOGGER.error("Can't read the render check script {}", script, e);
         }
@@ -78,6 +75,20 @@ public final class RenderCheck {
     /** Called at the end of every client tick. */
     public static void tick(Minecraft minecraft) {
         if (lines == null) {
+            return;
+        }
+        if (!muted) {
+            // The check runs on the desktop of a person: no music, no sounds. On the first tick, because Fabric
+            // initializes the mod before the options exist
+            muted = true;
+            minecraft.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+            minecraft.options.save();
+        }
+        if (minecraft.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
+            // Nobody is at the computer to press a button: give up instead of waiting forever
+            Yacc.LOGGER.error("Render check: disconnected from the server, quitting");
+            lines = null;
+            minecraft.stop();
             return;
         }
         if (minecraft.level == null || minecraft.player == null) {

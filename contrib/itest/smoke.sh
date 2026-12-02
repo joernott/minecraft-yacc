@@ -56,7 +56,7 @@ cleanup() {
     if [ "${KEEP_SERVERS:-0}" != 1 ]; then
         "${COMPOSE[@]}" rm -sfv "${services[@]}" >/dev/null 2>&1 || true
         for node in "${NODES[@]}"; do
-            docker volume rm "yacc_neoforge-${node%-*}" >/dev/null 2>&1 || true
+            docker volume rm "yacc_${node#*-}-${node%-*}" >/dev/null 2>&1 || true
         done
     fi
 }
@@ -65,7 +65,7 @@ trap cleanup EXIT
 # The test starts with new worlds
 "${COMPOSE[@]}" rm -sfv "${services[@]}" >/dev/null 2>&1 || true
 for node in "${NODES[@]}"; do
-    docker volume rm "yacc_neoforge-${node%-*}" >/dev/null 2>&1 || true
+    docker volume rm "yacc_${node#*-}-${node%-*}" >/dev/null 2>&1 || true
 done
 
 status=0

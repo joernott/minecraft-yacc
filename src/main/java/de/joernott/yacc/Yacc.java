@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 /** Loader-independent entry point of the mod. The loader-specific entry points call {@link #init()}. */
 public final class Yacc {
     public static final String MOD_ID = "yacc";
-    public static final String VERSION = /*$ mod_version*/ "0.3.0";
+    public static final String VERSION = /*$ mod_version*/ "0.4.0";
     public static final String MINECRAFT = /*$ minecraft*/ "1.21.1";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -43,6 +43,20 @@ public final class Yacc {
     /** Replaces the configuration. Only for GameTests, which try other settings and restore the original. */
     public static void useConfig(YaccConfig newConfig) {
         config = newConfig;
+    }
+
+    /**
+     * True if the boolean option of the configuration is on; false for unknown options. Used by the recipe condition
+     * {@code yacc:config} of both loaders.
+     */
+    public static boolean configEnabled(String option) {
+        for (YaccConfig.Setting<?> setting : YaccConfig.SETTINGS) {
+            if (setting.key().equals(option) && setting instanceof YaccConfig.BooleanSetting booleanSetting) {
+                return config.get(booleanSetting);
+            }
+        }
+        LOGGER.warn("Recipe condition yacc:config with unknown option {}", option);
+        return false;
     }
 
     /** An identifier in the namespace of the mod. */

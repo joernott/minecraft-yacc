@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": [
+    "${authors}"
+  ],
+  "contact": {
+    "sources": "${sources}",
+    "issues": "${issues}"
+  },
+  "license": "${license}",
+  "icon": "assets/yacc/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "de.joernott.yacc.platform.fabric.YaccFabric"
+    ],
+    "client": [
+      "de.joernott.yacc.platform.fabric.YaccFabricClient"
+    ],
+    "fabric-gametest": [
+      "de.joernott.yacc.gametest.YaccGameTests"
+    ]
+  },
+  "accessWidener": "yacc.accesswidener",
+  "mixins": [
+    "yacc-fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}",
+    "java": ">=21"
+  }
+}

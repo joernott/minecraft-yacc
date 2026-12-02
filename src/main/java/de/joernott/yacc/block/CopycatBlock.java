@@ -148,14 +148,39 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     private static VoxelShape toVoxelShape(List<Box> boxes) {
+        // Joined without optimizing after every box (Shapes.or does), optimized once at the end
         VoxelShape result = net.minecraft.world.phys.shapes.Shapes.empty();
         for (Box box : boxes) {
-            result = net.minecraft.world.phys.shapes.Shapes.or(
+            result = net.minecraft.world.phys.shapes.Shapes.joinUnoptimized(
                     result,
                     net.minecraft.world.phys.shapes.Shapes.box(
-                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
+                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()),
+                    net.minecraft.world.phys.shapes.BooleanOp.OR);
         }
         return result.optimize();
+    }
+
+    /**
+     * Computes the shapes of all states of the yacc blocks on a background thread. Minecraft computes them when it
+     * builds the caches of the block states; the Fabric client does that on the render thread when it joins a server,
+     * and if that takes too long, the server drops the client (task 14.4.3).
+     */
+    public static void precomputeShapes(List<CopycatBlock> blocks) {
+        Thread thread = new Thread(() -> {
+            long start = System.nanoTime();
+            int states = 0;
+            for (CopycatBlock block : blocks) {
+                for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                    block.voxelShape(state);
+                    states++;
+                }
+            }
+            de.joernott.yacc.Yacc.LOGGER.info(
+                    "Shapes of {} block states computed in {} ms", states, (System.nanoTime() - start) / 1_000_000);
+        }, "yacc shapes");
+        thread.setDaemon(true);
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.start();
     }
 
     /**

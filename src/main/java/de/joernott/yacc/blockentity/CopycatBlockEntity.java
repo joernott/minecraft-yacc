@@ -105,9 +105,19 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         }
     }
 
+    //? if neoforge {
     @Override
     public void onLoad() {
         super.onLoad();
+        loaded();
+    }
+    //?}
+
+    /**
+     * Called when the block entity is added to a loaded level: on NeoForge by {@code onLoad}, on Fabric by the event
+     * of the block entity lifecycle.
+     */
+    public void loaded() {
         if (level != null) {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
             checkClear();
@@ -164,6 +174,10 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         if (level != null && level.isClientSide) {
             Platform.INSTANCE.refreshModel(this);
         }
+        if (level != null) {
+            // The data of a block entity that is already in the level: on clients, and blocks set with /setblock
+            Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
+        }
         checkClear();
     }
 
@@ -177,10 +191,36 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    /** True while the static model is hidden, because a block entity renderer draws the block (doors). */
+    protected boolean modelHidden() {
+        return false;
+    }
+
+    /** What the model of the block needs: the skins, and whether it is hidden. */
+    public RenderData renderData(boolean hidden) {
+        return new RenderData(Map.copyOf(skins()), hidden);
+    }
+
+    /**
+     * The data of the model of a yacc block (Fabric: render data of the block entity).
+     *
+     * @param hidden true while a block entity renderer draws the block instead (a door while it swings, task 11.4)
+     */
+    public record RenderData(Map<String, Skin> skins, boolean hidden) {
+        public static final RenderData EMPTY = new RenderData(Map.of(), false);
+    }
+
+    //? if fabric {
+    /*@Override
+    public Object getRenderData() {
+        return renderData(modelHidden());
+    }
+    *///?}
+
     //? if neoforge {
     @Override
     public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
-        return modelData(false);
+        return modelData(modelHidden());
     }
 
     /** The model data with the skins; {@code hidden} hides the model (a door while it swings, task 11.4). */

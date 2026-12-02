@@ -107,10 +107,9 @@ public class DoorBlockEntity extends CopycatBlockEntity {
         super.loadAdditional(tag, registries);
     }
 
-    //? if neoforge {
+    /** Hidden while it swings, and on the client until its data arrived (task 13.10). */
     @Override
-    public net.neoforged.neoforge.client.model.data.ModelData getModelData() {
-        return modelData(swinging() || (level != null && level.isClientSide && !received));
+    protected boolean modelHidden() {
+        return swinging() || (level != null && level.isClientSide && !received);
     }
-    //?}
 }

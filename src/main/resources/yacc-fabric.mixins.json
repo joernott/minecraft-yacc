@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "de.joernott.yacc.mixin.fabric",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockLightEngineMixin",
+    "LightEngineAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
