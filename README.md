@@ -4,7 +4,7 @@ yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blo
 
 The mod is available for NeoForge and Fabric on Minecraft 1.21.1; newer Minecraft versions follow. On NeoForge it needs no other mod, on Fabric it needs Fabric API.
 
-Version 0.3.0 contains all three: the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
+Version 0.4.0 contains all three, for NeoForge and Fabric: the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
 
 ![A steep gable roof](docs/images/steep-roof.png)
 ![Wide roofs](docs/images/wide-roofs.png)

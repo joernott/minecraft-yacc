@@ -280,6 +280,7 @@ A task is done when
 | 15.1 | Stonecutter nodes for the versions c0de supports; the vanilla copper nugget from 1.21.9 on. | |
 | 15.2 | Adapt the rendering to the changed model and item model systems (1.21.4 and later). | |
 | 15.3 | Tests and release for all nodes. | |
+| 15.3.1 | The Modrinth text describes the state of 0.4.0: filter settings, see-through and glowing skins, loaders and what they need. | ✅ |
 
 ## Risks
 
