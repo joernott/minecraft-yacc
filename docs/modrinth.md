@@ -32,8 +32,8 @@
 
 `config/yacc.properties`: `skinWhitelist`, `skinBlacklist` and `doorSkins` (block IDs and `#tags`), `lightFromSkins`, `enableWrench`, `enableGraniteAlloy`, `enableStoneAlloy`, `maxDoorSize`.
 
-## Coming next
+## Loaders
 
-Fabric, and newer Minecraft versions.
+NeoForge and Fabric (with Fabric API) for Minecraft 1.21.1. Newer Minecraft versions are coming next.
 
 yacc must be installed on the server and on every client. Source code and license (BSD 3-Clause): https://github.com/joernott/minecraft-yacc
