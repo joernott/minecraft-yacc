@@ -58,7 +58,7 @@ A task is done when
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | ✅ |
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | ✅ |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | ✅ |
-| 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
+| 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -388,8 +388,8 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 23.1 | Version, changelog, README, Modrinth text, screenshots of the new blocks. | |
-| 23.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
+| 23.1 | Version, changelog, README, Modrinth text, screenshots of the new blocks. | ✅ |
+| 23.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | ✅ |
 
 ## Risks
 

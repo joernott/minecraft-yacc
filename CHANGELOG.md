@@ -2,6 +2,19 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.6.0
+
+Skins for every face, lightning rods, anchors and weather vanes.
+
+- **A skin for every face**: roofs have the slots slope, bottom, back, left, right, ridge (shingled roofs) and anchor; doors front, back, edge and hinge; filter blocks their six faces.
+- **Link**: a new block is linked: its first skin covers all faces. The link button in the dialog (two chain links) switches it off, so that each face can get its own skin; switching it on again gives the other skins back. Blocks of older versions keep their look.
+- **Skins from the off hand**: a yacc block placed with a block in the off hand gets it as skin, taken from the inventory first. A door block that joins a door takes the skin of the door, if you have one of it.
+- **Hinges**: own skin (dark iron while empty) and three styles, set in the dialog for the whole door: none, small (the knuckles) and large (bands across 3/4 of the door).
+- **Lightning rod**: a copycat of Minecraft's lightning rod; it attracts lightning and gives a redstone signal when it is struck.
+- **Anchors**: every roof block (except the window roof) can get a square anchor in its middle, for a lightning rod on top or a lantern below.
+- **Weather vanes**: rods with a cross, crescent, eight-pointed star, rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish on top, in 16 directions.
+- The light tests wait in real time; the shapes of all block states are computed in advance on all cores.
+
 ## 0.5.0
 
 Newer Minecraft versions.

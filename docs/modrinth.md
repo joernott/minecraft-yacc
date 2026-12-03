@@ -1,6 +1,6 @@
 # yacc – yet another copycat
 
-**Roofs, doors and filter blocks that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps and skylights, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; and filter blocks that let only the entities you choose pass.
+**Roofs, doors, filter blocks, lightning rods and weather vanes that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps, skylights and anchors, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; filter blocks that let only the entities you choose pass; lightning rods and weather vanes for the tops of your roofs.
 
 Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 
@@ -24,6 +24,7 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - **They really swing**: by hand or by redstone, a quarter turn around the hinge, animated. The open door has collision where it stands, and its old place is free.
 - **Two wings** with a second hinge on the opposite side; hinges at the top or bottom edge make **garage doors and drawbridges**.
 - **Door skins**: any full block, or a door, trapdoor, glass pane or iron bars. A door skin shows its lower half at the bottom and its upper half above. An open door keeps the texture of the closed one.
+- **Hinges**: none, small knuckles or large bands across the door, with a skin of their own (dark iron by default).
 
 ### Filter blocks
 
@@ -43,7 +44,9 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 
 ### Skins
 
-- **Several skins per block**: a roof has slope, bottom and side; doors and filter blocks have one. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log).
+- **A skin for every face**: roofs have slope, bottom, back, left, right, ridge tiles and anchor; doors front, back, edge and hinges; filter blocks all six faces. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log).
+- **Link**: a new block is linked, so the first skin covers all faces. Switch the link off in the dialog to give each face its own skin.
+- **Off hand**: place a yacc block with a block in your off hand, and it gets that block as its skin right away (taken from your inventory first).
 - Grass and leaves keep their colour, glowstone glows and lights its surroundings, and **glass stays see-through**: through a glass roof you see what lies below.
 - Blocks without a skin are wireframes of metal scaffolding.
 

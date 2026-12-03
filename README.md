@@ -1,15 +1,19 @@
 # yacc – yet another copycat
 
-yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blocks: roofs in three pitches with corners and ridges, scalable doors of any shape and filter blocks that let selected entities pass. Every face takes the texture of any block you put into it.
+yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blocks: roofs in three pitches with corners, ridges and anchors, scalable doors of any shape, filter blocks that let selected entities pass, lightning rods and weather vanes. Every face takes the texture of any block you put into it.
 
 The mod is available for NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3. On NeoForge it needs no other mod, on Fabric it needs Fabric API.
 
-Version 0.5.0 contains all three, for NeoForge and Fabric and five Minecraft versions: the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
+Version 0.6.0 adds a skin for every face (with a link button), skins from the off hand, hinge styles, lightning rods, anchors on roofs and weather vanes to the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
 
 ![A steep gable roof](docs/images/steep-roof.png)
 ![Wide roofs](docs/images/wide-roofs.png)
 ![Door skins: a door, a trapdoor, a glass pane and iron bars](docs/images/door-skins.png)
 ![Open doors: one wing and two wings](docs/images/doors-open.png)
+![Lightning rods](docs/images/lightning-rods.png)
+![Roofs with anchors and a lightning rod](docs/images/anchors.png)
+![Weather vanes](docs/images/weather-vanes.png)
+![Hinge styles: large with a gold skin, large, small and none](docs/images/hinge-styles.png)
 ![Filter blocks: empty, with a stone and with a glass skin](docs/images/filter-blocks.png)
 ![The dialog of a filter block](docs/images/filter-dialog.png)
 
