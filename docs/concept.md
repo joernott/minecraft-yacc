@@ -20,7 +20,7 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
   - The dialog has a **link** button above the slots, with two chain links. While it is on, only the first slot is used: its skin covers all faces, and the other slots are greyed out. It is on for new blocks, so the first skin covers the whole block. When it is switched off, the other slots start empty and each face can get its own skin; when it is switched on again, their items go back to the player.
   - Right-clicking a face with a block puts it into the first slot while the block is linked, otherwise into the slot of that face. Texture rotation and the alternate texture are set per slot.
   - Blocks from worlds of 0.5.0 load with the link off; the side skin of roofs covers back, left and right.
-  - **Off hand:** when a yacc block is placed while the off hand holds a block that is allowed as a skin, one item of that block becomes the skin of the first slot (linked). It is taken from the main inventory first (from the last slot, so the hotbar comes last) and only then from the off hand. Nothing is used in creative mode. A door extension without a block in the off hand takes the skins of the door it joins.
+  - **Off hand:** when a yacc block is placed while the off hand holds a block that is allowed as a skin, one item of that block becomes the skin of the first slot (linked). It is taken from the main inventory first (from the last slot, so the hotbar comes last) and only then from the off hand. Nothing is used in creative mode. A door block without a block in the off hand takes the first skin of the door it joins, using one item of it from the player (nothing in creative mode).
 
 ### Applying and removing skins
 

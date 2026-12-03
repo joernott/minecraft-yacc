@@ -56,6 +56,21 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void theOffHandBlockBecomesTheSkin(GameTestHelper helper) {
+        SkinTests.theOffHandBlockBecomesTheSkin(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void theOffHandIsUsedLastAndOnlyForSkins(GameTestHelper helper) {
+        SkinTests.theOffHandIsUsedLastAndOnlyForSkins(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
+        DoorTests.doorBlocksTakeTheSkinOfTheirDoor(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

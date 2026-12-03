@@ -314,6 +314,49 @@ public final class SkinTests {
         helper.succeed();
     }
 
+    /** Places a yacc block at CUBE like a player with these items would (sprint 18). */
+    private static CopycatBlockEntity placeBy(GameTestHelper helper, Player player, net.minecraft.world.level.block.Block block) {
+        helper.setBlock(CUBE, Blocks.AIR);
+        helper.setBlock(CUBE, block.defaultBlockState());
+        BlockPos pos = helper.absolutePos(CUBE);
+        block.setPlacedBy(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), player, new ItemStack(block));
+        return (CopycatBlockEntity) TestCompat.blockEntity(helper, CUBE);
+    }
+
+    /** Sprint 18: the block in the off hand becomes the skin; the inventory is used first (decisions O1, O2). */
+    public static void theOffHandBlockBecomesTheSkin(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE, 3));
+        player.getInventory().setItem(20, new ItemStack(Items.STONE, 2));
+        player.getInventory().setItem(3, new ItemStack(Items.STONE, 2));
+        CopycatBlockEntity roof = placeBy(helper, player, YaccBlocks.ROOF.get());
+        helper.assertTrue(roof.skin("slope").item().is(Items.STONE), "The roof has no stone skin");
+        helper.assertTrue(roof.linked(), "The roof is not linked");
+        helper.assertTrue(player.getInventory().getItem(20).getCount() == 1, "The stone was not taken from slot 20");
+        helper.assertTrue(player.getInventory().getItem(3).getCount() == 2, "The hotbar was used before slot 20");
+        helper.assertTrue(player.getOffhandItem().getCount() == 3, "The off hand was used first");
+        helper.succeed();
+    }
+
+    /** Sprint 18: only the off hand holds the block; not allowed blocks and creative mode (decisions O3, O4). */
+    public static void theOffHandIsUsedLastAndOnlyForSkins(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE, 3));
+        CopycatBlockEntity roof = placeBy(helper, player, YaccBlocks.ROOF.get());
+        helper.assertTrue(roof.skin("slope").item().is(Items.STONE), "The roof has no stone skin");
+        helper.assertTrue(player.getOffhandItem().getCount() == 2, "The off hand was not used");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.CHEST, 1));
+        roof = placeBy(helper, player, YaccBlocks.ROOF.get());
+        helper.assertTrue(roof.skins().isEmpty(), "A chest became a skin");
+        helper.assertTrue(player.getOffhandItem().getCount() == 1, "The chest was used");
+        Player creative = helper.makeMockPlayer(GameType.CREATIVE);
+        creative.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BRICKS, 1));
+        roof = placeBy(helper, creative, YaccBlocks.ROOF.get());
+        helper.assertTrue(roof.skin("slope").item().is(Items.BRICKS), "The roof has no brick skin in creative mode");
+        helper.assertTrue(creative.getOffhandItem().getCount() == 1, "Bricks were used in creative mode");
+        helper.succeed();
+    }
+
     /** A test cube whose faces take their own skins (link off, sprint 17). */
     private static CopycatBlockEntity placeCube(GameTestHelper helper) {
         CopycatBlockEntity cube = placeLinkedCube(helper);

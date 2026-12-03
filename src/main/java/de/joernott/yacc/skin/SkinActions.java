@@ -72,6 +72,60 @@ public final class SkinActions {
         return true;
     }
 
+    /**
+     * A yacc block was placed while the off hand holds a block (sprint 18, decisions O1–O4): one item of it becomes
+     * the skin of the first slot. Returns true if a skin was applied.
+     */
+    public static boolean applyOffhand(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof CopycatBlockEntity entity)) {
+            return false;
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.isEmpty() || entity.slots().isEmpty()) {
+            return false;
+        }
+        return applyFirst(level, pos, player, entity, offhand.copyWithCount(1));
+    }
+
+    /**
+     * Puts one item like {@code skin} into the first slot of a block, taking it from the player (sprint 18). Returns
+     * false if it is not allowed there or the player has none.
+     */
+    public static boolean applyFirst(
+            Level level, BlockPos pos, Player player, CopycatBlockEntity entity, ItemStack skin) {
+        SkinSlot first = entity.slots().get(0);
+        if (!SkinRules.isAllowed(skin, first.kind())) {
+            return false;
+        }
+        if (!player.getAbilities().instabuild && !player.isCreative() && !take(player, skin)) {
+            return false;
+        }
+        entity.setSkin(first.id(), entity.skin(first.id()).withItem(skin.copyWithCount(1)));
+        playSound(level, pos, skin);
+        return true;
+    }
+
+    /**
+     * Takes one item like {@code like} from the player (decision O2): from the main inventory first, from its last
+     * slot to its first (the hotbar comes last), then from the off hand. Returns false if there is none.
+     */
+    public static boolean take(Player player, ItemStack like) {
+        var inventory = player.getInventory();
+        for (int i = 35; i >= 0; i--) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, like)) {
+                stack.shrink(1);
+                return true;
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (!offhand.isEmpty() && ItemStack.isSameItemSameComponents(offhand, like)) {
+            offhand.shrink(1);
+            return true;
+        }
+        return false;
+    }
+
     /** Rotates the texture of the clicked face by a quarter turn. Returns false if there is no yacc block. */
     public static boolean rotateTexture(Level level, BlockPos pos, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof CopycatBlockEntity entity)) {

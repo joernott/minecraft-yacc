@@ -350,6 +350,32 @@ public class DoorBlock extends CopycatBlock {
         DoorMotion.updatePower(level, pos);
     }
 
+    /**
+     * A door block that joins a door takes the first skin of that door (sprint 18, decision O5), if the player has one
+     * item of it (nothing is used in creative mode).
+     */
+    @Override
+    protected void placedWithoutSkin(Level level, BlockPos pos, Player player) {
+        if (level.isClientSide()
+                || !(level.getBlockEntity(pos) instanceof de.joernott.yacc.blockentity.CopycatBlockEntity entity)) {
+            return;
+        }
+        DoorWorld.Door door = DoorWorld.find(level, pos);
+        if (door == null) {
+            return;
+        }
+        for (BlockPos other : door.positions().values()) {
+            if (!other.equals(pos)
+                    && level.getBlockEntity(other) instanceof de.joernott.yacc.blockentity.CopycatBlockEntity block) {
+                Skin skin = block.shown(block.slots().get(0).id());
+                if (!skin.isEmpty()) {
+                    de.joernott.yacc.skin.SkinActions.applyFirst(level, pos, player, entity, skin.item());
+                    return;
+                }
+            }
+        }
+    }
+
     /** The copy of a split half holds no skin of its own: it drops nothing when it is broken. */
     @Override
     public boolean dropsSkins(BlockState state) {

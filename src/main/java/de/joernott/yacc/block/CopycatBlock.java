@@ -307,6 +307,23 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
     //?}
 
+    /** A block placed with a block in the off hand gets it as skin (sprint 18). */
+    @Override
+    public void setPlacedBy(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer,
+            ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (placer instanceof Player player && !SkinActions.applyOffhand(level, pos, player)) {
+            placedWithoutSkin(level, pos, player);
+        }
+    }
+
+    /** Called after a player placed the block without a skin from the off hand (door extensions copy their door). */
+    protected void placedWithoutSkin(Level level, BlockPos pos, Player player) {}
+
     /** True if the skins of the block drop when it is broken. */
     public boolean dropsSkins(BlockState state) {
         return true;

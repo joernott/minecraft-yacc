@@ -211,6 +211,37 @@ public final class DoorTests {
         helper.succeed();
     }
 
+    /**
+     * Sprint 18: a door block placed next to a door takes its skin, if the player has one item of it (decision O5);
+     * a player without it gets a block without skin.
+     */
+    public static void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
+        helper.setBlock(WALL, Blocks.STONE);
+        BlockPos hingePos = WALL.east();
+        place(helper, hinge(), WALL, Direction.EAST);
+        CopycatBlockEntity hinge = (CopycatBlockEntity) TestCompat.blockEntity(helper, hingePos);
+        hinge.setSkin(DoorShapes.FRONT_SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
+        Player poor = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos first = hingePos.east();
+        place(helper, extension(), hingePos, Direction.EAST);
+        extension().setPlacedBy(helper.getLevel(), helper.absolutePos(first), helper.getBlockState(first), poor,
+                new ItemStack(extension()));
+        helper.assertTrue(
+                ((CopycatBlockEntity) TestCompat.blockEntity(helper, first)).skins().isEmpty(),
+                "A skin was made from nothing");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(10, new ItemStack(Blocks.OAK_PLANKS, 2));
+        BlockPos second = first.east();
+        place(helper, extension(), first, Direction.EAST);
+        extension().setPlacedBy(helper.getLevel(), helper.absolutePos(second), helper.getBlockState(second), player,
+                new ItemStack(extension()));
+        helper.assertTrue(
+                ((CopycatBlockEntity) TestCompat.blockEntity(helper, second)).skin(DoorShapes.FRONT_SLOT).item()
+                        .is(Blocks.OAK_PLANKS.asItem()),
+                "The extension took no skin from its door");
+        helper.succeed();
+    }
+
     /** Sprint 11: a door three blocks wide with its hinge at the wall in the west, facing north. */
     private static BlockPos threeWide(GameTestHelper helper) {
         helper.setBlock(WALL, Blocks.STONE);
