@@ -37,6 +37,10 @@ public final class YaccNeoForgeClient {
         *///?} else {
         modEventBus.addListener(RegisterColorHandlersEvent.Block.class, YaccNeoForgeClient::registerColors);
         //?}
+        //? if <1.21.4 {
+        modEventBus.addListener(RegisterColorHandlersEvent.Item.class, event -> event.register(
+                de.joernott.yacc.client.CopycatColors::brushColor, de.joernott.yacc.content.YaccItems.PAINTBRUSH.get()));
+        //?}
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
                 event -> {

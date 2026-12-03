@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W",
+    "A",
+    "S"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "A": [
+      {
+        "item": "yacc:granite_alloy"
+      },
+      {
+        "item": "yacc:stone_alloy"
+      }
+    ],
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "yacc:paintbrush",
+    "count": 1
+  }
+}

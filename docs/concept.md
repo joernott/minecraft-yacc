@@ -174,6 +174,19 @@ A copycat of Minecraft's lightning rod, with its shape: a rod of 2 × 2 pixels a
 
 A weather vane is the rod of the lightning rod without the knob, standing upright on a block, with a figure at its top that is 1 pixel thick and fills the width of the block, the rod going through it (task 23.3): a **cross** (the rod crossed by a horizontal beam), a **crescent** opening diagonally upwards, an **eight-pointed star**, or the side view of an animal: **rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish**. The animals are the side views of Minecraft's models, scaled to the block. Each figure is its own item (cut in the stonecutter); the dialog can change it. Weather vanes face one of the four directions; they don't turn with the wind and don't attract lightning. Slots: **rod** and **figure**. The **weather vane pole** is the bare rod over the full height of a block: stacked on each other, poles carry a weather vane several blocks high. Empty rods and figures are solid dark iron.
 
+## Paintbrush (0.7.0)
+
+The paintbrush is a thick square brush that copies the camouflage of one block to others ([concept review 0.7](concept_review_0.7.md)). It carries the skin of every slot with its texture rotation and alternate texture, and the link state; it never changes the shape of a block (facing, hinge style, anchor, figure).
+
+  - **Pick up:** right-clicking a yacc block loads its camouflage into the brush. Right-clicking any other block that is allowed as a skin loads that block as the skin of all faces (linked), like an eyedropper. A block without skins makes the brush neutral.
+  - **Paint:** left-clicking a yacc block with the brush paints it and never breaks it. Slots with the same name are copied; a slot the brush has no value for gets its first skin if the brush is linked, and stays as it is if not. The skins are taken from the inventory (the off hand last); replaced skins go back into it (or drop if it is full). Slots that can't be paid keep their skin, and a message names what was missing. In creative mode nothing is taken or given back.
+  - **Neutral brush:** its bristles are white. Painting with it removes all skins (back into the inventory), resets rotations and alternate textures and links the block.
+  - **Off hand:** a block placed with a (not neutral) brush in the off hand is painted like with a left-click; the brush wins over the rule that a block in the off hand becomes the skin.
+  - **Fill:** sneaking while left-clicking paints the clicked block and all blocks of the same kind connected to it face to face, at most `brushFloodLimit` blocks. Kinds: roofs, doors, filter blocks, lightning rods, weather vanes (with poles).
+  - **Reset:** shift-right-clicking with the brush makes it neutral.
+  - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles of the first skin.
+  - Recipe: white wool over a yacc alloy over a stick. The brush doesn't stack and doesn't wear out.
+
 ## Filter block
 
 The filter block is a full block with one skin. In addition, it is either intangible (passable) or unpassable for specific entities. Shapes other than the full block (slabs, stairs, panes) may follow later.
@@ -250,3 +263,4 @@ Copper nuggets are part of vanilla Minecraft only from 1.21.9 on. For older vers
 | `enableGraniteAlloy` | true | Granite alloy has a recipe and is shown in the creative tab |
 | `enableStoneAlloy` | true | Stone alloy has a recipe and is shown in the creative tab |
 | `maxDoorSize` | 16 | Maximum width and height of a door in blocks |
+| `brushFloodLimit` | 256 | Maximum number of blocks the paintbrush fills with one sneaking left-click |

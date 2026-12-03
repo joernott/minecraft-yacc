@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 /** The items of the mod. */
 public final class YaccItems {
     public static Supplier<Item> WRENCH;
+    public static Supplier<Item> PAINTBRUSH;
     public static Supplier<Item> GRANITE_ALLOY;
     public static Supplier<Item> STONE_ALLOY;
     /** Vanilla has copper nuggets only from 1.21.9 on (concept, "Recipes"). */
@@ -44,6 +45,7 @@ public final class YaccItems {
 
     public static void register() {
         WRENCH = item("wrench", p -> new Item(p.stacksTo(1)));
+        PAINTBRUSH = item("paintbrush", p -> new PaintbrushItem(p.stacksTo(1)));
         GRANITE_ALLOY = item("granite_alloy", Item::new);
         STONE_ALLOY = item("stone_alloy", Item::new);
         //? if <1.21.9 {
@@ -103,6 +105,7 @@ public final class YaccItems {
         YaccCreativeTab.add(FILTER_BLOCK, () -> true);
         YaccCreativeTab.add(LIGHTNING_ROD, () -> true);
         vanes.forEach(vane -> YaccCreativeTab.add(vane, () -> true));
+        YaccCreativeTab.add(PAINTBRUSH, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

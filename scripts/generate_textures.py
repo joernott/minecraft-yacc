@@ -95,6 +95,38 @@ def wrench():
     return from_map(rows, {".": None, "o": rgb("#9a9a9a"), "x": rgb("#d0d0d0"), "c": rgb("#c26a3d")})
 
 
+PAINTBRUSH = [
+    "................",
+    "...........d....",
+    "..........dbd...",
+    ".........dbBbd..",
+    "........dbBbBbd.",
+    "........mdbBbd..",
+    "........Mmdbd...",
+    ".......wwMmd....",
+    "......wWw.......",
+    ".....wWw........",
+    "....wWw.........",
+    "...wWw..........",
+    "..wWw...........",
+    "..ww............",
+    "................",
+    "................",
+]
+
+
+def paintbrush_handle():
+    """The handle of the paintbrush (sprint 24): wood with a metal ferrule; the bristles are a layer of their own."""
+    return from_map(PAINTBRUSH, {".": None, "d": None, "b": None, "B": None, "m": rgb("#8a8f96"),
+                                 "M": rgb("#c9ced6"), "w": rgb("#6b4a2b"), "W": rgb("#8f6538")})
+
+
+def paintbrush_bristles():
+    """The square bristles of the paintbrush, light grey: the item tints them with the color of its first skin."""
+    return from_map(PAINTBRUSH, {".": None, "m": None, "M": None, "w": None, "W": None,
+                                 "d": rgb("#c4c4c4"), "b": rgb("#f6f6f6"), "B": rgb("#dedede")})
+
+
 def ingot(highlight, light, mid, dark, outline, speck_light, speck_dark):
     """An alloy (task 13.15): a thick bar seen from above at an angle, its top lighter than its front and its end
     shaded, made of mottled stone like an alloy of crushed stone and metal."""
@@ -220,6 +252,8 @@ def main():
     png(TEXTURES / "block/dark_iron.png", dark_iron())
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
+    png(TEXTURES / "item/paintbrush.png", paintbrush_handle())
+    png(TEXTURES / "item/paintbrush_bristles.png", paintbrush_bristles())
     png(
         TEXTURES / "item/granite_alloy.png",
         ingot("#f0c4b0", "#d9a08a", "#b37a64", "#8a5442", "#4a2a20", "#e8b8a2", "#7a4636"),

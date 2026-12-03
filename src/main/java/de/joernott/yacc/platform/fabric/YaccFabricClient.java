@@ -39,6 +39,10 @@ public class YaccFabricClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
                 CopycatColors::color, YaccBlocks.copycats().toArray(CopycatBlock[]::new));
         //?}
+        //? if <1.21.4 {
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                CopycatColors::brushColor, de.joernott.yacc.content.YaccItems.PAINTBRUSH.get());
+        //?}
         registerModels();
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             RenderCheck.tick(minecraft);

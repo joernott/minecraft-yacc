@@ -65,4 +65,9 @@ public class WeatherVanePoleBlock extends CopycatBlock {
     //?}
         return direction == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
+
+    @Override
+    public String brushKind() {
+        return "vane";
+    }
 }

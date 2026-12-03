@@ -130,4 +130,9 @@ public class WeatherVaneBlock extends CopycatBlock {
         }
         return true;
     }
+
+    @Override
+    public String brushKind() {
+        return "vane";
+    }
 }

@@ -66,6 +66,36 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void theBrushCopiesTheCamouflage(GameTestHelper helper) {
+        BrushTests.theBrushCopiesTheCamouflage(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void missingItemsLeaveTheSkins(GameTestHelper helper) {
+        BrushTests.missingItemsLeaveTheSkins(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void theNeutralBrushRemovesTheCamouflage(GameTestHelper helper) {
+        BrushTests.theNeutralBrushRemovesTheCamouflage(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void theEyedropperTakesOrdinaryBlocks(GameTestHelper helper) {
+        BrushTests.theEyedropperTakesOrdinaryBlocks(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void sneakingFillsTheConnectedBlocksOfTheKind(GameTestHelper helper) {
+        BrushTests.sneakingFillsTheConnectedBlocksOfTheKind(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void theBrushInTheOffHandPaintsPlacedBlocks(GameTestHelper helper) {
+        BrushTests.theBrushInTheOffHandPaintsPlacedBlocks(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
         DoorTests.doorBlocksTakeTheSkinOfTheirDoor(helper);
     }

@@ -458,4 +458,9 @@ public class DoorBlock extends CopycatBlock {
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
+
+    @Override
+    public String brushKind() {
+        return "door";
+    }
 }

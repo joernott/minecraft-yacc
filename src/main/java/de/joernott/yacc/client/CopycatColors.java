@@ -72,4 +72,16 @@ public final class CopycatColors {
         return sources;
     }
     *///?}
+
+    //? if <1.21.4 {
+    /**
+     * The color of the paintbrush on 1.21.1 (sprint 24): the bristles (tint index 1) show the color of the first skin
+     * (white for a neutral brush), the handle is not tinted. Later versions tint by the item model definition.
+     */
+    public static int brushColor(net.minecraft.world.item.ItemStack stack, int tintIndex) {
+        return tintIndex == 1
+                ? net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, 0xFFFFFFFF) | 0xFF000000
+                : -1;
+    }
+    //?}
 }

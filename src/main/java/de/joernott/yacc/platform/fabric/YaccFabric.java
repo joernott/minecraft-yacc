@@ -30,10 +30,10 @@ public class YaccFabric implements ModInitializer {
                         ? de.joernott.yacc.compat.Compat.success(level)
                         : InteractionResult.PASS);
 
-        // Left-click with a wrench (or sneaking) turns the texture instead of breaking the block; the client stops
-        // breaking it, the server turns the texture
+        // Left-click while sneaking with an empty hand turns the texture, with the paintbrush it paints, instead of
+        // breaking the block; the client stops breaking it, the server does the rest
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
-            if (!YaccInteractions.rotatesTexture(player, level, pos)) {
+            if (!YaccInteractions.handlesLeftClick(player, level, pos)) {
                 return InteractionResult.PASS;
             }
             if (!level.isClientSide()) {

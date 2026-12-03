@@ -41,11 +41,11 @@ public final class NeoForgeEvents {
 
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.LeftClickBlock.class, event -> {
             if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
-                    || !YaccInteractions.rotatesTexture(event.getEntity(), event.getLevel(), event.getPos())) {
+                    || !YaccInteractions.handlesLeftClick(event.getEntity(), event.getLevel(), event.getPos())) {
                 return;
             }
             // On the client, this stops the creative mode from breaking the block and the survival mode from
-            // starting to break it; the server rotates the texture
+            // starting to break it; the server rotates the texture or paints
             event.setUseBlock(TriState.FALSE);
             event.setUseItem(TriState.FALSE);
             event.setCanceled(true);

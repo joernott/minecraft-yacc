@@ -37,6 +37,14 @@ public final class YaccInteractions {
      */
     public static boolean rightClick(Player player, Level level, BlockPos pos, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
+        if (Paintbrush.is(stack)) {
+            // The paintbrush (sprint 24): shift-right-click resets it, right-click picks up
+            if (player.isShiftKeyDown()) {
+                Paintbrush.reset(level, player, stack);
+                return true;
+            }
+            return Paintbrush.pickUp(level, pos, player, stack);
+        }
         if (!stack.is(YaccTags.WRENCHES) || !(level.getBlockState(pos).getBlock() instanceof CopycatBlock)) {
             return false;
         }
@@ -44,18 +52,20 @@ public final class YaccInteractions {
     }
 
     /**
-     * True if a left-click on this block rotates a texture instead of breaking the block: sneaking with an empty
-     * main hand on a yacc block.
+     * True if a left-click on this block is handled by yacc instead of breaking the block: on a yacc block, sneaking
+     * with an empty main hand (rotates a texture) or with the paintbrush (paints, sprint 24).
      */
-    public static boolean rotatesTexture(Player player, Level level, BlockPos pos) {
-        return player.isShiftKeyDown()
-                && player.getMainHandItem().isEmpty()
-                && level.getBlockState(pos).getBlock() instanceof CopycatBlock;
+    public static boolean handlesLeftClick(Player player, Level level, BlockPos pos) {
+        if (!(level.getBlockState(pos).getBlock() instanceof CopycatBlock)) {
+            return false;
+        }
+        ItemStack stack = player.getMainHandItem();
+        return Paintbrush.is(stack) || (player.isShiftKeyDown() && stack.isEmpty());
     }
 
     /**
-     * Shift-left-click with an empty hand on a yacc block, on the server: rotates the texture of the clicked face
-     * once per click, not again while the button is held.
+     * A left-click handled by yacc, on the server: paints with the brush, or rotates the texture of the clicked face.
+     * Once per click, not again while the button is held.
      */
     public static void leftClick(Player player, Level level, BlockPos pos, Direction face) {
         long now = level.getGameTime();
@@ -63,7 +73,12 @@ public final class YaccInteractions {
         if (last != null && now - last <= HOLD_TICKS && now >= last) {
             return;
         }
-        SkinActions.rotateTexture(level, pos, hitOf(player, pos, face));
+        ItemStack stack = player.getMainHandItem();
+        if (Paintbrush.is(stack)) {
+            Paintbrush.leftClick(level, pos, player, stack);
+        } else {
+            SkinActions.rotateTexture(level, pos, hitOf(player, pos, face));
+        }
     }
 
     /** Forgets the clicks of a player who left. */

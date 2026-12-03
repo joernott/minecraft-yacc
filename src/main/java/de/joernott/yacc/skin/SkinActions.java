@@ -84,6 +84,15 @@ public final class SkinActions {
         if (offhand.isEmpty() || entity.slots().isEmpty()) {
             return false;
         }
+        if (Paintbrush.is(offhand)) {
+            // A brush in the off hand paints the new block (decision P5); a neutral one does nothing
+            var brush = Paintbrush.read(offhand, level.registryAccess());
+            if (brush.isNeutral()) {
+                return false;
+            }
+            Paintbrush.leftClick(level, pos, player, offhand, false);
+            return true;
+        }
         return applyFirst(level, pos, player, entity, offhand.copyWithCount(1));
     }
 

@@ -172,6 +172,17 @@ def main():
         write(items / f"{block}.json", {"model": {"type": "yacc:copycat", "block": f"yacc:{block}"}})
     for item in PLAIN_ITEMS:
         write(items / f"{item}.json", {"model": {"type": "minecraft:model", "model": f"yacc:item/{item}"}})
+    # The paintbrush (sprint 24): the handle, and the bristles tinted with the color of its first skin (white when
+    # neutral); on 1.21.1 the mod registers an item color for tint index 1
+    write(assets / "models/item/paintbrush.json", {
+        "parent": "minecraft:item/handheld",
+        "textures": {"layer0": "yacc:item/paintbrush", "layer1": "yacc:item/paintbrush_bristles"},
+    })
+    write(items / "paintbrush.json", {"model": {
+        "type": "minecraft:model",
+        "model": "yacc:item/paintbrush",
+        "tints": [{"type": "minecraft:constant", "value": -1}, {"type": "minecraft:dye", "default": -1}],
+    }})
     # The copper nugget of Minecraft (since 1.21.9) belongs to the tags of copper nuggets
     nuggets = VERSIONED / "nugget-tags/1.21.9/data/c/tags/item"
     write(nuggets / "nuggets.json", {"values": ["minecraft:copper_nugget"]})
