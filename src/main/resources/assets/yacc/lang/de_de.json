@@ -94,5 +94,9 @@
   "yacc.hinge_style.none": "keine",
   "yacc.hinge_style.small": "klein",
   "yacc.hinge_style.large": "groß",
-  "block.yacc.lightning_rod": "Blitzableiter"
+  "block.yacc.lightning_rod": "Blitzableiter",
+  "yacc.slot.anchor": "Anker",
+  "yacc.dialog.anchor.on": "Anker: an",
+  "yacc.dialog.anchor.off": "Anker: aus",
+  "yacc.dialog.anchor.tooltip": "Ein quadratischer Anker in der Mitte, für einen Blitzableiter darauf oder eine Lampe darunter"
 }

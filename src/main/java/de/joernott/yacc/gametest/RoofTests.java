@@ -85,11 +85,29 @@ public final class RoofTests {
         helper.succeed();
     }
 
+    /** Sprint 21: a lantern hangs from the anchor of an upside-down roof; the anchor of a roof reaches its top. */
+    public static void lampsHangFromTheAnchor(GameTestHelper helper) {
+        helper.setBlock(CENTER, state(Direction.NORTH, Half.TOP).setValue(RoofBlock.ANCHOR, true));
+        BlockState lantern = net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true);
+        helper.assertTrue(
+                lantern.canSurvive(helper.getLevel(), helper.absolutePos(CENTER.below())),
+                "A lantern can't hang from the anchor");
+        helper.setBlock(CENTER, state(Direction.NORTH, Half.TOP));
+        helper.assertFalse(
+                lantern.canSurvive(helper.getLevel(), helper.absolutePos(CENTER.below())),
+                "A lantern hangs from a roof without anchor");
+        helper.setBlock(CENTER, state(Direction.NORTH, Half.BOTTOM).setValue(RoofBlock.ANCHOR, true));
+        var shape = helper.getBlockState(CENTER).getCollisionShape(helper.getLevel(), helper.absolutePos(CENTER));
+        helper.assertTrue(shape.max(Direction.Axis.Y) == 1.0, "The anchor doesn't reach the top of the block");
+        helper.succeed();
+    }
+
     public static void theSlopeOfARoofTakesTheSlopeSkin(GameTestHelper helper) {
         place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
         BlockPos pos = helper.absolutePos(CENTER);
         CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
-        helper.assertTrue(entity.slots().size() == 5, "A roof has not five skins (sprint 17)");
+        helper.assertTrue(entity.slots().size() == 6, "A roof has not six skins (sprints 17, 21)");
         BlockHitResult slope =
                 new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0.5), Direction.UP, pos, false);
         BlockHitResult back = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0), Direction.NORTH, pos, false);

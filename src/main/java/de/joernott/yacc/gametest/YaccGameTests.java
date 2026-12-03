@@ -86,6 +86,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void lampsHangFromTheAnchor(GameTestHelper helper) {
+        RoofTests.lampsHangFromTheAnchor(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

@@ -61,7 +61,7 @@ The roof blocks are:
 
 ### Anchor (0.6.0)
 
-Every roof block can have an **anchor**: a box of 4 × 4 pixels (the size of the knob of a lightning rod) in the middle of the block, from the roof surface up to the top of the block, or down to its bottom when the roof is upside down. A lightning rod or a weather vane can stand on it, and a lamp can hang from it. It is switched on in the dialog or with the wrench (block state `anchor`), has collision, and has its own slot. Top roofs whose slopes would meet above the box end in its square top.
+Every roof block can have an **anchor**: a box of 4 × 4 pixels (the size of the knob of a lightning rod) in the middle of the block, from the roof surface up to the top of the block, or down to its bottom when the roof is upside down. A lightning rod or a weather vane can stand on it, and a lamp can hang from it. It is switched on in the dialog (block state `anchor`), has collision, and has its own slot. The window roof has none, because its glass is in the middle. Top roofs whose slopes would meet above the box end in its square top.
 
 ### Shingled roofs
 

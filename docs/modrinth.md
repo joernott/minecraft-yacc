@@ -15,6 +15,7 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - **Mixed corners**: a steep roof against a 45° roof, a wide roof against a steep roof – the parts at the eaves of all roof types form corners with each other.
 - **Top roofs** finish roofs of odd width and take their shape from the roofs around them: ridge, hip end, pyramid, L corner, T junction or crossing.
 - **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and overlapping ridge tiles on the hips of outer corners.
+- **Anchors**: any roof block can get a square anchor in its middle, for a lightning rod on top or a lantern below.
 - **Skylights**: the roof with window is a diagonal pane with a slim frame that shows any glass, stained glass or glass pane and lets light through.
 
 ### Doors

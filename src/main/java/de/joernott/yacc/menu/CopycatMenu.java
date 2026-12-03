@@ -33,6 +33,14 @@ public class CopycatMenu extends AbstractContainerMenu {
     public static final int BUTTON_LINK = 100;
     /** Changes the hinge style of the door (sprint 19). */
     public static final int BUTTON_HINGE_STYLE = 101;
+    /** Switches the anchor of roof blocks (sprint 21). */
+    public static final int BUTTON_ANCHOR = 102;
+
+    /** True if the block of the state can have an anchor (roof blocks, sprint 21). */
+    public static boolean hasAnchor(net.minecraft.world.level.block.state.BlockState state) {
+        return state.hasProperty(de.joernott.yacc.block.RoofBlock.ANCHOR)
+                && !(state.getBlock() instanceof de.joernott.yacc.block.RoofBlock roof && !roof.supportsAnchor());
+    }
     /** Position of the first skin slot in the dialog. */
     public static final int SLOTS_Y = 44;
 
@@ -138,6 +146,16 @@ public class CopycatMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_ROTATE_BLOCK) {
             return SkinActions.rotateBlock(player.level(), pos, player);
+        }
+        if (id == BUTTON_ANCHOR) {
+            var state = entity.getBlockState();
+            if (!hasAnchor(state)) {
+                return false;
+            }
+            if (!player.level().isClientSide()) {
+                player.level().setBlock(pos, state.cycle(de.joernott.yacc.block.RoofBlock.ANCHOR), net.minecraft.world.level.block.Block.UPDATE_ALL);
+            }
+            return true;
         }
         if (id == BUTTON_HINGE_STYLE) {
             var state = entity.getBlockState();

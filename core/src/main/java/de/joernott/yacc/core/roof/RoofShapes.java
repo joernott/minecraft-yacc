@@ -40,7 +40,8 @@ public final class RoofShapes {
             SkinSlot.normal(BOTTOM),
             SkinSlot.normal(BACK),
             SkinSlot.normal(LEFT),
-            SkinSlot.normal(RIGHT));
+            SkinSlot.normal(RIGHT),
+            SkinSlot.normal(Anchor.SLOT));
 
     /** The skins of shingled roofs: those of the roof and the ridge tiles. */
     public static final List<SkinSlot> SHINGLED_ROOF_SLOTS = List.of(
@@ -49,7 +50,8 @@ public final class RoofShapes {
             SkinSlot.normal(BACK),
             SkinSlot.normal(LEFT),
             SkinSlot.normal(RIGHT),
-            SkinSlot.normal(RIDGE));
+            SkinSlot.normal(RIDGE),
+            SkinSlot.normal(Anchor.SLOT));
 
     /** The skins of the roof with window: those of the roof and the glass of the window. */
     public static final List<SkinSlot> WINDOW_ROOF_SLOTS = List.of(
@@ -175,6 +177,14 @@ public final class RoofShapes {
     }
 
     /** The shape of a block defined facing north in a block state. */
+    /**
+     * A roof shape defined facing north, with the anchor on {@code surface} if {@code anchor} (sprint 21), turned to
+     * {@code facing} and upside down if {@code top}.
+     */
+    public static Shape shape(Shape shape, Heightfield surface, Side facing, boolean top, boolean anchor) {
+        return shape(anchor ? Anchor.add(shape, surface) : shape, facing, top);
+    }
+
     public static Shape shape(Shape shape, Side facing, boolean top) {
         Shape turned = sides(shape).facing(facing);
         return top ? turned.mirrorY() : turned;

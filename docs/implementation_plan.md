@@ -56,7 +56,7 @@ A task is done when
 | 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | ✅ |
 | 19 | Hinges | Own skin slot for hinges, styles none, small and large | ✅ |
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | ✅ |
-| 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | |
+| 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | ✅ |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | |
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
@@ -363,10 +363,11 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 21.1 | Block state `anchor` for all roof blocks, set in the dialog and with the wrench (decision A1). | |
-| 21.2 | Shapes in `core`: a box of 4 × 4 pixels from the surface to the top of the block (upside down: to the bottom), with collision (A2, A5); top roofs end in the square of the box (A3). | |
-| 21.3 | Skin slot anchor (A4). | |
-| 21.4 | GameTests (shape, collision, a rod on top) and render check. | |
+| 21.1 | Block state `anchor` for all roof blocks except the window roof (its glass is in the middle), set with a button in the dialog (decision A1; the wrench keeps its two actions, turning textures and blocks). | ✅ |
+| 21.2 | Shapes in `core`: a box of 4 × 4 pixels from the surface to the top of the block (upside down: to the bottom), with collision (A2, A5); top roofs end in the square of the box (A3). | ✅ |
+| 21.3 | Skin slot anchor (A4). | ✅ |
+| 21.4 | GameTests (shape, collision, a rod on top) and render check. | ✅ |
+| 21.5 | The anchors doubled the roof states to about 90,000: the shapes are cached per state without `clear`, `waterlogged` and `powered`, which don't change them, and computed in advance on all cores but one (4 seconds instead of 28 on Fabric). | ✅ |
 
 ## Sprint 22: Weather vanes
 
@@ -453,7 +454,7 @@ Answers to the questions of the [concept review for 0.6.0](concept_review_0.6.md
 |---|---|
 | L1 "Foot" of the rod | The knob of 4 × 4 × 4 pixels at the tip of Minecraft's lightning rod. The anchor box is 4 × 4 pixels; a weather vane is the rod without the knob. |
 | L2–L5 Lightning rod | Placed on any face like Minecraft's rod, waterloggable; attracts lightning within 128 blocks and gives a redstone signal when struck; no oxidation; slots rod and knob; one rod per alloy in the stonecutter. |
-| A1 Anchor | A setting (block state `anchor`) of all roof blocks, in the dialog and with the wrench, not separate items. |
+| A1 Anchor | A setting (block state `anchor`) of all roof blocks except the window roof, in the dialog, not separate items. |
 | A2–A5 Anchor box | 4 × 4 pixels in the middle, from the roof surface to the top of the block (upside down: to the bottom), with collision; top roofs end in its square; own slot anchor. |
 | W1 Weather vane items | One item per figure, cut in the stonecutter; the dialog can change the figure. |
 | W2–W7 Weather vanes | 16 directions, no turning by wind; figures 1 pixel thick at the top of the rod (cross, star 8 pixels wide; crescent with horns up on a ball; animals about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish); no lightning; slots rod and figure; only upright on a block. |
