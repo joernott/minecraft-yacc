@@ -59,7 +59,7 @@ A task is done when
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | ✅ |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | ✅ |
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
-| 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | |
+| 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | ✅ |
 | 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | |
 | 26 | Release 0.7.0 | The paintbrush on all ten nodes, released | |
 
