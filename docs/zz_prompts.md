@@ -199,3 +199,26 @@ start sprint 15 and please update the modrinth.md with the current project state
 ## 2026-12-02 – Warning of the 26.2 client
 
 The 26.2 client that you left open, shows a warning: Mod yacc uses the deprecated `logoFile´ property; change to ´bannerFile´ and/or (for square icons)´iconFile´. Did you see and address that?
+
+## 2026-12-02 – Release 0.5.0
+
+Tag pushed
+
+## 2026-12-03 – Features for 0.6.0 (sprint 16 ff)
+
+I have a few features I want to add for version 0.6.0 (sprint 16 ff):
+- A copycat lightning rod: Using the same model as the original minecraft lightning rod and implementing the same logic that it draws lightning strikes and thus protects the surrounding area. Of course, as a copycat, we can camouflage it.
+- Another set of roof blocks named e.g. roof with anchor, almost idential to the ones we have, but every block has a square box in its center with the size of a lightning rod foot. This can be used to put a lightning rod on top or serves as an anchor for a lamp, when the roof block is placed upside down. it should have its own comaoflage setting. The steep top roof variant for this is pointy at the top, here it would be sufficient to just end in a square instead of a point.
+- Based on the lightning rod, I want a set of weather vanes. They should look like the rod without the foot and have a special feature at the top that is a bit thinner than the rod itself:
+  - a cross beam, creating a christian cross
+  - a half moon similar to (https://preview.redd.it/hi-does-anybody-know-why-there-is-a-moon-crescent-on-the-v0-nj4guezgl5la1.jpg?width=1080&crop=smart&auto=webp&s=8f5a0c453249b314a7534047f7a25180960d5256)
+  - a 8 pointed star
+  - the 2d silhouettes of various minecraft animals, seen from the side and scaled down to be around 2/3 the height of the rod
+- Hinges should get their own textures
+- In the settings dialog for hinge blocks, the user can choose between hinge styles:
+  - none => No hinges
+  - small => Current hinges
+  - large => large bands that are 3/4 the width of the block
+- Every block should support different camouflage blocks for its sides and specials like the box on special roofs, the ridges on roof corners
+- In the GUI for the blocks, there should be a "link" button above the camouflage slots, that has 2 chain links as symbol. When it is highlighted, these sides take the texture from the first inventor only and applies it to all of them. This should be the default setting when applying the first texture.
+- When holding one or more blocks in your off hand and place a copycat block, one of these blocks should be used as camouflage. If the player has more of that block in his inventory, those are consumed, before the blocks in the off hand are.

@@ -4,7 +4,7 @@ yacc (**Y**et **A**nother **C**opy**C**at) is another copycat mod for Minecraft.
 
 The mod was developed first for NeoForge and Minecraft 1.21.1; since 0.4.0 it is also available for Fabric (with Fabric API), since 0.5.0 for Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3. It is standalone and does not rely on other mods being present. If Create is installed, its andesite alloy can be used in the recipes (see [Recipes](#recipes)).
 
-The purpose of this mod is to provide more skinnable blocks to build with, starting with roof blocks similar in shape to the ones of Macaw's Roofs.
+The purpose of this mod is to provide more skinnable blocks to build with, starting with roof blocks similar in shape to the ones of Macaw's Roofs. Version 0.6.0 adds a lightning rod, anchors on roofs, weather vanes, hinge styles and separate skins for all faces (see the [concept review for 0.6.0](concept_review_0.6.md)).
 
   - Mod ID `yacc`, package `de.joernott.yacc`, license BSD 3-Clause.
   - Published on Modrinth and CurseForge, environment "client and server".
@@ -13,6 +13,14 @@ The purpose of this mod is to provide more skinnable blocks to build with, start
 ## Skins
 
 Every block of this mod is a copycat: it has one or more **skin slots**, and each slot holds a block item (the camouflage block) whose texture is shown on the faces that belong to that slot.
+
+### Slots and the link (0.6.0)
+
+  - Every face and every special part of a block has its own slot: roofs **slope, bottom, back, left, right**, the **ridge** tiles of shingled roofs and the **anchor**; the window roof also **glass**; doors **front, back, edge** and **hinge**; the filter block its six faces **top, bottom, north, south, west, east**; the lightning rod **rod** and **knob**; weather vanes **rod** and **figure**.
+  - The dialog has a **link** button above the slots, with two chain links. While it is on, only the first slot is used: its skin covers all faces, and the other slots are greyed out. It is on for new blocks, so the first skin covers the whole block. When it is switched off, the other slots start empty and each face can get its own skin; when it is switched on again, their items go back to the player.
+  - Right-clicking a face with a block puts it into the first slot while the block is linked, otherwise into the slot of that face. Texture rotation and the alternate texture are set per slot.
+  - Blocks from worlds of 0.5.0 load with the link off; the side skin of roofs covers back, left and right.
+  - **Off hand:** when a yacc block is placed while the off hand holds a block that is allowed as a skin, one item of that block becomes the skin of the first slot (linked). It is taken from the main inventory first (from the last slot, so the hotbar comes last) and only then from the off hand. Nothing is used in creative mode. A door extension without a block in the off hand takes the skins of the door it joins.
 
 ### Applying and removing skins
 
@@ -50,6 +58,10 @@ The roof blocks are:
   - **Wide roof, lower half:** the lower part of a 2:1 slope. It fills the bottom of a block, with its slope rising up to half slab height.
   - **Wide roof, upper half:** the second part. It fills the rest of the slope from half slab height to full block height.
   - **Wide top roof:** finishes a wide roof of odd width.
+
+### Anchor (0.6.0)
+
+Every roof block can have an **anchor**: a box of 4 × 4 pixels (the size of the knob of a lightning rod) in the middle of the block, from the roof surface up to the top of the block, or down to its bottom when the roof is upside down. A lightning rod or a weather vane can stand on it, and a lamp can hang from it. It is switched on in the dialog or with the wrench (block state `anchor`), has collision, and has its own slot. Top roofs whose slopes would meet above the box end in its square top.
 
 ### Shingled roofs
 
@@ -148,6 +160,19 @@ How doors open (sprint 11):
   - Door blocks accept full blocks, doors, trapdoors, glass panes, iron bars and similar blocks (tag `yacc:door_skins`, configurable like the other skin lists).
   - For a door skin, the lower half of the door texture is shown on the bottom row of the door, and the upper half on all rows above. "Rotating" the texture of a door block (shift-left-click or wrench) cycles through the upper and lower door texture as well as the rotations.
   - Trapdoors, panes and iron bars show their own texture. The shape of the door block stays a solid 3/16 panel. See-through skins are rendered with cutout transparency.
+
+### Hinges (0.6.0)
+
+  - The hinges of a door have their own slot **hinge**. While it is empty, they show a dark iron texture of yacc.
+  - The dialog of a hinge block sets the **hinge style** of the whole door: **none**, **small** (two knuckles, the default) or **large** (two bands of 12 × 2 pixels, 3/4 of the block wide, on the front of the panel at the hinge edge; vertical on garage doors and drawbridges). Extensions in line with a hinge show them too.
+
+## Lightning rod (0.6.0)
+
+A copycat of Minecraft's lightning rod, with its shape: a rod of 2 × 2 pixels and 12 pixels length with a knob of 4 × 4 × 4 pixels at the tip. It is placed on any face of a block and points away from it, and it can be waterlogged. During a thunderstorm it attracts lightning that strikes within 128 blocks, like Minecraft's rod, and gives a redstone signal for 8 ticks when it is struck. It doesn't oxidize. Slots: **rod** and **knob**. Recipe: one rod per alloy in the stonecutter.
+
+## Weather vanes (0.6.0)
+
+A weather vane is the rod of the lightning rod without the knob, standing upright on a block, with a figure at its top that is 1 pixel thick: a **cross**, a **crescent** with its horns up on a small ball, an **eight-pointed star**, or the side view of an animal about 8 pixels high: **rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish**. The silhouettes are drawn for yacc. Each figure is its own item (cut in the stonecutter); the dialog can change it. Weather vanes face one of 16 directions like signs; they don't turn with the wind and don't attract lightning. Slots: **rod** and **figure**.
 
 ## Filter block
 
