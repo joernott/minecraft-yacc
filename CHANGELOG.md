@@ -12,7 +12,8 @@ Skins for every face, lightning rods, anchors and weather vanes.
 - **Hinges**: own skin (dark iron while empty) and three styles, set in the dialog for the whole door: none, small (the knuckles) and large (bands across 3/4 of the door).
 - **Lightning rod**: a copycat of Minecraft's lightning rod; it attracts lightning and gives a redstone signal when it is struck.
 - **Anchors**: every roof block (except the window roof) can get a square anchor in its middle, for a lightning rod on top or a lantern below.
-- **Weather vanes**: rods with a cross, crescent, eight-pointed star, rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish on top, in 16 directions.
+- **Weather vanes**: rods with a cross, crescent, eight-pointed star, rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish on top, facing one of four directions. The figures fill the width of the block; the animals are the side views of Minecraft's animals. **Weather vane poles** carry a vane several blocks high.
+- Empty hinges, rods and figures are solid dark iron instead of the see-through frame.
 - The light tests wait in real time; the shapes of all block states are computed in advance on all cores.
 
 ## 0.5.0

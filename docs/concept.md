@@ -172,7 +172,7 @@ A copycat of Minecraft's lightning rod, with its shape: a rod of 2 × 2 pixels a
 
 ## Weather vanes (0.6.0)
 
-A weather vane is the rod of the lightning rod without the knob, standing upright on a block, with a figure at its top that is 1 pixel thick: a **cross**, a **crescent** with its horns up on a small ball, an **eight-pointed star**, or the side view of an animal about 8 pixels high: **rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish**. The silhouettes are drawn for yacc. Each figure is its own item (cut in the stonecutter); the dialog can change it. Weather vanes face one of 16 directions like signs; they don't turn with the wind and don't attract lightning. Slots: **rod** and **figure**.
+A weather vane is the rod of the lightning rod without the knob, standing upright on a block, with a figure at its top that is 1 pixel thick and fills the width of the block, the rod going through it (task 23.3): a **cross** (the rod crossed by a horizontal beam), a **crescent** opening diagonally upwards, an **eight-pointed star**, or the side view of an animal: **rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish**. The animals are the side views of Minecraft's models, scaled to the block. Each figure is its own item (cut in the stonecutter); the dialog can change it. Weather vanes face one of the four directions; they don't turn with the wind and don't attract lightning. Slots: **rod** and **figure**. The **weather vane pole** is the bare rod over the full height of a block: stacked on each other, poles carry a weather vane several blocks high. Empty rods and figures are solid dark iron.
 
 ## Filter block
 

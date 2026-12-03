@@ -5,17 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.joernott.yacc.core.geometry.Face;
 import de.joernott.yacc.core.geometry.Side;
-import de.joernott.yacc.core.geometry.TexturedFace;
 import org.junit.jupiter.api.Test;
 
 class VaneShapesTest {
-    /** Sprint 22: every figure fits into the block and is 1 pixel thick; only the rod has collision. */
+    /** Every figure fits into the block, the pole goes through the whole block and only it has collision. */
     @Test
     void figuresFitIntoTheBlock() {
         for (VaneShapes.Figure figure : VaneShapes.Figure.values()) {
-            for (int rotation = 0; rotation < 16; rotation++) {
-                var shape = VaneShapes.shape(figure, rotation);
+            for (Side facing : new Side[] {Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST}) {
+                var shape = VaneShapes.shape(figure, facing);
                 assertEquals(1, shape.boxes().size(), figure.toString());
+                assertEquals(VaneShapes.pole(), shape.boxes().get(0));
                 for (Face face : shape.faces()) {
                     for (var p : face.positions()) {
                         assertTrue(
@@ -25,41 +25,41 @@ class VaneShapesTest {
                                         && p.y() < 1 + 1e-9
                                         && p.z() > -1e-9
                                         && p.z() < 1 + 1e-9,
-                                figure + " " + rotation + " " + p);
+                                figure + " " + facing + " " + p);
                     }
                 }
             }
         }
     }
 
-    /** Sprint 22: a turned figure keeps the texture of the figure facing south. */
+    /** Task 23.3: the figures use the width of the block (animals 13 to 16 pixels). */
     @Test
-    void turnedFiguresKeepTheirTexture() {
-        var straight = VaneShapes.shape(VaneShapes.Figure.COW, 0).faces();
-        var turned = VaneShapes.shape(VaneShapes.Figure.COW, 6).faces();
-        assertEquals(straight.size(), turned.size());
-        for (int i = 0; i < straight.size(); i++) {
-            assertEquals(
-                    TexturedFace.of(straight.get(i), 0, false).uvs(),
-                    TexturedFace.of(turned.get(i), 0, false).uvs());
+    void figuresUseTheWidthOfTheBlock() {
+        for (VaneShapes.Figure figure : VaneShapes.Figure.values()) {
+            if (figure != VaneShapes.Figure.CROSS) {
+                assertTrue(figure.width() >= 13 || figure.height() >= 13, figure.toString());
+            }
         }
-        // A quarter turn clockwise: the front (south) faces east
-        Face front = VaneShapes.shape(VaneShapes.Figure.CROSS, 4).faces().stream()
-                .filter(f -> f.slot().equals(VaneShapes.FIGURE))
-                .filter(f -> Math.abs(f.normal().x()) > 0.99)
-                .findFirst()
-                .orElseThrow();
-        assertTrue(front != null);
-        assertEquals(Side.DOWN, VaneShapes.base());
     }
 
-    /** Sprint 22: the rod reaches into the figure, so that no figure floats above its rod. */
+    /** Task 23.3: the crescent opens at 45° upwards: the upper right corner is empty, the lower left part is filled. */
     @Test
-    void theRodCarriesTheFigure() {
-        assertEquals(12, VaneShapes.Figure.COW.rodTop());
-        assertEquals(9, VaneShapes.Figure.CROSS.rodTop());
-        for (VaneShapes.Figure figure : VaneShapes.Figure.values()) {
-            assertTrue(figure.rodTop() > 16 - figure.height(), figure.toString());
+    void theCrescentOpensDiagonally() {
+        var crescent = VaneShapes.Figure.CRESCENT;
+        assertTrue(!crescent.filled(11, 4), "The opening is filled");
+        assertTrue(crescent.filled(2, 12) || crescent.filled(3, 12), "The back of the crescent is empty");
+    }
+
+    /** Task 23.3: facing north, the figure stands across the block along the north-south axis. */
+    @Test
+    void figuresFaceTheFourSides() {
+        var north = VaneShapes.shape(VaneShapes.Figure.FISH, Side.NORTH);
+        for (Face face : north.faces()) {
+            if (face.slot().equals(VaneShapes.FIGURE)) {
+                for (var p : face.positions()) {
+                    assertTrue(Math.abs(p.x() - 0.5) <= 0.5 / 16 + 1e-9, "Not across the north-south axis: " + p);
+                }
+            }
         }
     }
 }

@@ -433,6 +433,10 @@ screenshot hips-45
 /tp @s 27.5 -55.5 66 -145 30
 wait 40
 screenshot hips-steep
+# Task 23.3: the joint of the hip of a steep corner and the hip of the top roof
+/tp @s 28.2 -59.3 60.3 -47 8
+wait 40
+screenshot hips-steep-joint
 /tp @s 34.5 -56.5 67.5 -135 30
 wait 40
 screenshot hips-wide
@@ -449,7 +453,10 @@ screenshot hips-wide
 /summon minecraft:item_frame 0 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:wrench",count:1}}
 /summon minecraft:item_frame 2 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:granite_alloy",count:1}}
 /summon minecraft:item_frame 4 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:stone_alloy",count:1}}
-/tp @s 0.5 -58.5 75.5 0 5
+/summon minecraft:item_frame -2 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:lightning_rod",count:1}}
+/summon minecraft:item_frame 0 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:weather_vane_rooster",count:1}}
+/summon minecraft:item_frame 2 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:weather_vane_pole",count:1}}
+/tp @s 0.5 -59 75.5 0 10
 wait 60
 screenshot items
 
@@ -816,25 +823,29 @@ wait 10
 screenshot anchor-dialog
 close
 
-# Sprint 22: weather vanes with all figures (iron rods, gold figures), turned to the east (rotation 4) and the last
-# three in other directions; a copper rooster on the anchor of a roof
+# Sprint 22, task 23.3: weather vanes with all figures (iron rods, gold figures), facing east, the fox west and the
+# fish south; an empty crescent (dark iron), a rooster on two poles and a copper rooster on the anchor of a roof
 /fill 33 -60 111 49 -55 117 minecraft:air
-/fill 34 -60 113 46 -60 113 minecraft:stone_bricks
-/setblock 34 -59 113 yacc:weather_vane_cross[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 35 -59 113 yacc:weather_vane_crescent[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 36 -59 113 yacc:weather_vane_star[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 37 -59 113 yacc:weather_vane_rooster[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 38 -59 113 yacc:weather_vane_cow[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 39 -59 113 yacc:weather_vane_pig[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 40 -59 113 yacc:weather_vane_sheep[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 41 -59 113 yacc:weather_vane_horse[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 42 -59 113 yacc:weather_vane_wolf[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 43 -59 113 yacc:weather_vane_cat[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 44 -59 113 yacc:weather_vane_fox[rotation=2]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 45 -59 113 yacc:weather_vane_rabbit[rotation=0]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
-/setblock 46 -59 113 yacc:weather_vane_fish[rotation=6]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/fill 34 -60 113 48 -60 113 minecraft:stone_bricks
+/setblock 34 -59 113 yacc:weather_vane_cross[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 35 -59 113 yacc:weather_vane_crescent[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 36 -59 113 yacc:weather_vane_star[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 37 -59 113 yacc:weather_vane_rooster[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 38 -59 113 yacc:weather_vane_cow[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 39 -59 113 yacc:weather_vane_pig[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 40 -59 113 yacc:weather_vane_sheep[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 41 -59 113 yacc:weather_vane_horse[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 42 -59 113 yacc:weather_vane_wolf[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 43 -59 113 yacc:weather_vane_cat[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 44 -59 113 yacc:weather_vane_fox[facing=west]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 45 -59 113 yacc:weather_vane_rabbit[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 46 -59 113 yacc:weather_vane_fish[facing=south]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 47 -59 113 yacc:weather_vane_crescent[facing=east]
+/setblock 48 -59 113 yacc:weather_vane_pole{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 48 -58 113 yacc:weather_vane_pole{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 48 -57 113 yacc:weather_vane_rooster[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
 /setblock 40 -60 116 yacc:roof[facing=north,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 40 -59 116 yacc:weather_vane_rooster[rotation=4]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 40 -59 116 yacc:weather_vane_rooster[facing=north]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
 wait 20
 /tp @s 37 -58.4 110.6 0 25
 wait 40
@@ -845,3 +856,6 @@ screenshot weather-vanes-animals
 /tp @s 40.5 -58.4 119 180 10
 wait 40
 screenshot weather-vanes-back
+/tp @s 47.5 -57.5 108.5 0 5
+wait 40
+screenshot weather-vane-poles

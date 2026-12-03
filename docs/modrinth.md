@@ -40,7 +40,7 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 
 ### Weather vanes
 
-- Thin rods with a figure on top: a cross, a crescent, an eight-pointed star, or a rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish. They face one of 16 directions and stand on any block that carries their middle, like the anchor of a roof.
+- Thin rods with a figure on top: a cross, a crescent, an eight-pointed star, or a rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish. The figures fill the width of the block; the animals are the side views of Minecraft's animals. Vanes face one of four directions and stand on any block that carries their middle, like the anchor of a roof, or on weather vane poles, to stand several blocks high.
 
 ### Skins
 

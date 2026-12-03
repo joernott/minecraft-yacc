@@ -60,7 +60,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         rotateButtons.clear();
         textureButtons.clear();
         facingButton = addRenderableWidget(Button.builder(Component.empty(), b -> click(CopycatMenu.BUTTON_ROTATE_BLOCK))
-                .bounds(leftPos + 176 - 82, topPos + 4, 76, 14)
+                .bounds(leftPos + 176 - 82, topPos + 18, 76, 14)
                 .tooltip(Tooltip.create(Component.translatable("yacc.dialog.facing.tooltip")))
                 .build());
         if (filterPanel != null) {
@@ -76,20 +76,20 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         figureButton = null;
         if (linked != null && linked.getBlockState().getBlock() instanceof de.joernott.yacc.block.WeatherVaneBlock) {
             figureButton = addRenderableWidget(Button.builder(Component.empty(), b -> click(CopycatMenu.BUTTON_FIGURE))
-                    .bounds(leftPos + 176 - 82, topPos + 20, 76, 14)
+                    .bounds(leftPos + 176 - 82, topPos + 33, 76, 14)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.figure.tooltip")))
                     .build());
         }
         if (linked != null && CopycatMenu.hasAnchor(linked.getBlockState())) {
             anchorButton = addRenderableWidget(Button.builder(Component.empty(), b -> click(CopycatMenu.BUTTON_ANCHOR))
-                    .bounds(leftPos + 176 - 82, topPos + 20, 76, 14)
+                    .bounds(leftPos + 176 - 82, topPos + 33, 76, 14)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.anchor.tooltip")))
                     .build());
         }
         if (linked != null && linked.getBlockState().getBlock() instanceof de.joernott.yacc.block.DoorBlock) {
             hingeButton = addRenderableWidget(Button.builder(
                             Component.empty(), b -> click(CopycatMenu.BUTTON_HINGE_STYLE))
-                    .bounds(leftPos + 176 - 82, topPos + 20, 76, 14)
+                    .bounds(leftPos + 176 - 82, topPos + 33, 76, 14)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.hinge_style.tooltip")))
                     .build());
         }

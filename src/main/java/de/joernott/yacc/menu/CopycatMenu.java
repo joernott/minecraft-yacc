@@ -44,7 +44,7 @@ public class CopycatMenu extends AbstractContainerMenu {
                 && !(state.getBlock() instanceof de.joernott.yacc.block.RoofBlock roof && !roof.supportsAnchor());
     }
     /** Position of the first skin slot in the dialog. */
-    public static final int SLOTS_Y = 44;
+    public static final int SLOTS_Y = 58;
 
     public static final int INVENTORY_Y = 114;
 

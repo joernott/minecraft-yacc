@@ -171,6 +171,9 @@ public final class RenderCheck {
                 waitTicks = 2;
             } else if (line.equals("benchmark")) {
                 benchmark.run();
+            } else if (line.equals("silhouettes")) {
+                //? if <1.21.11
+                Silhouettes.write(minecraft);
             } else if (line.equals("quit")) {
                 lines = null;
                 minecraft.stop();

@@ -129,5 +129,6 @@
   "block.yacc.weather_vane_cat": "Weather Vane (Cat)",
   "block.yacc.weather_vane_fox": "Weather Vane (Fox)",
   "block.yacc.weather_vane_rabbit": "Weather Vane (Rabbit)",
-  "block.yacc.weather_vane_fish": "Weather Vane (Fish)"
+  "block.yacc.weather_vane_fish": "Weather Vane (Fish)",
+  "block.yacc.weather_vane_pole": "Weather Vane Pole"
 }

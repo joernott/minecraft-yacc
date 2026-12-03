@@ -16,23 +16,23 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
- * A weather vane (sprint 22): the rod of the lightning rod without its knob, upright on a block, with a figure at the
- * top. It faces one of 16 directions like a sign and doesn't turn with the wind; it attracts no lightning. Every
- * figure is its own block (and item); the dialog switches to the next figure.
+ * A weather vane (sprint 22, task 23.3): a pole through the whole block, upright on a block or another pole, with a
+ * figure across the block. It faces one of the four sides and doesn't turn with the wind; it attracts no lightning.
+ * Every figure is its own block (and item); the dialog switches to the next figure. {@link WeatherVanePoleBlock} is
+ * the pole without a figure.
  */
 public class WeatherVaneBlock extends CopycatBlock {
-    public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction> FACING =
+            net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
 
     private final VaneShapes.Figure figure;
 
     public WeatherVaneBlock(Properties properties, VaneShapes.Figure figure) {
         super(properties);
         this.figure = figure;
-        registerDefaultState(stateDefinition.any().setValue(ROTATION, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.EAST));
     }
 
     public VaneShapes.Figure figure() {
@@ -42,7 +42,7 @@ public class WeatherVaneBlock extends CopycatBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(ROTATION);
+        builder.add(FACING);
     }
 
     @Override
@@ -52,22 +52,27 @@ public class WeatherVaneBlock extends CopycatBlock {
 
     @Override
     protected Shape computeShape(BlockState state) {
-        return VaneShapes.shape(figure, state.getValue(ROTATION));
+        return VaneShapes.shape(figure, de.joernott.yacc.core.geometry.Side.values()[state.getValue(FACING).ordinal()]);
     }
 
-    /** Faces the player, like a sign. */
+    /** The figure stands across the view of the player, so that the player sees it from the side. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState().setValue(
-                ROTATION,
-                net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(
-                        context.getRotation() + 180.0F));
+        BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
         return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
     }
 
-    /** Only upright on a block that carries its middle, e.g. the anchor of a roof or a lightning rod (decision W7). */
+    /**
+     * Only upright on a block that carries its middle, e.g. the anchor of a roof, a lightning rod or a pole (decision
+     * W7).
+     */
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return standsAt(level, pos);
+    }
+
+    /** True if the block below carries the middle of a pole at {@code pos}. */
+    public static boolean standsAt(LevelReader level, BlockPos pos) {
         return Block.canSupportCenter(level, pos.below(), Direction.UP);
     }
 
@@ -94,10 +99,10 @@ public class WeatherVaneBlock extends CopycatBlock {
         return direction == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
-    /** The dialog and the wrench turn the vane by a sixteenth of a turn. */
+    /** The dialog and the wrench turn the vane by a quarter turn. */
     @Override
     public BlockState rotateClockwise(BlockState state) {
-        return state.setValue(ROTATION, (state.getValue(ROTATION) + 1) % 16);
+        return state.setValue(FACING, state.getValue(FACING).getClockWise());
     }
 
     /**
@@ -117,7 +122,7 @@ public class WeatherVaneBlock extends CopycatBlock {
         level.setBlock(
                 pos,
                 next.defaultBlockState()
-                        .setValue(ROTATION, state.getValue(ROTATION))
+                        .setValue(FACING, state.getValue(FACING))
                         .setValue(CLEAR, state.getValue(CLEAR)),
                 Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof CopycatBlockEntity moved) {

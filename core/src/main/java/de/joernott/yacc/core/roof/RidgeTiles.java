@@ -60,9 +60,11 @@ public final class RidgeTiles {
             double end = length * (k + 1) / parts;
             // On the lifted crease, at the same place along the ridge: lifting straight up would move the start of
             // a tile on a steep ridge forward, away from the tile below (task 9.17)
-            Vec3 lowEnd = from.add(d.scale(start)).add(n.scale(lift * n.y()));
+            // The first tile of a block starts on the bare slope like the last tile of the block below ends, so that
+            // its wider end covers that one without a gap at the block boundary (task 23.3)
+            Vec3 lowEnd = k == 0 ? from : from.add(d.scale(start)).add(n.scale(lift * n.y()));
             Vec3 highEnd = from.add(d.scale(end));
-            List<Vec3> low = section(lowEnd, n, across, RADIUS + FLARE, lifted);
+            List<Vec3> low = section(lowEnd, n, across, RADIUS + FLARE, k == 0 ? planes : lifted);
             List<Vec3> high = section(highEnd, n, across, RADIUS, planes);
             for (int i = 0; i + 1 < low.size(); i++) {
                 Vec3 middle = low.get(i).add(low.get(i + 1)).scale(0.5).subtract(lowEnd);

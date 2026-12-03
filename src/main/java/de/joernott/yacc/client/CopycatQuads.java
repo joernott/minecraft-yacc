@@ -70,11 +70,19 @@ public final class CopycatQuads {
     private record Key(BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
 
     private final TextureAtlasSprite wireframe;
-    /** True if the hinge texture can be taken from the block atlas (not while item models are baked). */
-    private final boolean atlasReady;
-    /** The texture of hinges without a skin (sprint 19), taken from the atlas when it is first needed. */
+    /**
+     * The texture of empty hinges, rods and figures (sprint 19, task 23.3): given for item models, else taken from the
+     * block atlas when it is first needed.
+     */
     @Nullable
-    private TextureAtlasSprite hinge;
+    private TextureAtlasSprite metal;
+
+    /** The slots that show solid dark iron while they are empty: the wireframe would make parts hover (task 23.3). */
+    private static final java.util.Set<String> METAL_SLOTS = java.util.Set.of(
+            de.joernott.yacc.core.door.DoorShapes.HINGE_SLOT,
+            de.joernott.yacc.core.rod.RodShapes.ROD,
+            de.joernott.yacc.core.rod.RodShapes.KNOB,
+            de.joernott.yacc.core.vane.VaneShapes.FIGURE);
 
     /**
      * Built quads per block state, skins, side and layer. Chunks are rebuilt often, and the same roof with the same
@@ -89,27 +97,28 @@ public final class CopycatQuads {
 
     /** @param wireframe the texture of empty slots, the particle texture of the block's model */
     public CopycatQuads(TextureAtlasSprite wireframe) {
-        this(wireframe, true);
+        this(wireframe, null);
     }
 
     /**
-     * @param atlasReady false while models are baked during a resource reload: the block atlas still has its old
-     *     sprites then, so empty hinges show the wireframe (the item models since 1.21.11)
+     * @param metal the texture of empty hinges, rods and figures, or null to take it from the block atlas when it is
+     *     first needed. Item models since 1.21.11 are baked during a resource reload, when the atlas still has its
+     *     old sprites: they give it from the texture slot {@code metal} of the copycat model.
      */
-    public CopycatQuads(TextureAtlasSprite wireframe, boolean atlasReady) {
+    public CopycatQuads(TextureAtlasSprite wireframe, @Nullable TextureAtlasSprite metal) {
         this.wireframe = wireframe;
-        this.atlasReady = atlasReady;
+        this.metal = metal;
     }
 
-    /** The texture of empty slots: the dark iron of hinges (sprint 19), else the wireframe. */
+    /** The texture of empty slots: dark iron for hinges, rods and figures, else the wireframe. */
     private TextureAtlasSprite emptySprite(String slot) {
-        if (!atlasReady || !slot.equals(de.joernott.yacc.core.door.DoorShapes.HINGE_SLOT)) {
+        if (!METAL_SLOTS.contains(slot)) {
             return wireframe;
         }
-        if (hinge == null) {
-            hinge = blockSprite(de.joernott.yacc.Yacc.id("block/hinge"));
+        if (metal == null) {
+            metal = blockSprite(de.joernott.yacc.Yacc.id("block/dark_iron"));
         }
-        return hinge;
+        return metal;
     }
 
     /** A sprite of the block atlas. */

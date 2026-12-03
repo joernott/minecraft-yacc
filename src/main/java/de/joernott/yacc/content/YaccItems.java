@@ -75,6 +75,7 @@ public final class YaccItems {
         FILTER_BLOCK = blockItem("filter_block", YaccBlocks.FILTER_BLOCK);
         LIGHTNING_ROD = blockItem("lightning_rod", YaccBlocks.LIGHTNING_ROD);
         java.util.List<Supplier<Item>> vanes = new java.util.ArrayList<>();
+        vanes.add(blockItem("weather_vane_pole", YaccBlocks.WEATHER_VANE_POLE));
         for (int i = 0; i < YaccBlocks.WEATHER_VANES.size(); i++) {
             var figure = de.joernott.yacc.core.vane.VaneShapes.Figure.values()[i];
             vanes.add(blockItem("weather_vane_" + figure.id(), YaccBlocks.WEATHER_VANES.get(i)));
