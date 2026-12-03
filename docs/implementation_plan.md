@@ -54,7 +54,7 @@ A task is done when
 | 16 | Concept and plan for 0.6.0 | Reviewed features of 0.6.0, answered questions, plan; follow-ups of 0.5.0 | ✅ |
 | 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | ✅ |
 | 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | ✅ |
-| 19 | Hinges | Own skin slot for hinges, styles none, small and large | |
+| 19 | Hinges | Own skin slot for hinges, styles none, small and large | ✅ |
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | |
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | |
@@ -339,10 +339,11 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 19.1 | Skin slot "hinge" of door blocks (decision H1); without a skin the hinges show a texture of yacc (dark iron). | |
-| 19.2 | Styles none, small (the current knuckles) and large (two bands, 3/4 of the block wide; vertical for doors that swing up or down), shapes in `core` (decisions H2, H4). | |
-| 19.3 | The style is set per door in the dialog of any hinge block (decision H3), default small. | |
-| 19.4 | GameTests and render check. | |
+| 19.1 | Skin slot "hinge" of door blocks (decision H1); without a skin the hinges show a texture of yacc (dark iron). | ✅ |
+| 19.2 | Styles none, small (the current knuckles) and large (two bands, 3/4 of the block wide; vertical for doors that swing up or down), shapes in `core` (decisions H2, H4). | ✅ |
+| 19.3 | The style is set per door in the dialog of any hinge block (decision H3), default small. | ✅ |
+| 19.4 | GameTests and render check. | ✅ |
+| 19.5 | The hinge slot keeps its own skin while the door is linked, like glass (slot kind `HINGE`), so that hinges always look like hinges; doors of 0.5.0 keep showing their door skin on the hinges. The item models since 1.21.11 are baked before the block atlas has the hinge texture, so the hinges of the door hinge item show the wireframe there. | ✅ |
 
 ## Sprint 20: Lightning rod
 
@@ -455,7 +456,7 @@ Answers to the questions of the [concept review for 0.6.0](concept_review_0.6.md
 | A2–A5 Anchor box | 4 × 4 pixels in the middle, from the roof surface to the top of the block (upside down: to the bottom), with collision; top roofs end in its square; own slot anchor. |
 | W1 Weather vane items | One item per figure, cut in the stonecutter; the dialog can change the figure. |
 | W2–W7 Weather vanes | 16 directions, no turning by wind; figures 1 pixel thick at the top of the rod (cross, star 8 pixels wide; crescent with horns up on a ball; animals about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish); no lightning; slots rod and figure; only upright on a block. |
-| H1–H4 Hinges | Own slot hinge (dark iron while empty); styles none, small (current) and large (two bands of 12 pixels, vertical for garage doors and drawbridges), set per door in the dialog of a hinge, default small; extensions in line with a hinge show them too. |
+| H1–H4 Hinges | Own slot hinge (dark iron while empty), not covered by the link; styles none, small (current) and large (two bands of 12 pixels, vertical for garage doors and drawbridges), set per door in the dialog of a hinge, default small; extensions in line with a hinge show them too. |
 | S1 Slots | Roofs slope, bottom, back, left, right, ridge, anchor; window roof plus glass; doors front, back, edge, hinge; filter block the six faces; lightning rod rod and knob; weather vane rod and figure. |
 | S2–S4, S6 Link | One link button per block, on for new blocks: the first slot covers all faces, the others are greyed out. Right-click applies to the first slot while linked, else to the slot of the face. Rotation and alternate texture stay per slot. |
 | S3 Link off | The other slots start empty; only the first slot keeps its item. Switching the link on gives the items of the other slots back. |

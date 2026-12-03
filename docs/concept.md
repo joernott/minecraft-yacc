@@ -163,7 +163,7 @@ How doors open (sprint 11):
 
 ### Hinges (0.6.0)
 
-  - The hinges of a door have their own slot **hinge**. While it is empty, they show a dark iron texture of yacc.
+  - The hinges of a door have their own slot **hinge**, which the link doesn't cover (like glass). While it is empty, they show a dark iron texture of yacc.
   - The dialog of a hinge block sets the **hinge style** of the whole door: **none**, **small** (two knuckles, the default) or **large** (two bands of 12 × 2 pixels, 3/4 of the block wide, on the front of the panel at the hinge edge; vertical on garage doors and drawbridges). Extensions in line with a hinge show them too.
 
 ## Lightning rod (0.6.0)

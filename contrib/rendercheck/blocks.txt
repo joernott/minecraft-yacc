@@ -759,3 +759,18 @@ sneak-use 39 -60 88
 wait 10
 screenshot roof-dialog
 close
+
+# Sprint 19: hinge styles none, small, large (dark iron while the hinge slot is empty) and large with a gold skin
+/fill 34 -60 93 42 -57 96 minecraft:air
+/setblock 35 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 35 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 37 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 37 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 39 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 39 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 41 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 41 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
+wait 20
+/tp @s 38.5 -58.5 91.5 0 15
+wait 40
+screenshot hinge-styles

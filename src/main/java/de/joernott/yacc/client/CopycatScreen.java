@@ -28,6 +28,8 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private Button facingButton;
     /** The link: the first skin covers all faces (sprint 17). */
     private ToggleButton linkButton;
+    /** The hinge style of doors (sprint 19), null for other blocks. */
+    private Button hingeButton;
     /** The filter settings, next to the skin slot of filter blocks (task 13.10). */
     private final FilterPanel filterPanel;
 
@@ -65,6 +67,14 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                 leftPos + LINK_X, topPos + LINK_Y, LINK_WIDTH, LINK_HEIGHT, Component.empty(),
                 linked != null && linked.linked(), b -> click(CopycatMenu.BUTTON_LINK)));
         linkButton.setTooltip(Tooltip.create(Component.translatable("yacc.dialog.link.tooltip")));
+        hingeButton = null;
+        if (linked != null && linked.getBlockState().getBlock() instanceof de.joernott.yacc.block.DoorBlock) {
+            hingeButton = addRenderableWidget(Button.builder(
+                            Component.empty(), b -> click(CopycatMenu.BUTTON_HINGE_STYLE))
+                    .bounds(leftPos + 176 - 82, topPos + 20, 76, 14)
+                    .tooltip(Tooltip.create(Component.translatable("yacc.dialog.hinge_style.tooltip")))
+                    .build());
+        }
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = leftPos + 88 - (spacing * slots.size()) / 2;
@@ -172,6 +182,12 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                             + state.getValue(HorizontalDirectionalBlock.FACING).getSerializedName())));
         }
         linkButton.setOn(entity.linked());
+        if (hingeButton != null && state.hasProperty(de.joernott.yacc.block.DoorBlock.HINGE_STYLE)) {
+            hingeButton.setMessage(Component.translatable(
+                    "yacc.dialog.hinge_style",
+                    Component.translatable("yacc.hinge_style."
+                            + state.getValue(de.joernott.yacc.block.DoorBlock.HINGE_STYLE).getSerializedName())));
+        }
         List<SkinSlot> slots = menu.skinSlots();
         for (int i = 0; i < slots.size(); i++) {
             boolean active = !entity.inactive(i);

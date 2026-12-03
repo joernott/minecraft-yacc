@@ -31,6 +31,8 @@ public class CopycatMenu extends AbstractContainerMenu {
     public static final int BUTTON_ROTATE_BLOCK = 0;
     /** Switches the link: the first skin covers all faces (sprint 17). */
     public static final int BUTTON_LINK = 100;
+    /** Changes the hinge style of the door (sprint 19). */
+    public static final int BUTTON_HINGE_STYLE = 101;
     /** Position of the first skin slot in the dialog. */
     public static final int SLOTS_Y = 44;
 
@@ -136,6 +138,17 @@ public class CopycatMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_ROTATE_BLOCK) {
             return SkinActions.rotateBlock(player.level(), pos, player);
+        }
+        if (id == BUTTON_HINGE_STYLE) {
+            var state = entity.getBlockState();
+            if (!(state.getBlock() instanceof de.joernott.yacc.block.DoorBlock)) {
+                return false;
+            }
+            if (!player.level().isClientSide()) {
+                de.joernott.yacc.block.DoorBlock.setHingeStyle(
+                        player.level(), pos, state.getValue(de.joernott.yacc.block.DoorBlock.HINGE_STYLE).next());
+            }
+            return true;
         }
         if (id == BUTTON_LINK) {
             if (!player.level().isClientSide()) {

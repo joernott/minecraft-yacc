@@ -33,6 +33,10 @@ public final class DoorShapes {
     private static final double KNUCKLE = 1.0 / 16;
     private static final double KNUCKLE_WIDTH = 2.0 / 16;
     private static final double[][] KNUCKLE_SPANS = {{2.0 / 16, 6.0 / 16}, {10.0 / 16, 14.0 / 16}};
+    /** The large bands (sprint 19): 2 pixels wide where the knuckles are, 12 pixels (3/4 of the block) long. */
+    private static final double[][] BAND_SPANS = {{3.0 / 16, 5.0 / 16}, {11.0 / 16, 13.0 / 16}};
+
+    private static final double BAND_LENGTH = 12.0 / 16;
 
     private DoorShapes() {}
 
@@ -46,11 +50,22 @@ public final class DoorShapes {
 
     /** The panel of a hinge with the knuckles at {@code edge}. */
     public static Shape hinge(Edge edge) {
+        return hinge(edge, HingeStyle.SMALL);
+    }
+
+    /**
+     * The panel of a hinge at {@code edge} in a style (sprint 19): no hinges, two small knuckles, or two large bands
+     * of 12 × 2 pixels at the heights of the knuckles, across the panel from the hinge edge.
+     */
+    public static Shape hinge(Edge edge, HingeStyle style) {
         Shape panel = panel();
+        if (style == HingeStyle.NONE) {
+            return panel;
+        }
         List<Face> faces = new ArrayList<>(panel.faces());
         List<Box> boxes = new ArrayList<>(panel.boxes());
-        for (double[] span : KNUCKLE_SPANS) {
-            Box knuckle = knuckle(edge, span[0], span[1]);
+        for (double[] span : style == HingeStyle.LARGE ? BAND_SPANS : KNUCKLE_SPANS) {
+            Box knuckle = style == HingeStyle.LARGE ? band(edge, span[0], span[1]) : knuckle(edge, span[0], span[1]);
             boxes.add(knuckle);
             faces.addAll(Shapes.boxFaces(knuckle, side -> HINGE_SLOT));
         }
@@ -126,6 +141,17 @@ public final class DoorShapes {
                 double dz = open.z() - az;
                 yield new Vec3(open.x(), ay + dz, az - dy);
             }
+        };
+    }
+
+    /** A large band: 12 pixels from the hinge edge across the front of the panel (sprint 19). */
+    private static Box band(Edge edge, double from, double to) {
+        double z0 = FRONT - KNUCKLE;
+        return switch (edge) {
+            case LEFT -> new Box(1 - BAND_LENGTH, from, z0, 1, to, FRONT);
+            case RIGHT -> new Box(0, from, z0, BAND_LENGTH, to, FRONT);
+            case BOTTOM -> new Box(from, 0, z0, to, BAND_LENGTH, FRONT);
+            case TOP -> new Box(from, 1 - BAND_LENGTH, z0, to, 1, FRONT);
         };
     }
 

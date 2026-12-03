@@ -71,6 +71,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void hingeStylesApplyToTheWholeDoor(GameTestHelper helper) {
+        DoorTests.hingeStylesApplyToTheWholeDoor(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

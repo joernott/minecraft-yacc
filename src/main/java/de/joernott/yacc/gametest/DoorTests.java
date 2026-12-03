@@ -1,6 +1,7 @@
 package de.joernott.yacc.gametest;
 
 import de.joernott.yacc.block.DoorBlock;
+import de.joernott.yacc.block.DoorHingeStyleState;
 import de.joernott.yacc.block.DoorEdgeState;
 import de.joernott.yacc.block.DoorKnucklesState;
 import de.joernott.yacc.block.DoorHingeBlock;
@@ -239,6 +240,37 @@ public final class DoorTests {
                 ((CopycatBlockEntity) TestCompat.blockEntity(helper, second)).skin(DoorShapes.FRONT_SLOT).item()
                         .is(Blocks.OAK_PLANKS.asItem()),
                 "The extension took no skin from its door");
+        helper.succeed();
+    }
+
+    /**
+     * Sprint 19: the hinge style is set for the whole door; new blocks take the style of their door; the hinges keep
+     * their own skin while the block is linked.
+     */
+    public static void hingeStylesApplyToTheWholeDoor(GameTestHelper helper) {
+        BlockPos hingePos = threeWide(helper);
+        helper.assertTrue(
+                helper.getBlockState(hingePos).getValue(DoorBlock.HINGE_STYLE) == DoorHingeStyleState.SMALL,
+                "A new door has not the small hinges");
+        DoorBlock.setHingeStyle(helper.getLevel(), helper.absolutePos(hingePos), DoorHingeStyleState.LARGE);
+        for (BlockPos pos : java.util.List.of(hingePos, hingePos.east(), hingePos.east(2))) {
+            helper.assertTrue(
+                    helper.getBlockState(pos).getValue(DoorBlock.HINGE_STYLE) == DoorHingeStyleState.LARGE,
+                    "Not all blocks have the large hinges: " + pos);
+        }
+        BlockPos above = hingePos.east().above();
+        place(helper, extension(), hingePos.east(), Direction.UP);
+        extension().setPlacedBy(helper.getLevel(), helper.absolutePos(above), helper.getBlockState(above),
+                helper.makeMockPlayer(GameType.CREATIVE), new ItemStack(extension()));
+        helper.assertTrue(
+                helper.getBlockState(above).getValue(DoorBlock.HINGE_STYLE) == DoorHingeStyleState.LARGE,
+                "A new block didn't take the style of its door");
+        CopycatBlockEntity hinge = (CopycatBlockEntity) TestCompat.blockEntity(helper, hingePos);
+        hinge.setSkin(DoorShapes.FRONT_SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
+        helper.assertTrue(hinge.linked() && hinge.shown(DoorShapes.HINGE_SLOT).isEmpty(),
+                "The hinges show the skin of the door");
+        helper.assertTrue(hinge.target(DoorShapes.HINGE_SLOT).equals(DoorShapes.HINGE_SLOT),
+                "A click on the hinges changes the door");
         helper.succeed();
     }
 

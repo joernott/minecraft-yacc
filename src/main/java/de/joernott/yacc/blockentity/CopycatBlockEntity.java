@@ -87,8 +87,8 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
     }
 
     /**
-     * The slot that a click on the faces of a slot changes: the first slot while linked (except glass slots), else
-     * the slot itself.
+     * The slot that a click on the faces of a slot changes: the first slot while linked (except glass and hinges),
+     * else the slot itself.
      */
     public String target(String slot) {
         List<SkinSlot> slots = slots();
@@ -104,9 +104,9 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         return linked && index > 0 && index < slots.size() && !isGlass(slots.get(index).id());
     }
 
+    /** Glass and hinges keep their own skins while the block is linked (sprint 19). */
     private boolean isGlass(String slot) {
-        return slots().stream()
-                .anyMatch(s -> s.id().equals(slot) && s.kind() == SkinSlot.Kind.GLASS);
+        return slots().stream().anyMatch(s -> s.id().equals(slot) && s.kind().independent());
     }
 
     /** Replaces the skin of a slot and updates clients, rendering and light. */
