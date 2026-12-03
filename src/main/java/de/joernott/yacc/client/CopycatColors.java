@@ -30,7 +30,7 @@ public final class CopycatColors {
         if (slotIndex >= slots.size()) {
             return -1;
         }
-        Skin skin = entity.skin(slots.get(slotIndex).id());
+        Skin skin = entity.shown(slots.get(slotIndex).id());
         BlockState skinState = skin.blockState();
         if (skinState == null) {
             return -1;

@@ -49,4 +49,26 @@ class DoorShapesTest {
             }
         }
     }
+
+    /** Sprint 17: the panel has the slots front (north), back and edge; the knuckles are the hinge. */
+    @Test
+    void panelsAndHingesHaveTheirSlots() {
+        var hinge = DoorShapes.hinge(Edge.LEFT);
+        Set<String> slots = new HashSet<>();
+        hinge.faces().forEach(f -> slots.add(Face.skinSlot(f.slot())));
+        assertEquals(
+                Set.of(DoorShapes.FRONT_SLOT, DoorShapes.BACK_SLOT, DoorShapes.EDGE_SLOT, DoorShapes.HINGE_SLOT),
+                slots);
+        assertEquals(
+                DoorShapes.FRONT_SLOT,
+                DoorShapes.panel()
+                        .faceAt(new de.joernott.yacc.core.geometry.Vec3(0.5, 0.5, 13.0 / 16), Side.NORTH)
+                        .slot());
+        // The open panel of a wing with the hinge on the left (east) shows its front to the east
+        for (Face face : DoorShapes.open(Edge.LEFT, false).faces()) {
+            if (face.cull() == Side.EAST || face.normal().x() > 0.9) {
+                assertEquals(DoorShapes.FRONT_SLOT, face.slot());
+            }
+        }
+    }
 }

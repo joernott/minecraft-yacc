@@ -51,8 +51,8 @@ A task is done when
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | ✅ |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | ✅ |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | ✅ |
-| 16 | Concept and plan for 0.6.0 | Reviewed features of 0.6.0, answered questions, plan; follow-ups of 0.5.0 | |
-| 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | |
+| 16 | Concept and plan for 0.6.0 | Reviewed features of 0.6.0, answered questions, plan; follow-ups of 0.5.0 | ✅ |
+| 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | ✅ |
 | 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | |
 | 19 | Hinges | Own skin slot for hinges, styles none, small and large | |
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | |
@@ -316,11 +316,12 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 17.1 | Slots per face and part (decision S1): roofs slope, bottom, back, left, right, ridge, anchor; window roof plus glass; doors front, back, edge, hinge; filter block the six faces. The faces of the shapes in `core` name their new slots. | |
-| 17.2 | Link (decisions S2–S4): block entity state `linked`, on for new blocks; linked blocks use the first skin everywhere; right-click a face applies to the first slot (linked) or the slot of the face. | |
-| 17.3 | Dialog: link button with two chain links above the slots; the other slots are greyed out while linked; items of the other slots go back to the player when the link is switched on. | |
-| 17.4 | Worlds from 0.5.0 (decision S5): roofs load with the link off, the side skin covers back, left and right. | |
-| 17.5 | GameTests and render check for slots, link and old worlds. | |
+| 17.1 | Slots per face and part (decision S1): roofs slope, bottom, back, left, right, ridge, anchor; window roof plus glass; doors front, back, edge, hinge; filter block the six faces. The faces of the shapes in `core` name their new slots. | ✅ |
+| 17.2 | Link (decisions S2–S4): block entity state `linked`, on for new blocks; linked blocks use the first skin everywhere; right-click a face applies to the first slot (linked) or the slot of the face. | ✅ |
+| 17.3 | Dialog: link button with two chain links above the slots; the other slots are greyed out while linked; items of the other slots go back to the player when the link is switched on. | ✅ |
+| 17.4 | Worlds from 0.5.0 (decision S5): roofs load with the link off, the side skin covers back, left and right. | ✅ |
+| 17.5 | GameTests and render check for slots, link and old worlds. | ✅ |
+| 17.6 | Doors move their blocks with all stored skins, the link and the followed slots (`SkinState`), so that a door never turns the shown skins into stored ones. The window roof's glass is not linked. The test cube names its slots after the compass. | ✅ |
 
 ## Sprint 18: Skins from the off hand
 

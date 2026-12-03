@@ -26,6 +26,8 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private final List<Button> rotateButtons = new ArrayList<>();
     private final List<Button> textureButtons = new ArrayList<>();
     private Button facingButton;
+    /** The link: the first skin covers all faces (sprint 17). */
+    private ToggleButton linkButton;
     /** The filter settings, next to the skin slot of filter blocks (task 13.10). */
     private final FilterPanel filterPanel;
 
@@ -58,20 +60,27 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         if (filterPanel != null) {
             filterPanel.init(this::addRenderableWidget, font, leftPos + 176 + 8, topPos + 6);
         }
+        CopycatBlockEntity linked = menu.entity();
+        linkButton = addRenderableWidget(new ToggleButton(
+                leftPos + LINK_X, topPos + LINK_Y, LINK_WIDTH, LINK_HEIGHT, Component.empty(),
+                linked != null && linked.linked(), b -> click(CopycatMenu.BUTTON_LINK)));
+        linkButton.setTooltip(Tooltip.create(Component.translatable("yacc.dialog.link.tooltip")));
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = leftPos + 88 - (spacing * slots.size()) / 2;
+        // Narrower buttons when the slots are close together
+        int button = spacing >= 28 ? 13 : 11;
         for (int i = 0; i < slots.size(); i++) {
-            int x = left + i * spacing + (spacing - 26) / 2;
+            int x = left + i * spacing + (spacing - 2 * button) / 2;
             int y = topPos + CopycatMenu.SLOTS_Y + 21;
             int rotate = 1 + 2 * i;
             int texture = 2 + 2 * i;
             rotateButtons.add(addRenderableWidget(Button.builder(Component.literal("↻"), b -> click(rotate))
-                    .bounds(x, y, 13, 13)
+                    .bounds(x, y, button, 13)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.rotate.tooltip")))
                     .build()));
             textureButtons.add(addRenderableWidget(Button.builder(Component.empty(), b -> click(texture))
-                    .bounds(x + 13, y, 13, 13)
+                    .bounds(x + button, y, button, 13)
                     .tooltip(Tooltip.create(Component.translatable("yacc.dialog.texture.tooltip")))
                     .build()));
         }
@@ -144,6 +153,7 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     //?}
         updateButtons();
         super.render(graphics, mouseX, mouseY, partialTick);
+        drawLinkIcon(graphics);
         //? if <26.1
         renderTooltip(graphics, mouseX, mouseY);
     }
@@ -161,8 +171,12 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                     Component.translatable("yacc.direction."
                             + state.getValue(HorizontalDirectionalBlock.FACING).getSerializedName())));
         }
+        linkButton.setOn(entity.linked());
         List<SkinSlot> slots = menu.skinSlots();
         for (int i = 0; i < slots.size(); i++) {
+            boolean active = !entity.inactive(i);
+            rotateButtons.get(i).active = active;
+            textureButtons.get(i).active = active;
             Skin skin = entity.skin(slots.get(i).id());
             textureButtons.get(i).setMessage(Component.translatable(
                     skin.alternate() ? "yacc.dialog.texture.alternate" : "yacc.dialog.texture.natural"));
@@ -186,7 +200,35 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         graphics.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
         for (var slot : menu.slots) {
             slotBackground(graphics, x + slot.x - 1, y + slot.y - 1);
+            if (!slot.isActive()) {
+                // Greyed out: the first skin covers these faces (sprint 17)
+                graphics.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, INACTIVE);
+            }
         }
+    }
+
+    /** Position and size of the link button, above the skin slots. */
+    private static final int LINK_X = 8;
+    private static final int LINK_Y = 20;
+    private static final int LINK_WIDTH = 24;
+    private static final int LINK_HEIGHT = 14;
+    /** The grey over slots that the first skin covers. */
+    private static final int INACTIVE = 0xA0707070;
+
+    /** Two chain links on the link button, drawn with rectangles (the same on all Minecraft versions). */
+    private void drawLinkIcon(GuiGraphics graphics) {
+        int color = linkButton.isOn() ? 0xFFFFFFFF : 0xFFA0A0A0;
+        int x = leftPos + LINK_X + 4;
+        int y = topPos + LINK_Y + 4;
+        chainLink(graphics, x, y, color);
+        chainLink(graphics, x + 7, y, color);
+    }
+
+    private static void chainLink(GuiGraphics graphics, int x, int y, int color) {
+        graphics.fill(x + 1, y, x + 8, y + 1, color);
+        graphics.fill(x + 1, y + 5, x + 8, y + 6, color);
+        graphics.fill(x, y + 1, x + 1, y + 5, color);
+        graphics.fill(x + 8, y + 1, x + 9, y + 5, color);
     }
 
     private static void slotBackground(GuiGraphics graphics, int x, int y) {
@@ -212,10 +254,16 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
         List<SkinSlot> slots = menu.skinSlots();
         int spacing = CopycatMenu.slotSpacing(slots.size());
         int left = 88 - (spacing * slots.size()) / 2;
-        for (int i = 0; i < slots.size(); i++) {
-            Component name = CopycatMenu.slotName(slots.get(i));
-            int center = left + i * spacing + spacing / 2;
-            graphics.drawString(font, name, center - font.width(name) / 2, CopycatMenu.SLOTS_Y - 11, TEXT, false);
+        if (slots.size() <= 4) {
+            for (int i = 0; i < slots.size(); i++) {
+                Component name = CopycatMenu.slotName(slots.get(i));
+                int center = left + i * spacing + spacing / 2;
+                graphics.drawString(font, name, center - font.width(name) / 2, CopycatMenu.SLOTS_Y - 11, TEXT, false);
+            }
+        } else if (hoveredSlot != null && hoveredSlot.index < slots.size()) {
+            // Too many slots for their names: the name of the slot under the mouse (sprint 17)
+            Component name = CopycatMenu.slotName(slots.get(hoveredSlot.index));
+            graphics.drawString(font, name, 88 - font.width(name) / 2, CopycatMenu.SLOTS_Y - 11, TEXT, false);
         }
     }
 }

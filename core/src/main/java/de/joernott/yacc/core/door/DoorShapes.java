@@ -16,8 +16,15 @@ import java.util.List;
  * north), the left edge is in the east and the right edge in the west.
  */
 public final class DoorShapes {
-    /** The skin slot of door blocks. */
+    /** The skin slot of door blocks before sprint 17, now the front. */
     public static final String SLOT = "door";
+
+    /** The skin slots of door blocks (sprint 17): the faces of the panel, its edges and the hinges. */
+    public static final String FRONT_SLOT = "front";
+
+    public static final String BACK_SLOT = "back";
+    public static final String EDGE_SLOT = "edge";
+    public static final String HINGE_SLOT = "hinge";
 
     /** Thickness of the panel. */
     public static final double THICKNESS = 3.0 / 16;
@@ -45,7 +52,7 @@ public final class DoorShapes {
         for (double[] span : KNUCKLE_SPANS) {
             Box knuckle = knuckle(edge, span[0], span[1]);
             boxes.add(knuckle);
-            faces.addAll(Shapes.boxFaces(knuckle, side -> SLOT));
+            faces.addAll(Shapes.boxFaces(knuckle, side -> HINGE_SLOT));
         }
         return new Shape(faces, boxes, List.of());
     }
@@ -63,11 +70,20 @@ public final class DoorShapes {
             case BOTTOM -> new Box(0, 0, front, 1, THICKNESS, 1);
             case TOP -> new Box(0, 1 - THICKNESS, front, 1, 1, 1);
         };
-        // The large faces show the skin, the narrow ones its edge
-        Side large = wing.isHorizontal() ? Side.UP : Side.EAST;
+        // The large faces show the skins of the front and the back, the narrow ones the edge. The front of the
+        // closed door (north) turns to the outer side of the hinge edge
+        Side frontSide = switch (wing) {
+            case LEFT -> Side.EAST;
+            case RIGHT -> Side.WEST;
+            case BOTTOM -> Side.DOWN;
+            case TOP -> Side.UP;
+        };
         List<Face> faces = new ArrayList<>();
-        for (Face face :
-                Shapes.boxFaces(panel, side -> side == large || side == large.opposite() ? SLOT : Face.edge(SLOT))) {
+        for (Face face : Shapes.boxFaces(
+                panel,
+                side -> side == frontSide
+                        ? FRONT_SLOT
+                        : side == frontSide.opposite() ? BACK_SLOT : Face.edge(EDGE_SLOT))) {
             // The texture stays where it was on the closed door, e.g. the bark of a log on a drawbridge (task 13.11)
             faces.add(face.withTexture(point -> closedPoint(wing, point)));
         }
@@ -124,7 +140,8 @@ public final class DoorShapes {
     }
 
     /** The front and back of the panel show the skin, the narrow sides its edge. */
+    /** The slot of a face of the closed panel: front (north), back (south), the others the edge. */
     private static String slot(Side side) {
-        return side == Side.NORTH || side == Side.SOUTH ? SLOT : Face.edge(SLOT);
+        return side == Side.NORTH ? FRONT_SLOT : side == Side.SOUTH ? BACK_SLOT : Face.edge(EDGE_SLOT);
     }
 }

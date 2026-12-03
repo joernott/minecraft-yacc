@@ -255,7 +255,74 @@ public final class SkinTests {
         helper.succeed();
     }
 
+    /** Sprint 17: a new block is linked, the skin of the first slot covers all its faces. */
+    public static void aLinkedBlockShowsTheFirstSkinEverywhere(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeLinkedCube(helper);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 2));
+        BlockPos pos = helper.absolutePos(CUBE);
+        BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+        helper.assertTrue(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "The skin was not applied");
+        String first = cube.slots().get(0).id();
+        helper.assertTrue(cube.skin(first).item().is(Items.STONE), "The first slot has no stone skin");
+        helper.assertTrue(cube.skin("up").isEmpty(), "The top holds an item of its own");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "Not exactly one stone was used");
+        helper.assertTrue(cube.skins().size() == 6, "Not all six faces show the skin: " + cube.skins().keySet());
+        helper.assertTrue(cube.inactive(1) && !cube.inactive(0), "The other slots are not greyed out");
+        helper.succeed();
+    }
+
+    /** Sprint 17: switching the link on gives the skins of the other slots back (decision S3). */
+    public static void linkingGivesTheOtherSkinsBack(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeCube(helper);
+        String first = cube.slots().get(0).id();
+        cube.setSkin(first, Skin.EMPTY.withItem(new ItemStack(Items.STONE)));
+        cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.DIRT)));
+        helper.assertTrue(cube.shown("up").item().is(Items.DIRT), "The top doesn't show its own skin");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        cube.setLinked(true, player);
+        helper.assertTrue(cube.skin("up").isEmpty(), "The top still holds its skin");
+        helper.assertTrue(cube.shown("up").item().is(Items.STONE), "The top doesn't show the first skin");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(Items.DIRT)), "The dirt was not given back");
+        cube.setLinked(false, player);
+        helper.assertTrue(cube.shown("up").isEmpty(), "Unlinked, the top shows a skin without an item");
+        helper.succeed();
+    }
+
+    /** Sprint 17: blocks of 0.5.0 load unlinked; the new slots show the skins of the old ones (decision S5). */
+    public static void blocksOfOlderVersionsKeepTheirLook(GameTestHelper helper) {
+        helper.setBlock(CUBE, YaccBlocks.ROOF.get().defaultBlockState());
+        CopycatBlockEntity roof = (CopycatBlockEntity) TestCompat.blockEntity(helper, CUBE);
+        var registries = helper.getLevel().registryAccess();
+        net.minecraft.nbt.CompoundTag skins = new net.minecraft.nbt.CompoundTag();
+        skins.put("slope", Skin.EMPTY.withItem(new ItemStack(Items.STONE)).save(registries));
+        skins.put("side", Skin.EMPTY.withItem(new ItemStack(Items.BRICKS)).save(registries));
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.put("skins", skins);
+        TestCompat.load(roof, tag, helper);
+        helper.assertFalse(roof.linked(), "An old roof was loaded linked");
+        helper.assertTrue(roof.skin("back").item().is(Items.BRICKS), "The side skin didn't move to the back");
+        helper.assertTrue(roof.skin("left").isEmpty() && roof.shown("left").item().is(Items.BRICKS),
+                "The left wall doesn't show the side skin");
+        helper.assertTrue(roof.shown("slope").item().is(Items.STONE), "The slope lost its skin");
+        // An own skin for the left wall ends the following
+        roof.setSkin("left", Skin.EMPTY.withItem(new ItemStack(Items.DIRT)));
+        roof.setSkin("left", Skin.EMPTY);
+        helper.assertTrue(roof.shown("left").isEmpty(), "The left wall still follows the back");
+        helper.succeed();
+    }
+
+    /** A test cube whose faces take their own skins (link off, sprint 17). */
     private static CopycatBlockEntity placeCube(GameTestHelper helper) {
+        CopycatBlockEntity cube = placeLinkedCube(helper);
+        cube.setLinked(false, null);
+        return cube;
+    }
+
+    /** A new test cube: linked, the first skin covers all faces. */
+    private static CopycatBlockEntity placeLinkedCube(GameTestHelper helper) {
         helper.setBlock(CUBE, YaccBlocks.TEST_CUBE.get().defaultBlockState());
         return (CopycatBlockEntity) TestCompat.blockEntity(helper, CUBE);
     }

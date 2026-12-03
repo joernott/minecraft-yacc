@@ -84,6 +84,22 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     /** The skin slots of the block, in the order of the dialog. */
     public abstract List<SkinSlot> slots();
 
+    /**
+     * The slots of blocks saved before sprint 17 (0.5.0 and older) that were renamed: old ID to new ID. Their
+     * skins move to the new slot when the block is loaded.
+     */
+    public Map<String, String> legacySlots() {
+        return Map.of();
+    }
+
+    /**
+     * The new slots of blocks saved before sprint 17 that show the skin of another slot until they get their own
+     * (decision S5): new slot to the slot whose skin it shows.
+     */
+    public Map<String, String> legacyFollows() {
+        return Map.of();
+    }
+
     /** The block state that the item shows. */
     public BlockState itemState() {
         return defaultBlockState();

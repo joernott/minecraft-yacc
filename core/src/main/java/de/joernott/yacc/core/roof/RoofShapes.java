@@ -19,22 +19,64 @@ import java.util.List;
 public final class RoofShapes {
     public static final String SLOPE = "slope";
     public static final String BOTTOM = "bottom";
+    /** The walls of the shapes before they are split into back, left and right ({@link #sides}). */
     public static final String SIDE = "side";
+
     public static final String GLASS = "glass";
+    /** The walls seen from the front of a roof facing north (sprint 17): back in the north, left in the west. */
+    public static final String BACK = "back";
+
+    public static final String LEFT = "left";
+    public static final String RIGHT = "right";
+    /** The ridge tiles of shingled roofs (sprint 17). */
+    public static final String RIDGE = "ridge";
 
     /** Width of the frame around the window of the window roof, in blocks. */
     public static final double FRAME = 3.0 / 16;
 
     /** The skins of a roof block (concept: slope, bottom, side). */
-    public static final List<SkinSlot> ROOF_SLOTS =
-            List.of(SkinSlot.normal(SLOPE), SkinSlot.normal(BOTTOM), SkinSlot.normal(SIDE));
+    public static final List<SkinSlot> ROOF_SLOTS = List.of(
+            SkinSlot.normal(SLOPE),
+            SkinSlot.normal(BOTTOM),
+            SkinSlot.normal(BACK),
+            SkinSlot.normal(LEFT),
+            SkinSlot.normal(RIGHT));
+
+    /** The skins of shingled roofs: those of the roof and the ridge tiles. */
+    public static final List<SkinSlot> SHINGLED_ROOF_SLOTS = List.of(
+            SkinSlot.normal(SLOPE),
+            SkinSlot.normal(BOTTOM),
+            SkinSlot.normal(BACK),
+            SkinSlot.normal(LEFT),
+            SkinSlot.normal(RIGHT),
+            SkinSlot.normal(RIDGE));
 
     /** The skins of the roof with window: those of the roof and the glass of the window. */
     public static final List<SkinSlot> WINDOW_ROOF_SLOTS = List.of(
             SkinSlot.normal(SLOPE),
             SkinSlot.normal(BOTTOM),
-            SkinSlot.normal(SIDE),
+            SkinSlot.normal(BACK),
+            SkinSlot.normal(LEFT),
+            SkinSlot.normal(RIGHT),
             new SkinSlot(GLASS, SkinSlot.Kind.GLASS));
+
+    /**
+     * The walls of a shape facing north split into the slots back, left and right (sprint 17): faces that point west
+     * are left, east right, all others (north, also south) back.
+     */
+    public static Shape sides(Shape shape) {
+        List<Face> faces = new ArrayList<>(shape.faces().size());
+        for (Face face : shape.faces()) {
+            if (!Face.skinSlot(face.slot()).equals(SIDE)) {
+                faces.add(face);
+                continue;
+            }
+            Vec3 n = face.normal();
+            String wall = Math.abs(n.x()) > Math.abs(n.z()) ? (n.x() < 0 ? LEFT : RIGHT) : BACK;
+            faces.add(new Face(face.vertices(), wall + face.slot().substring(SIDE.length()), face.cull()));
+        }
+        return new Shape(faces, shape.boxes(), shape.occlusion());
+    }
 
     private RoofShapes() {}
 
@@ -134,7 +176,7 @@ public final class RoofShapes {
 
     /** The shape of a block defined facing north in a block state. */
     public static Shape shape(Shape shape, Side facing, boolean top) {
-        Shape turned = shape.facing(facing);
+        Shape turned = sides(shape).facing(facing);
         return top ? turned.mirrorY() : turned;
     }
 
@@ -306,7 +348,7 @@ public final class RoofShapes {
         List<double[]> planes = List.of(alongZ(own), alongX(other, west));
         List<Face> faces = new ArrayList<>(shingles.faces());
         // One tile per row of shingles, lying on the row: its lower end is as high as the start of the row
-        faces.addAll(RidgeTiles.ridge(from, to, planes, RoofProfile.ROWS, RoofProfile.STEP, SLOPE));
+        faces.addAll(RidgeTiles.ridge(from, to, planes, RoofProfile.ROWS, RoofProfile.STEP, RIDGE));
         return new Shape(faces, shingles.boxes(), shingles.occlusion());
     }
 
@@ -361,7 +403,7 @@ public final class RoofShapes {
 
     /** The shape of a roof block in a block state. */
     public static Shape shape(Heightfield heightfield, Side facing, boolean top) {
-        Shape shape = heightfield.shape(BOTTOM, SIDE).facing(facing);
+        Shape shape = sides(heightfield.shape(BOTTOM, SIDE)).facing(facing);
         return top ? shape.mirrorY() : shape;
     }
 

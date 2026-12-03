@@ -49,7 +49,10 @@ public final class SkinActions {
         if (found.isEmpty() || !SkinRules.isAllowed(stack, found.get().kind())) {
             return false;
         }
-        SkinSlot slot = found.get();
+        SkinSlot slot = target(entity, found.get());
+        if (!SkinRules.isAllowed(stack, slot.kind())) {
+            return false;
+        }
         Skin old = entity.skin(slot.id());
         if (!old.isEmpty() && ItemStack.isSameItemSameComponents(old.item(), stack)) {
             return false;
@@ -62,11 +65,7 @@ public final class SkinActions {
             }
             // The replaced skin goes back to the player, also in creative mode
             if (!old.isEmpty()) {
-                //? if >=26.3 {
-                /*player.getInventory().placeItemBackInInventory(old.item(), net.minecraft.util.Prediction.SERVER_ONLY);
-                *///?} else {
-                player.getInventory().placeItemBackInInventory(old.item());
-                //?}
+                de.joernott.yacc.compat.Compat.giveBack(player, old.item());
             }
             playSound(level, pos, applied);
         }
@@ -78,15 +77,22 @@ public final class SkinActions {
         if (!(level.getBlockEntity(pos) instanceof CopycatBlockEntity entity)) {
             return false;
         }
-        Optional<SkinSlot> slot = slotAt(level, pos, hit);
-        if (slot.isEmpty()) {
+        Optional<SkinSlot> found = slotAt(level, pos, hit);
+        if (found.isEmpty()) {
             return false;
         }
+        SkinSlot slot = target(entity, found.get());
         if (!level.isClientSide()) {
-            entity.setSkin(slot.get().id(), entity.skin(slot.get().id()).next());
+            entity.setSkin(slot.id(), entity.skin(slot.id()).next());
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.5f, 1.2f);
         }
         return true;
+    }
+
+    /** The slot that a click on a face of the slot changes: the first slot while the block is linked (sprint 17). */
+    private static SkinSlot target(CopycatBlockEntity entity, SkinSlot slot) {
+        String id = entity.target(slot.id());
+        return entity.slots().stream().filter(s -> s.id().equals(id)).findFirst().orElse(slot);
     }
 
     /** Turns the block a quarter turn clockwise (its {@code facing}). Returns false if there is no yacc block. */

@@ -62,7 +62,11 @@ public class DoorBlock extends CopycatBlock {
     /** Extensions only: the edge where a closed extension in line with a hinge shows its knuckles (task 13.14). */
     public static final EnumProperty<DoorKnucklesState> KNUCKLES = DoorKnucklesState.PROPERTY;
 
-    private static final List<SkinSlot> SLOTS = List.of(new SkinSlot(DoorShapes.SLOT, SkinSlot.Kind.DOOR));
+    private static final List<SkinSlot> SLOTS = List.of(
+            new SkinSlot(DoorShapes.FRONT_SLOT, SkinSlot.Kind.DOOR),
+            new SkinSlot(DoorShapes.BACK_SLOT, SkinSlot.Kind.DOOR),
+            new SkinSlot(DoorShapes.EDGE_SLOT, SkinSlot.Kind.DOOR),
+            new SkinSlot(DoorShapes.HINGE_SLOT, SkinSlot.Kind.NORMAL));
 
     public DoorBlock(Properties properties) {
         super(properties);
@@ -88,6 +92,20 @@ public class DoorBlock extends CopycatBlock {
     @Override
     public List<SkinSlot> slots() {
         return SLOTS;
+    }
+
+    /** Before sprint 17 a door block had one skin for all its faces. */
+    @Override
+    public Map<String, String> legacySlots() {
+        return Map.of(DoorShapes.SLOT, DoorShapes.FRONT_SLOT);
+    }
+
+    @Override
+    public Map<String, String> legacyFollows() {
+        return Map.of(
+                DoorShapes.BACK_SLOT, DoorShapes.FRONT_SLOT,
+                DoorShapes.EDGE_SLOT, DoorShapes.FRONT_SLOT,
+                DoorShapes.HINGE_SLOT, DoorShapes.FRONT_SLOT);
     }
 
     @Override

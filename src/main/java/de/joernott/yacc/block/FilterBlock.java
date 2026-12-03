@@ -1,5 +1,7 @@
 package de.joernott.yacc.block;
 
+import de.joernott.yacc.core.geometry.Side;
+import java.util.Map;
 import de.joernott.yacc.blockentity.FilterBlockEntity;
 import de.joernott.yacc.core.geometry.Box;
 import de.joernott.yacc.core.geometry.Shape;
@@ -35,10 +37,27 @@ public class FilterBlock extends CopycatBlock {
     /** True while a redstone signal reaches the block (task 13.6). */
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    private static final String SLOT = "skin";
-    private static final List<SkinSlot> SLOTS = List.of(SkinSlot.normal(SLOT));
+    /** The slot of filter blocks before sprint 17, now the top. */
+    private static final String LEGACY_SLOT = "skin";
+    /** The slot of the top face, the first slot. */
+    public static final String SLOT = "top";
+    /** The slots of the six faces (sprint 17), named after the sides. */
+    private static final java.util.EnumMap<Side, String> FACE_SLOTS = new java.util.EnumMap<>(Map.of(
+            Side.UP, "top",
+            Side.DOWN, "bottom",
+            Side.NORTH, "north",
+            Side.SOUTH, "south",
+            Side.WEST, "west",
+            Side.EAST, "east"));
+    private static final List<SkinSlot> SLOTS = List.of(
+            SkinSlot.normal("top"),
+            SkinSlot.normal("bottom"),
+            SkinSlot.normal("north"),
+            SkinSlot.normal("south"),
+            SkinSlot.normal("west"),
+            SkinSlot.normal("east"));
     private static final Shape SHAPE =
-            new Shape(Shapes.boxFaces(Box.FULL, side -> SLOT), List.of(Box.FULL), List.of(Box.FULL));
+            new Shape(Shapes.boxFaces(Box.FULL, FACE_SLOTS::get), List.of(Box.FULL), List.of(Box.FULL));
 
     public FilterBlock(Properties properties) {
         super(properties);
@@ -54,6 +73,19 @@ public class FilterBlock extends CopycatBlock {
     @Override
     public List<SkinSlot> slots() {
         return SLOTS;
+    }
+
+    /** Before sprint 17 a filter block had one skin for all its faces. */
+    @Override
+    public Map<String, String> legacySlots() {
+        return Map.of(LEGACY_SLOT, SLOT);
+    }
+
+    @Override
+    public Map<String, String> legacyFollows() {
+        Map<String, String> follows = new java.util.HashMap<>();
+        FACE_SLOTS.values().stream().filter(slot -> !slot.equals(SLOT)).forEach(slot -> follows.put(slot, SLOT));
+        return follows;
     }
 
     @Override
@@ -244,6 +276,6 @@ public class FilterBlock extends CopycatBlock {
     private static BlockState skin(BlockGetter level, BlockPos pos) {
         // Level returns null off its thread and chunks do not create block entities here
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof FilterBlockEntity filter ? filter.skin(SLOT).blockState() : null;
+        return entity instanceof FilterBlockEntity filter ? filter.shown(SLOT).blockState() : null;
     }
 }

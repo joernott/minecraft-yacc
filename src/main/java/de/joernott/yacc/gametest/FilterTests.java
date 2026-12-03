@@ -218,9 +218,9 @@ public final class FilterTests {
         FilterBlockEntity entity = filter(helper, FilterSettings.DEFAULT);
         BlockPos pos = helper.absolutePos(FILTER);
         helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 0, "An empty filter block blocks light");
-        entity.setSkin("skin", new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.STONE), 0, false));
+        entity.setSkin(de.joernott.yacc.block.FilterBlock.SLOT, new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.STONE), 0, false));
         helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 15, "A stone filter block lets light through");
-        entity.setSkin("skin", new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.GLASS), 0, false));
+        entity.setSkin(de.joernott.yacc.block.FilterBlock.SLOT, new de.joernott.yacc.skin.Skin(new ItemStack(Blocks.GLASS), 0, false));
         helper.assertTrue(TestCompat.lightBlock(helper.getBlockState(FILTER), helper.getLevel(), pos) == 0, "A glass filter block blocks light");
         helper.succeed();
     }

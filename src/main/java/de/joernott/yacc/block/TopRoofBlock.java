@@ -120,7 +120,21 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     public List<SkinSlot> slots() {
-        return RoofShapes.ROOF_SLOTS;
+        return shingled ? RoofShapes.SHINGLED_ROOF_SLOTS : RoofShapes.ROOF_SLOTS;
+    }
+
+    /** Before sprint 17 the side skin covered all walls, and the ridge tiles showed the slope. */
+    @Override
+    public Map<String, String> legacySlots() {
+        return Map.of(RoofShapes.SIDE, RoofShapes.BACK);
+    }
+
+    @Override
+    public Map<String, String> legacyFollows() {
+        return Map.of(
+                RoofShapes.LEFT, RoofShapes.BACK,
+                RoofShapes.RIGHT, RoofShapes.BACK,
+                RoofShapes.RIDGE, RoofShapes.SLOPE);
     }
 
     @Override

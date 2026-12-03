@@ -89,13 +89,15 @@ public final class RoofTests {
         place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
         BlockPos pos = helper.absolutePos(CENTER);
         CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
-        helper.assertTrue(entity.slots().size() == 3, "A roof has not three skins");
+        helper.assertTrue(entity.slots().size() == 5, "A roof has not five skins (sprint 17)");
         BlockHitResult slope =
                 new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0.5), Direction.UP, pos, false);
         BlockHitResult back = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0.5, 0), Direction.NORTH, pos, false);
         BlockHitResult under = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0.5, 0, 0.5), Direction.DOWN, pos, false);
         helper.assertTrue(slot(helper, pos, slope).equals("slope"), "slope: " + slot(helper, pos, slope));
-        helper.assertTrue(slot(helper, pos, back).equals("side"), "back: " + slot(helper, pos, back));
+        helper.assertTrue(slot(helper, pos, back).equals("back"), "back: " + slot(helper, pos, back));
+        BlockHitResult left = new BlockHitResult(Vec3.atLowerCornerOf(pos).add(0, 0.2, 0.5), Direction.WEST, pos, false);
+        helper.assertTrue(slot(helper, pos, left).equals("left"), "left: " + slot(helper, pos, left));
         helper.assertTrue(slot(helper, pos, under).equals("bottom"), "bottom: " + slot(helper, pos, under));
         helper.succeed();
     }
@@ -113,8 +115,8 @@ public final class RoofTests {
     public static void windowRoofHasAGlassSkin(GameTestHelper helper) {
         helper.setBlock(CENTER, YaccBlocks.WINDOW_ROOF.get().defaultBlockState());
         CopycatBlockEntity entity = (CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
-        helper.assertTrue(entity.slots().size() == 4, "A window roof has not four skins");
-        helper.assertTrue(entity.canPlaceItem(3, new net.minecraft.world.item.ItemStack(
+        helper.assertTrue(entity.slots().size() == 6, "A window roof has not six skins (sprint 17)");
+        helper.assertTrue(entity.canPlaceItem(5, new net.minecraft.world.item.ItemStack(
                 net.minecraft.world.item.Items.GLASS_PANE)), "The glass slot does not accept a pane");
         helper.assertFalse(entity.canPlaceItem(0, new net.minecraft.world.item.ItemStack(
                 net.minecraft.world.item.Items.GLASS_PANE)), "The slope accepts a pane");
