@@ -24,6 +24,13 @@ public final class NeoForgeEvents {
         conditions.register("config", () -> ConfigCondition.CODEC);
         conditions.register(modEventBus);
 
+        // Lightning finds the yacc rods like Minecraft's, and powers them when it strikes (sprint 20)
+        modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, event -> event.enqueueWork(
+                () -> de.joernott.yacc.block.LightningRodBlock.registerPointsOfInterest(
+                        java.util.List.of(de.joernott.yacc.content.YaccBlocks.LIGHTNING_ROD.get()))));
+        NeoForge.EVENT_BUS.addListener(
+                net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
+                event -> de.joernott.yacc.block.LightningRodBlock.onEntityJoin(event.getEntity(), event.getLevel()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, event -> {
             if (YaccInteractions.rightClick(
                     event.getEntity(), event.getLevel(), event.getPos(), event.getHand(), event.getHitVec())) {

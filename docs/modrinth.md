@@ -32,6 +32,10 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - A **redstone** signal inverts the filter and reaches all filter blocks connected to it, so a wall of filter blocks switches as a whole. "All connected blocks" applies a change of the settings to the whole wall.
 - Only the player who placed a filter block and operators can change its settings.
 
+### Lightning rod
+
+- A copycat of Minecraft's lightning rod, with its shape and its behaviour: it attracts lightning during thunderstorms and gives a redstone signal when it is struck. Rod and knob take their own skins.
+
 ### Skins
 
 - **Several skins per block**: a roof has slope, bottom and side; doors and filter blocks have one. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log).

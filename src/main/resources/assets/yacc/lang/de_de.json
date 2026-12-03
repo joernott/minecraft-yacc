@@ -93,5 +93,6 @@
   "yacc.dialog.hinge_style.tooltip": "Die Art der Scharniere der ganzen Tür",
   "yacc.hinge_style.none": "keine",
   "yacc.hinge_style.small": "klein",
-  "yacc.hinge_style.large": "groß"
+  "yacc.hinge_style.large": "groß",
+  "block.yacc.lightning_rod": "Blitzableiter"
 }

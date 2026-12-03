@@ -93,5 +93,6 @@
   "yacc.dialog.hinge_style.tooltip": "The style of the hinges of the whole door",
   "yacc.hinge_style.none": "none",
   "yacc.hinge_style.small": "small",
-  "yacc.hinge_style.large": "large"
+  "yacc.hinge_style.large": "large",
+  "block.yacc.lightning_rod": "Lightning Rod"
 }

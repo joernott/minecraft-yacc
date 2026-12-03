@@ -3,3 +3,6 @@ accessWidener v2 named
 # Registration of the screen of the dialog (Fabric only; NeoForge has an event for it)
 accessible method net/minecraft/client/gui/screens/MenuScreens register (Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
 accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+
+# The yacc lightning rods are points of interest of the type lightning rod (sprint 20)
+accessible field net/minecraft/world/entity/ai/village/poi/PoiTypes TYPE_BY_STATE Ljava/util/Map;
