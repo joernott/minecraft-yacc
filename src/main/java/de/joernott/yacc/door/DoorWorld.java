@@ -188,13 +188,13 @@ public final class DoorWorld {
             targets.put(from, to);
         }
         // Take the blocks out with their skins, without dropping the skins, then put them in their new places
-        record Moved(BlockState state, Map<String, Skin> skins) {}
+        record Moved(BlockState state, CopycatBlockEntity.SkinState skins) {}
         Map<BlockPos, Moved> moved = new HashMap<>();
         for (BlockPos from : own) {
             BlockState state = level.getBlockState(from);
-            Map<String, Skin> skins = level.getBlockEntity(from) instanceof CopycatBlockEntity entity
-                    ? Map.copyOf(entity.skins())
-                    : Map.of();
+            CopycatBlockEntity.SkinState skins = level.getBlockEntity(from) instanceof CopycatBlockEntity entity
+                    ? entity.skinState()
+                    : new CopycatBlockEntity.SkinState(Map.of(), true, Map.of());
             moved.put(from, new Moved(state.setValue(DoorBlock.FACING, door.facing().getClockWise()), skins));
             level.removeBlockEntity(from);
             level.setBlock(from, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

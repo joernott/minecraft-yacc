@@ -222,3 +222,7 @@ I have a few features I want to add for version 0.6.0 (sprint 16 ff):
 - Every block should support different camouflage blocks for its sides and specials like the box on special roofs, the ridges on roof corners
 - In the GUI for the blocks, there should be a "link" button above the camouflage slots, that has 2 chain links as symbol. When it is highlighted, these sides take the texture from the first inventor only and applies it to all of them. This should be the default setting when applying the first texture.
 - When holding one or more blocks in your off hand and place a copycat block, one of these blocks should be used as camouflage. If the player has more of that block in his inventory, those are consumed, before the blocks in the off hand are.
+
+## 2026-12-03 – Sprint 17
+
+VM is up again, start as many steps as you can

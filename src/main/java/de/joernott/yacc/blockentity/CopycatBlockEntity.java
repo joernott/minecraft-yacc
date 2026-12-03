@@ -27,9 +27,18 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * The skins of a yacc block, one per {@link SkinSlot} of the block. It is also the container of the dialog: one
  * container slot per skin slot, in the order of {@link CopycatBlock#slots()}.
+ *
+ * <p>Since sprint 17 every face and part has its own slot. While the block is <em>linked</em> (the default for new
+ * blocks), the skin of the first slot is shown on all faces except glass; the other slots hold nothing. Blocks of
+ * 0.5.0 load unlinked, with slots that <em>follow</em> another slot: they show its skin until they get their own.
+ * {@link #skin} is the stored skin of a slot (with its item), {@link #shown} the one its faces show.
  */
 public class CopycatBlockEntity extends BlockEntity implements Container {
     private final Map<String, Skin> skins = new HashMap<>();
+    /** True while the first skin covers all faces (sprint 17); new blocks are linked. */
+    private boolean linked = true;
+    /** Slots that show the skin of another slot until they get their own (blocks of 0.5.0). */
+    private final Map<String, String> follow = new HashMap<>();
 
     public CopycatBlockEntity(BlockPos pos, BlockState state) {
         this(YaccBlockEntities.COPYCAT.get(), pos, state);
@@ -45,20 +54,59 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         return getBlockState().getBlock() instanceof CopycatBlock block ? block.slots() : List.of();
     }
 
+    /** The stored skin of a slot, with its item. */
     public Skin skin(String slot) {
         return skins.getOrDefault(slot, Skin.EMPTY);
     }
 
-    /** The skins of all slots that are not empty. */
+    /** The skin that the faces of a slot show: the first skin while linked, else its own or the one it follows. */
+    public Skin shown(String slot) {
+        String target = target(slot);
+        Skin own = skin(target);
+        if (own.isEmpty() && follow.containsKey(target)) {
+            return skin(follow.get(target));
+        }
+        return own;
+    }
+
+    /** The shown skins of all slots that show one (see {@link #shown}). */
     public Map<String, Skin> skins() {
         Map<String, Skin> result = new HashMap<>();
         for (SkinSlot slot : slots()) {
-            Skin skin = skin(slot.id());
+            Skin skin = shown(slot.id());
             if (!skin.isEmpty()) {
                 result.put(slot.id(), skin);
             }
         }
         return result;
+    }
+
+    /** True while the first skin covers all faces. */
+    public boolean linked() {
+        return linked;
+    }
+
+    /**
+     * The slot that a click on the faces of a slot changes: the first slot while linked (except glass slots), else
+     * the slot itself.
+     */
+    public String target(String slot) {
+        List<SkinSlot> slots = slots();
+        if (!linked || slots.isEmpty() || isGlass(slot)) {
+            return slot;
+        }
+        return slots.get(0).id();
+    }
+
+    /** True if the slot is greyed out in the dialog: a slot other than the first while linked, except glass. */
+    public boolean inactive(int index) {
+        List<SkinSlot> slots = slots();
+        return linked && index > 0 && index < slots.size() && !isGlass(slots.get(index).id());
+    }
+
+    private boolean isGlass(String slot) {
+        return slots().stream()
+                .anyMatch(s -> s.id().equals(slot) && s.kind() == SkinSlot.Kind.GLASS);
     }
 
     /** Replaces the skin of a slot and updates clients, rendering and light. */
@@ -67,14 +115,69 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
             skins.remove(slot);
         } else {
             skins.put(slot, skin);
+            if (!skin.isEmpty()) {
+                // A slot with a skin of its own follows no other slot any more
+                follow.remove(slot);
+            }
         }
         changed();
     }
 
+    /**
+     * Switches the link (decision S3). On: the items of the other slots (except glass) go back to the player, or drop
+     * if there is no player; the first skin covers all faces. Off: the other slots start empty.
+     */
+    public void setLinked(boolean on, @org.jetbrains.annotations.Nullable Player player) {
+        if (on == linked) {
+            return;
+        }
+        if (on) {
+            List<SkinSlot> slots = slots();
+            for (int i = 1; i < slots.size(); i++) {
+                String id = slots.get(i).id();
+                if (isGlass(id)) {
+                    continue;
+                }
+                ItemStack item = skin(id).item();
+                skins.remove(id);
+                if (!item.isEmpty()) {
+                    if (player != null) {
+                        de.joernott.yacc.compat.Compat.giveBack(player, item);
+                    } else if (level != null) {
+                        net.minecraft.world.Containers.dropItemStack(
+                                level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), item);
+                    }
+                }
+            }
+            follow.clear();
+        }
+        linked = on;
+        changed();
+    }
+
+    /**
+     * All skins of the block with the link and the followed slots, as they are stored (doors move their blocks with
+     * it, sprint 17).
+     */
+    public record SkinState(Map<String, Skin> skins, boolean linked, Map<String, String> follow) {
+        public SkinState {
+            skins = Map.copyOf(skins);
+            follow = Map.copyOf(follow);
+        }
+    }
+
+    /** The stored skins of the block (see {@link SkinState}). */
+    public SkinState skinState() {
+        return new SkinState(skins, linked, follow);
+    }
+
     /** Replaces all skins, e.g. of a block that was moved (a turned door), and updates clients, rendering and light. */
-    public void replaceSkins(Map<String, Skin> newSkins) {
+    public void replaceSkins(SkinState state) {
         skins.clear();
-        skins.putAll(newSkins);
+        skins.putAll(state.skins());
+        linked = state.linked();
+        follow.clear();
+        follow.putAll(state.follow());
         changed();
     }
 
@@ -208,14 +311,41 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         CompoundTag skinsTag = new CompoundTag();
         skins.forEach((slot, skin) -> skinsTag.put(slot, skin.save(registries)));
         tag.put("skins", skinsTag);
+        // Saved since sprint 17; blocks without it are of 0.5.0 or older (see load)
+        tag.putBoolean("linked", linked);
+        if (!follow.isEmpty()) {
+            CompoundTag followTag = new CompoundTag();
+            follow.forEach(followTag::putString);
+            tag.put("follow", followTag);
+        }
     }
 
     /** Reads the data of the block entity from the tag: from the world, and on clients from the server. */
     protected void load(CompoundTag tag, HolderLookup.Provider registries) {
         skins.clear();
+        follow.clear();
         CompoundTag skinsTag = de.joernott.yacc.compat.Nbt.compound(tag, "skins");
+        boolean legacy = !tag.contains("linked");
+        Map<String, String> renamed = legacy && getBlockState().getBlock() instanceof CopycatBlock block
+                ? block.legacySlots()
+                : Map.of();
         for (String slot : de.joernott.yacc.compat.Nbt.keys(skinsTag)) {
-            skins.put(slot, Skin.load(de.joernott.yacc.compat.Nbt.compound(skinsTag, slot), registries));
+            skins.put(
+                    renamed.getOrDefault(slot, slot),
+                    Skin.load(de.joernott.yacc.compat.Nbt.compound(skinsTag, slot), registries));
+        }
+        if (legacy) {
+            // A block of 0.5.0 or older (decision S5): unlinked, the new slots show the skins of the old ones
+            linked = false;
+            if (getBlockState().getBlock() instanceof CopycatBlock block) {
+                follow.putAll(block.legacyFollows());
+            }
+        } else {
+            linked = de.joernott.yacc.compat.Nbt.bool(tag, "linked");
+            CompoundTag followTag = de.joernott.yacc.compat.Nbt.compound(tag, "follow");
+            for (String slot : de.joernott.yacc.compat.Nbt.keys(followTag)) {
+                follow.put(slot, de.joernott.yacc.compat.Nbt.string(followTag, slot));
+            }
         }
         if (level != null && level.isClientSide()) {
             Platform.INSTANCE.refreshModel(this);
@@ -336,7 +466,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         List<SkinSlot> slots = slots();
-        return index < slots.size() && SkinRules.isAllowed(stack, slots.get(index).kind());
+        return index < slots.size() && !inactive(index) && SkinRules.isAllowed(stack, slots.get(index).kind());
     }
 
     @Override

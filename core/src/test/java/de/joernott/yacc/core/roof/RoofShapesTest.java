@@ -158,6 +158,25 @@ class RoofShapesTest {
                 RoofShapes.SIDE, shape.faceAt(new Vec3(0.5, 0.5, 0), Side.NORTH).slot());
     }
 
+    /** Sprint 17: the walls are split into back, left and right, seen from the front of a roof facing north. */
+    @Test
+    void theWallsAreSplitIntoBackLeftAndRight() {
+        Shape shape = RoofShapes.shape(RoofShapes.roof(RoofCorner.STRAIGHT), Side.NORTH, false);
+        assertEquals(
+                RoofShapes.LEFT, shape.faceAt(new Vec3(0, 0.2, 0.5), Side.WEST).slot());
+        assertEquals(
+                RoofShapes.RIGHT, shape.faceAt(new Vec3(1, 0.2, 0.5), Side.EAST).slot());
+        assertEquals(
+                RoofShapes.BACK, shape.faceAt(new Vec3(0.5, 0.5, 0), Side.NORTH).slot());
+        // Turned to face east, the back is in the east and the left wall in the north
+        Shape east = RoofShapes.shape(RoofShapes.roof(RoofCorner.STRAIGHT), Side.EAST, false);
+        assertEquals(
+                RoofShapes.BACK, east.faceAt(new Vec3(1, 0.5, 0.5), Side.EAST).slot());
+        assertEquals(
+                RoofShapes.LEFT, east.faceAt(new Vec3(0.5, 0.2, 0), Side.NORTH).slot());
+        assertTrue(shape.faces().stream().noneMatch(f -> Face.skinSlot(f.slot()).equals(RoofShapes.SIDE)));
+    }
+
     private static Face only(Shape shape, String slot) {
         List<Face> faces = faces(shape, slot);
         assertEquals(1, faces.size(), describe(shape));

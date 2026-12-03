@@ -41,6 +41,21 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void aLinkedBlockShowsTheFirstSkinEverywhere(GameTestHelper helper) {
+        SkinTests.aLinkedBlockShowsTheFirstSkinEverywhere(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void linkingGivesTheOtherSkinsBack(GameTestHelper helper) {
+        SkinTests.linkingGivesTheOtherSkinsBack(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void blocksOfOlderVersionsKeepTheirLook(GameTestHelper helper) {
+        SkinTests.blocksOfOlderVersionsKeepTheirLook(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

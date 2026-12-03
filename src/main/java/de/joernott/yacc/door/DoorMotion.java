@@ -88,7 +88,7 @@ public final class DoorMotion {
     }
 
     /** A door block that moves, with its skins. */
-    private record Moving(BlockState state, Map<String, Skin> skins) {}
+    private record Moving(BlockState state, CopycatBlockEntity.SkinState skins) {}
 
     /**
      * One wing of an open door.
@@ -421,9 +421,9 @@ public final class DoorMotion {
     }
 
     private static Moving snapshot(Level level, BlockPos pos) {
-        Map<String, Skin> skins = level.getBlockEntity(pos) instanceof CopycatBlockEntity entity
-                ? Map.copyOf(entity.skins())
-                : Map.of();
+        CopycatBlockEntity.SkinState skins = level.getBlockEntity(pos) instanceof CopycatBlockEntity entity
+                ? entity.skinState()
+                : new CopycatBlockEntity.SkinState(Map.of(), true, Map.of());
         return new Moving(level.getBlockState(pos), skins);
     }
 
@@ -441,7 +441,7 @@ public final class DoorMotion {
     }
 
     private static void putIn(
-            Level level, BlockPos pos, BlockState state, Map<String, Skin> skins, DoorBlockEntity.Swing swing) {
+            Level level, BlockPos pos, BlockState state, CopycatBlockEntity.SkinState skins, DoorBlockEntity.Swing swing) {
         level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         if (level.getBlockEntity(pos) instanceof DoorBlockEntity entity) {
             entity.setSwing(swing);

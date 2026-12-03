@@ -24,12 +24,15 @@ import net.minecraft.world.item.ItemStack;
  * and per skin the rotation and the choice of the texture.
  *
  * <p>Buttons ({@link #clickMenuButton}): 0 turns the block; {@code 1 + 2·i} turns the texture of skin {@code i};
- * {@code 2 + 2·i} switches between the side and the top texture of skin {@code i}.
+ * {@code 2 + 2·i} switches between the side and the top texture of skin {@code i}; {@link #BUTTON_LINK} switches
+ * the link (sprint 17).
  */
 public class CopycatMenu extends AbstractContainerMenu {
     public static final int BUTTON_ROTATE_BLOCK = 0;
+    /** Switches the link: the first skin covers all faces (sprint 17). */
+    public static final int BUTTON_LINK = 100;
     /** Position of the first skin slot in the dialog. */
-    public static final int SLOTS_Y = 34;
+    public static final int SLOTS_Y = 44;
 
     public static final int INVENTORY_Y = 114;
 
@@ -80,6 +83,12 @@ public class CopycatMenu extends AbstractContainerMenu {
                     return container.canPlaceItem(getContainerSlot(), stack);
                 }
 
+                /** Greyed out while the first skin covers all faces (sprint 17). */
+                @Override
+                public boolean isActive() {
+                    return !(container instanceof CopycatBlockEntity entity && entity.inactive(getContainerSlot()));
+                }
+
                 @Override
                 public int getMaxStackSize() {
                     return 1;
@@ -101,9 +110,9 @@ public class CopycatMenu extends AbstractContainerMenu {
         }
     }
 
-    /** Horizontal distance between the skin slots: wider when there are few. */
+    /** Horizontal distance between the skin slots: wider when there are few, up to seven fit (sprint 17). */
     public static int slotSpacing(int count) {
-        return count <= 4 ? 40 : 28;
+        return count <= 4 ? 40 : 24;
     }
 
     public List<SkinSlot> skinSlots() {
@@ -127,6 +136,12 @@ public class CopycatMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_ROTATE_BLOCK) {
             return SkinActions.rotateBlock(player.level(), pos, player);
+        }
+        if (id == BUTTON_LINK) {
+            if (!player.level().isClientSide()) {
+                entity.setLinked(!entity.linked(), player);
+            }
+            return true;
         }
         int index = (id - 1) / 2;
         if (index < 0 || index >= skinSlots.size()) {

@@ -109,7 +109,7 @@ class ShingleTest {
             for (Face face : ridge) {
                 // Evenly lit, as the tiles reach beyond the block
                 assertTrue(Face.isFlat(face.slot()), face.slot());
-                assertEquals(RoofShapes.SLOPE, Face.skinSlot(face.slot()));
+                assertEquals(RoofShapes.RIDGE, Face.skinSlot(face.slot()));
                 // The tiles lie on the diagonal crease (x = z for a corner high in the north-west)
                 for (Vec3 p : face.positions()) {
                     assertTrue(Math.abs(p.x() - p.z()) < 0.4, profile + " " + p);

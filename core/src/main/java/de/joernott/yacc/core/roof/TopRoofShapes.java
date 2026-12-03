@@ -101,7 +101,8 @@ public final class TopRoofShapes {
      * other. Ridges along x overlap towards the east, ridges along z towards the south.
      */
     public static Shape shape(Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled) {
-        Shape shape = cap(slopes, low, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
+        Shape shape =
+                RoofShapes.sides(cap(slopes, low, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE));
         if (!shingled) {
             return shape;
         }
@@ -115,7 +116,7 @@ public final class TopRoofShapes {
         double[] east = {edge + rise, -rise, 0};
         Vec3 middle = new Vec3(0.5, peak, 0.5);
         List<Face> faces = new ArrayList<>(shape.faces());
-        String slot = RoofShapes.SLOPE;
+        String slot = RoofShapes.RIDGE;
         List<double[]> alongX = List.of(north, south);
         List<double[]> alongZ = List.of(west, east);
         if (ridgeTowards(Side.WEST, slopes, low)) {

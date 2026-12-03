@@ -190,7 +190,7 @@ public final class DoorTests {
         place(helper, hinge(), WALL, Direction.EAST);
         place(helper, extension(), hingePos, Direction.EAST);
         if (TestCompat.blockEntity(helper, hingePos.east()) instanceof CopycatBlockEntity entity) {
-            entity.setSkin(DoorShapes.SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
+            entity.setSkin(DoorShapes.FRONT_SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
         }
         // Blocked: no space south of the hinge
         helper.setBlock(hingePos.south(), Blocks.STONE);
@@ -206,7 +206,7 @@ public final class DoorTests {
                 helper.getBlockState(hingePos).getValue(DoorBlock.FACING) == Direction.EAST, "The hinge didn't turn");
         helper.assertTrue(
                 TestCompat.blockEntity(helper, hingePos.south()) instanceof CopycatBlockEntity entity
-                        && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
+                        && entity.skin(DoorShapes.FRONT_SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                 "The skin was lost");
         helper.succeed();
     }
@@ -329,7 +329,7 @@ public final class DoorTests {
     public static void hehSplitsTheMiddleBlock(GameTestHelper helper) {
         BlockPos[] heh = heh(helper);
         if (TestCompat.blockEntity(helper, heh[1]) instanceof CopycatBlockEntity entity) {
-            entity.setSkin(DoorShapes.SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
+            entity.setSkin(DoorShapes.FRONT_SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
         }
         toggle(helper, heh[1]);
         helper.assertBlockPresent(Blocks.AIR, heh[1]);
@@ -343,7 +343,7 @@ public final class DoorTests {
         for (BlockPos pos : new BlockPos[] {heh[0].north(), heh[2].north()}) {
             helper.assertTrue(
                     TestCompat.blockEntity(helper, pos) instanceof CopycatBlockEntity entity
-                            && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
+                            && entity.skin(DoorShapes.FRONT_SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                     "No skin on the half at " + pos);
         }
         toggle(helper, heh[0].north());
@@ -355,7 +355,7 @@ public final class DoorTests {
                 "The middle block is " + middle);
         helper.assertTrue(
                 TestCompat.blockEntity(helper, heh[1]) instanceof CopycatBlockEntity entity
-                        && entity.skin(DoorShapes.SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
+                        && entity.skin(DoorShapes.FRONT_SLOT).item().is(Blocks.OAK_PLANKS.asItem()),
                 "The middle block lost its skin");
         helper.succeed();
     }
@@ -399,14 +399,14 @@ public final class DoorTests {
         helper.assertTrue(lower.getValue(DoorBlock.BOTTOM), "The hinge is not at the bottom");
         helper.assertFalse(upper.getValue(DoorBlock.BOTTOM), "The extension above is at the bottom");
         Skin door = new Skin(new ItemStack(Blocks.OAK_DOOR), 0, false);
-        Map<String, Skin> skins = Map.of(DoorShapes.SLOT, door);
+        Map<String, Skin> skins = Map.of(DoorShapes.FRONT_SLOT, door);
         helper.assertTrue(
-                DoorBlock.displaySkins(lower, skins).get(DoorShapes.SLOT).blockState().getValue(
+                DoorBlock.displaySkins(lower, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
                                 net.minecraft.world.level.block.DoorBlock.HALF)
                         == DoubleBlockHalf.LOWER,
                 "The bottom row doesn't show the lower half");
         helper.assertTrue(
-                DoorBlock.displaySkins(upper, skins).get(DoorShapes.SLOT).blockState().getValue(
+                DoorBlock.displaySkins(upper, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
                                 net.minecraft.world.level.block.DoorBlock.HALF)
                         == DoubleBlockHalf.UPPER,
                 "The row above doesn't show the upper half");

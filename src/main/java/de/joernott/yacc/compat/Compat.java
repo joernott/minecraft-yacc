@@ -65,6 +65,15 @@ public final class Compat {
         //?}
     }
 
+    /** Gives an item back to a player, or drops it if the inventory is full. */
+    public static void giveBack(Player player, net.minecraft.world.item.ItemStack stack) {
+        //? if >=26.3 {
+        /*player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        *///?} else {
+        player.getInventory().placeItemBackInInventory(stack);
+        //?}
+    }
+
     /** True for operators with permission level 2 or higher. */
     public static boolean isOperator(Player player) {
         //? if >=1.21.11 {

@@ -741,3 +741,21 @@ wait 20
 /tp @s 19.5 -58.5 83 0 15
 wait 40
 screenshot door-knuckles
+
+# Sprint 17: a linked roof (the first skin covers all faces), a roof with its own skin on each wall, and the dialog of
+# a shingled roof with six slots (the link button above them)
+/fill 34 -60 86 40 -55 92 minecraft:air
+/setblock 35 -60 88 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 37 -60 88 yacc:roof[facing=east]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},bottom:{item:{id:"minecraft:stone",count:1},rotation:0,alternate:0b},back:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},left:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b},right:{item:{id:"minecraft:lapis_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 39 -60 88 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:deepslate_tiles",count:1},rotation:0,alternate:0b}},linked:1b}
+wait 20
+/tp @s 37.5 -58.5 85 0 30
+wait 40
+screenshot linked-roofs
+/tp @s 38.5 -58.5 91 180 30
+wait 40
+screenshot linked-roofs-back
+sneak-use 39 -60 88
+wait 10
+screenshot roof-dialog
+close
