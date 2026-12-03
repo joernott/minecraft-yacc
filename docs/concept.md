@@ -186,6 +186,7 @@ The paintbrush is a thick square brush that copies the camouflage of one block t
   - **Reset:** shift-right-clicking with the brush makes it neutral.
   - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles of the first skin.
   - Recipe: white wool over a yacc alloy over a stick. The brush doesn't stack and doesn't wear out.
+  - **Create** (NeoForge 1.21.1, optional): the brush also picks up the material of Create's copycats (and of mods built on them, like Copycats+) and paints them with its first skin, if Create accepts it as material; the item is taken from the inventory and the old one given back. A clean brush removes the material. Sneaking fills connected Create copycats.
 
 ## Filter block
 

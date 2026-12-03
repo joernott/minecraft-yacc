@@ -96,6 +96,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void theBrushPaintsCreateCopycats(GameTestHelper helper) {
+        CreateTests.theBrushPaintsCreateCopycats(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
         DoorTests.doorBlocksTakeTheSkinOfTheirDoor(helper);
     }

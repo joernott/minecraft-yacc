@@ -19,6 +19,22 @@ val runSuffix = if (sc.current.version == "1.21.1") "" else "-${sc.current.versi
 
 repositories {
     mavenCentral()
+    // Create for the tests of the paintbrush with its copycats (sprint 25)
+    maven("https://api.modrinth.com/maven") {
+        content { includeGroup("maven.modrinth") }
+    }
+}
+
+// Mods only for the development runs, not published as dependencies
+val localRuntime: Configuration by configurations.creating
+configurations.runtimeClasspath { extendsFrom(localRuntime) }
+
+// With -Pcreate, the development runs (client, render check, GameTests) load Create, where it exists (sprint 25)
+dependencies {
+    val create = sc.properties.getOrNull("deps.create")
+    if (create != null && providers.gradleProperty("create").isPresent) {
+        localRuntime("maven.modrinth:create:$create")
+    }
 }
 
 // The geometry is compiled into every node
