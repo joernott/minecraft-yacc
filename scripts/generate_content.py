@@ -47,6 +47,7 @@ BLOCKS = {
     "door_extension": ("Door Extension", "Türverlängerung", 3),
     "filter_block": ("Filter Block", "Filterblock", 1),
     "lightning_rod": ("Lightning Rod", "Blitzableiter", 1),
+    "weather_vane_pole": ("Weather Vane Pole", "Wetterfahnenstange", 1),
     "weather_vane_cross": ("Weather Vane (Cross)", "Wetterfahne (Kreuz)", 1),
     "weather_vane_crescent": ("Weather Vane (Crescent)", "Wetterfahne (Halbmond)", 1),
     "weather_vane_star": ("Weather Vane (Star)", "Wetterfahne (Stern)", 1),
@@ -124,7 +125,7 @@ def main():
     data = RESOURCES / "data"
     write(assets / "models/block/copycat.json", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": "yacc:block/copycat_base"},
+        "textures": {"particle": "yacc:block/copycat_base", "metal": "yacc:block/dark_iron"},
         # The wireframe of empty skins is see-through, also on the items
         "render_type": "minecraft:cutout",
     })

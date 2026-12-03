@@ -226,3 +226,26 @@ I have a few features I want to add for version 0.6.0 (sprint 16 ff):
 ## 2026-12-03 – Sprint 17
 
 VM is up again, start as many steps as you can
+
+## 2026-12-03 – Findings of the test of 0.6.0
+
+Findings:
+- The rods should have asolid texture, the transparent parts make it look like parts of it are hovering in the air.
+- The vane shapes should not be rotated at 45 degrees
+- Make the shapes use the full block width, scaling them down too much doesn't feel right. Add another pole without anything on it, so a any of the weather vanes can be multiple blocks high
+
+- For the cross: it does not need to be flat and turned at an angle. just have the straight pole crossed by a horizontal one in the middle.
+- The crescent opening should not point up but in a 45 degree angle and the center of the crescent should be a pixel wider.
+- For the animal weather vane, I'd like you to take the original animals side view and just scale it so it fits into the block. The shapes should be as thick as they are now and the pole should go throgh them.
+
+## 2026-12-03 – Findings, continued
+
+Also: In the shape dialog, the block name overlaps with the "Facing" button. Move those below the line with the block name
+
+## 2026-12-03 – Findings, continued
+
+Another thing I noticed on the steep roof: There is still a 1 pixel gap between the ridges and the ridges of the blocks diagonally below them
+
+## 2026-12-03 – Paintbrush
+
+I also want to add a new item: A thick square paintbrush. It's default brush color in its neutral state is white. If you right click on a copycat block (ideally also on a copycat block from other mods), it picks up the camouflage settings. When left clicking on a copycat or having the paintbrush in the off hand, it applies exactly those settings to the placed block, using items from the players inventory as needed. In neutral state, it removes all camouflage blocks and resets the link state to default. When crouching while left clicking, the block and all connected copycats are filled as if they were left clicked with the brush. Shift-right clicking the brush resets it to the neutral state.

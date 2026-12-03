@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yacc:granite_alloy",
+  "result": {
+    "id": "yacc:weather_vane_pole",
+    "count": 1
+  }
+}

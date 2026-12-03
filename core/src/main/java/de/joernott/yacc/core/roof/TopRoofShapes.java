@@ -143,12 +143,13 @@ public final class TopRoofShapes {
         if (ridgeTowards(Side.SOUTH, slopes, low)) {
             faces.addAll(RidgeTiles.ridge(middle, new Vec3(0.5, peak, 1), alongZ, 1, 0, slot));
         }
-        // Hips: from a corner between two slopes up to the middle
+        // Hips: from a corner between two slopes up to the middle. They start at the bare corner, where the hip of the
+        // corner block below ends: starting at the edge of the shingles, STEP higher, left a gap on steep roofs (23.3)
         for (Corner corner : Corner.values()) {
             if (slopes.contains(corner.northSouth) && slopes.contains(corner.eastWest)) {
                 List<double[]> planes = List.of(
                         corner.northSouth == Side.NORTH ? north : south, corner.eastWest == Side.WEST ? west : east);
-                faces.addAll(RidgeTiles.ridge(new Vec3(corner.x, edge, corner.z), middle, planes, 1, 0, slot));
+                faces.addAll(RidgeTiles.ridge(new Vec3(corner.x, base, corner.z), middle, planes, 1, 0, slot));
             }
         }
         return new Shape(faces, shape.boxes(), shape.occlusion());

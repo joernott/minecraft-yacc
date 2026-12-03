@@ -390,6 +390,14 @@ A task is done when
 |---|---|:---:|
 | 23.1 | Version, changelog, README, Modrinth text, screenshots of the new blocks. | ✅ |
 | 23.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | ✅ |
+| 23.3 | Findings of Jörn's test of 0.6.0. | ✅ |
+| 23.3.1 | Empty rods, knobs and figures are solid dark iron like hinges (texture `dark_iron`, also in item models since 1.21.11). | ✅ |
+| 23.3.2 | Weather vanes face the four directions (block state `facing`); figures fill the width of the block, the rod goes through them. | ✅ |
+| 23.3.3 | Cross: the rod crossed by a horizontal beam. Crescent: opening at 45°, one pixel wider in its middle. | ✅ |
+| 23.3.4 | Animals: the side views of Minecraft's models, projected and scaled to 16 pixels by a development tool (render check line `silhouettes`). | ✅ |
+| 23.3.5 | Weather vane pole: the bare rod over the full block height, for vanes several blocks high. | ✅ |
+| 23.3.6 | Dialog: the buttons below the line with the block name. | ✅ |
+| 23.3.7 | Steep roofs: the first ridge tile of a block and the hips of the top roof start at the bare crease, so that they cover the end of the ridge below without a gap. | ✅ |
 
 ## Risks
 
