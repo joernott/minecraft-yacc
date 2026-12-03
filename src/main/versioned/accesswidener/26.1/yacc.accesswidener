@@ -8,3 +8,6 @@ accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
 # The item model type yacc:copycat (Fabric only; NeoForge has an event for it)
 accessible field net/minecraft/client/renderer/item/ItemModels ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 accessible method net/minecraft/client/renderer/item/CuboidItemModelWrapper <init> (Ljava/util/List;Lnet/minecraft/client/resources/model/geometry/QuadCollection;Lnet/minecraft/client/renderer/item/ModelRenderProperties;Lorg/joml/Matrix4fc;)V
+
+# The yacc lightning rods are points of interest of the type lightning rod (sprint 20)
+accessible field net/minecraft/world/entity/ai/village/poi/PoiTypes TYPE_BY_STATE Ljava/util/Map;

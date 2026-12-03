@@ -55,7 +55,7 @@ A task is done when
 | 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | ✅ |
 | 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | ✅ |
 | 19 | Hinges | Own skin slot for hinges, styles none, small and large | ✅ |
-| 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | |
+| 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | ✅ |
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | |
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
@@ -351,10 +351,11 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 20.1 | Block: rod 2 × 2 pixels, 12 long, knob 4 × 4 × 4 (decision L1); `facing` in six directions, waterloggable (L2); slots rod and knob (L4). | |
-| 20.2 | Lightning: point of interest of the type lightning rod on all nodes, so that strikes within 128 blocks hit it; redstone signal 15 for 8 ticks when struck (L3). | |
-| 20.3 | Recipe in the stonecutter (L5), names, creative tab, Modrinth text. | |
-| 20.4 | GameTests (strike, signal) and render check. | |
+| 20.1 | Block: rod 2 × 2 pixels, 12 long, knob 4 × 4 × 4 (decision L1); `facing` in six directions, waterloggable (L2); slots rod and knob (L4). | ✅ |
+| 20.2 | Lightning: point of interest of the type lightning rod on all nodes, so that strikes within 128 blocks hit it; redstone signal 15 for 8 ticks when struck (L3). | ✅ |
+| 20.3 | Recipe in the stonecutter (L5), names, creative tab, Modrinth text. | ✅ |
+| 20.4 | GameTests (strike, signal) and render check. | ✅ |
+| 20.5 | The rod states are added to Minecraft's map of points of interest (`PoiTypes.TYPE_BY_STATE`: by name on NeoForge, which runs with Mojang's names, through the access widener on Fabric); a bolt of lightning that joins the level powers the yacc rod it stands on (events `EntityJoinLevelEvent` and `ENTITY_LOAD`, no mixin). | ✅ |
 
 ## Sprint 21: Roofs with anchor
 

@@ -45,6 +45,7 @@ public final class YaccBlocks {
     public static Supplier<DoorHingeBlock> DOOR_HINGE;
     public static Supplier<DoorBlock> DOOR_EXTENSION;
     public static Supplier<FilterBlock> FILTER_BLOCK;
+    public static Supplier<de.joernott.yacc.block.LightningRodBlock> LIGHTNING_ROD;
 
     private YaccBlocks() {}
 
@@ -86,6 +87,8 @@ public final class YaccBlocks {
         DOOR_EXTENSION = copycat("door_extension", p -> new DoorBlock(p));
         // The filter block (sprint 13): its collision and light depend on the block entity, so they are not cached
         FILTER_BLOCK = copycat("filter_block", p -> new FilterBlock(p.dynamicShape()));
+        // The lightning rod (sprint 20)
+        LIGHTNING_ROD = copycat("lightning_rod", de.joernott.yacc.block.LightningRodBlock::new);
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */

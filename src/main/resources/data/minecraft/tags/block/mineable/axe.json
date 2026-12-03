@@ -20,6 +20,7 @@
     "yacc:shingled_wide_top_roof",
     "yacc:door_hinge",
     "yacc:door_extension",
-    "yacc:filter_block"
+    "yacc:filter_block",
+    "yacc:lightning_rod"
   ]
 }

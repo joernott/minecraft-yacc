@@ -76,6 +76,16 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void rodsAreLightningRodsForLightning(GameTestHelper helper) {
+        RodTests.rodsAreLightningRodsForLightning(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightningPowersTheRod(GameTestHelper helper) {
+        RodTests.lightningPowersTheRod(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

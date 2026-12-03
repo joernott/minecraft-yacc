@@ -774,3 +774,18 @@ wait 20
 /tp @s 38.5 -58.5 91.5 0 15
 wait 40
 screenshot hinge-styles
+
+# Sprint 20: lightning rods: empty, pointing up with a copper skin (linked), iron with a gold knob (unlinked),
+# sticking out of a wall to the north and hanging down
+/fill 34 -60 99 42 -56 103 minecraft:air
+/setblock 35 -60 101 yacc:lightning_rod[facing=up]
+/setblock 37 -60 101 yacc:lightning_rod[facing=up]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 39 -60 101 yacc:lightning_rod[facing=up]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},knob:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/fill 41 -60 102 41 -57 102 minecraft:stone_bricks
+/setblock 41 -59 101 yacc:lightning_rod[facing=north]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},knob:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 41 -57 101 minecraft:stone_bricks
+/setblock 41 -58 101 yacc:lightning_rod[facing=down]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
+wait 20
+/tp @s 38.5 -58.8 97.5 0 15
+wait 40
+screenshot lightning-rods

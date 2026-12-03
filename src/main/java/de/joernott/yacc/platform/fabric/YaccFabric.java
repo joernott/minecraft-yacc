@@ -18,6 +18,11 @@ public class YaccFabric implements ModInitializer {
     public void onInitialize() {
         Yacc.init();
         ResourceConditions.register(ConfigCondition.TYPE);
+        // Lightning finds the yacc rods like Minecraft's, and powers them when it strikes (sprint 20)
+        de.joernott.yacc.block.LightningRodBlock.registerPointsOfInterest(
+                java.util.List.of(de.joernott.yacc.content.YaccBlocks.LIGHTNING_ROD.get()));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
+                de.joernott.yacc.block.LightningRodBlock::onEntityJoin);
         de.joernott.yacc.block.CopycatBlock.precomputeShapes(de.joernott.yacc.content.YaccBlocks.copycats());
 
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
