@@ -368,4 +368,9 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
+
+    @Override
+    public String brushKind() {
+        return "roof";
+    }
 }

@@ -184,7 +184,7 @@ The paintbrush is a thick square brush that copies the camouflage of one block t
   - **Off hand:** a block placed with a (not neutral) brush in the off hand is painted like with a left-click; the brush wins over the rule that a block in the off hand becomes the skin.
   - **Fill:** sneaking while left-clicking paints the clicked block and all blocks of the same kind connected to it face to face, at most `brushFloodLimit` blocks. Kinds: roofs, doors, filter blocks, lightning rods, weather vanes (with poles).
   - **Reset:** shift-right-clicking with the brush makes it neutral.
-  - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles in the color of the brush.
+  - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles of the first skin.
   - Recipe: white wool over a yacc alloy over a stick. The brush doesn't stack and doesn't wear out.
 
 ## Filter block

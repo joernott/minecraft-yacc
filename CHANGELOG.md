@@ -2,6 +2,12 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.7.0 (in development)
+
+The paintbrush.
+
+- **Paintbrush**: right-click a yacc block to pick up its camouflage (the skins of all faces with their rotation and texture choice, and the link), left-click another yacc block to paint it, with the skins taken from your inventory and the replaced ones given back. Right-clicking an ordinary block loads it for all faces. Sneaking while left-clicking paints all connected blocks of the same kind (roofs, doors, ...), at most `brushFloodLimit` (256). A clean (white) brush removes the camouflage; shift-right-click cleans the brush. A brush in the off hand paints the blocks you place.
+
 ## 0.6.0
 
 Skins for every face, lightning rods, anchors and weather vanes.

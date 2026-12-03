@@ -27,6 +27,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * test server on the VM, so that the blocks are checked on a dedicated server.
  *
  * <p>Script lines: {@code /<command>} runs a command as the player; {@code wait <ticks>}; {@code benchmark};
+ * {@code sneak-use x y z}, {@code use x y z}, {@code attack x y z} and {@code sneak-attack x y z} click on the top of a
+ * block;
  * {@code screenshot
  * <name>}; {@code quit}. Empty lines and lines starting with {@code #} are ignored. The script ends with quit.
  */
@@ -165,6 +167,32 @@ public final class RenderCheck {
                         new net.minecraft.world.phys.BlockHitResult(
                                 net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
                 sneak(player, false);
+                waitTicks = 10;
+            } else if (line.startsWith("use ") || line.startsWith("attack ") || line.startsWith("sneak-attack ")) {
+                // Right- or left-click on the top of a block with the item in the hand, like a player (sprint 24)
+                String[] parts = line.substring(line.indexOf(' ') + 1).trim().split("\\s+");
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(
+                        Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                var player = minecraft.player;
+                boolean sneaking = line.startsWith("sneak-");
+                if (sneaking) {
+                    sneak(player, true);
+                }
+                if (line.startsWith("use ")) {
+                    minecraft.gameMode.useItemOn(
+                            player,
+                            net.minecraft.world.InteractionHand.MAIN_HAND,
+                            new net.minecraft.world.phys.BlockHitResult(
+                                    net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                                    net.minecraft.core.Direction.UP,
+                                    pos,
+                                    false));
+                } else {
+                    minecraft.gameMode.startDestroyBlock(pos, net.minecraft.core.Direction.UP);
+                }
+                if (sneaking) {
+                    sneak(player, false);
+                }
                 waitTicks = 10;
             } else if (line.equals("close")) {
                 minecraft.player.closeContainer();

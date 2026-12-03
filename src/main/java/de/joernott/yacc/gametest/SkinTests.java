@@ -233,10 +233,10 @@ public final class SkinTests {
     public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {
         //? if <1.21.9 {
         var recipes = java.util.List.of(
-                "granite_alloy", "stone_alloy", "wrench", "copper_nugget", "copper_ingot_from_nuggets");
+                "granite_alloy", "stone_alloy", "wrench", "paintbrush", "copper_nugget", "copper_ingot_from_nuggets");
         //?} else {
         /*// Since 1.21.9 the copper nugget and its recipes are Minecraft's
-        var recipes = java.util.List.of("granite_alloy", "stone_alloy", "wrench");
+        var recipes = java.util.List.of("granite_alloy", "stone_alloy", "wrench", "paintbrush");
         *///?}
         for (String recipe : recipes) {
             helper.assertTrue(

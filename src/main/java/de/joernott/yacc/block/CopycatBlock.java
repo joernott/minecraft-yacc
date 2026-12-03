@@ -355,6 +355,14 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     /** Called after a player placed the block without a skin from the off hand (door extensions copy their door). */
     protected void placedWithoutSkin(Level level, BlockPos pos, Player player) {}
 
+    /**
+     * The kind of block for the paintbrush (sprint 24, decision P6): sneaking while painting fills the connected
+     * blocks of the same kind. Roofs, doors and weather vanes override it; other blocks are a kind of their own.
+     */
+    public String brushKind() {
+        return getClass().getSimpleName();
+    }
+
     /** True if the skins of the block drop when it is broken. */
     public boolean dropsSkins(BlockState state) {
         return true;
