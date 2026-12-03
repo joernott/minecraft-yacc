@@ -71,4 +71,21 @@ class DoorShapesTest {
             }
         }
     }
+
+    /** Sprint 19: no hinges, small knuckles, or large bands of 12 pixels from the hinge edge. */
+    @Test
+    void hingeStyles() {
+        assertEquals(
+                DoorShapes.panel().boxes().size(),
+                DoorShapes.hinge(Edge.LEFT, HingeStyle.NONE).boxes().size());
+        var large = DoorShapes.hinge(Edge.LEFT, HingeStyle.LARGE).boxes();
+        assertEquals(3, large.size());
+        // The hinge edge LEFT is in the east: the bands reach from x = 1 to x = 1/4
+        assertEquals(4.0 / 16, large.get(1).minX(), 1e-9);
+        assertEquals(1.0, large.get(1).maxX(), 1e-9);
+        assertEquals(2.0 / 16, large.get(1).maxY() - large.get(1).minY(), 1e-9);
+        // A drawbridge (hinge at the bottom) has upright bands
+        var bottom = DoorShapes.hinge(Edge.BOTTOM, HingeStyle.LARGE).boxes();
+        assertEquals(12.0 / 16, bottom.get(1).maxY(), 1e-9);
+    }
 }

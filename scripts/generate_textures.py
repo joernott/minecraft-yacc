@@ -195,7 +195,29 @@ def logo():
     return [[small[y // 16][x // 16] for x in range(256)] for y in range(256)]
 
 
+def hinge():
+    """The texture of hinges without a skin of their own (sprint 19): hammered dark iron with a few rivets."""
+    dark = rgb("#2b2c30")
+    iron = rgb("#3e4046")
+    light = rgb("#575a61")
+    rivet = rgb("#8a8e96")
+    rivet_shadow = rgb("#1e1f22")
+    pixels = []
+    for y in range(16):
+        row = []
+        for x in range(16):
+            # A hammered surface: a fixed pattern of lighter and darker dents
+            n = (x * 7 + y * 13 + (x * y) % 5) % 11
+            row.append(light if n == 0 else dark if n in (3, 8) else iron)
+        pixels.append(row)
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12), (7, 7)):
+        pixels[y][x] = rivet
+        pixels[y + 1][x + 1] = rivet_shadow
+    return pixels
+
+
 def main():
+    png(TEXTURES / "block/hinge.png", hinge())
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
     png(

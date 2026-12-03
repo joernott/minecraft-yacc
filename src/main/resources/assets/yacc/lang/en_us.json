@@ -88,5 +88,10 @@
   "yacc.slot.front": "Front",
   "yacc.slot.edge": "Edge",
   "yacc.slot.hinge": "Hinge",
-  "yacc.dialog.link.tooltip": "Link: the first skin covers all faces. Switch it off to give each face its own skin"
+  "yacc.dialog.link.tooltip": "Link: the first skin covers all faces. Switch it off to give each face its own skin",
+  "yacc.dialog.hinge_style": "Hinges: %s",
+  "yacc.dialog.hinge_style.tooltip": "The style of the hinges of the whole door",
+  "yacc.hinge_style.none": "none",
+  "yacc.hinge_style.small": "small",
+  "yacc.hinge_style.large": "large"
 }

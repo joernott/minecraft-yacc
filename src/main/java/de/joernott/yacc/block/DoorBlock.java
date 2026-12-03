@@ -61,12 +61,14 @@ public class DoorBlock extends CopycatBlock {
     public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
     /** Extensions only: the edge where a closed extension in line with a hinge shows its knuckles (task 13.14). */
     public static final EnumProperty<DoorKnucklesState> KNUCKLES = DoorKnucklesState.PROPERTY;
+    /** The style of the hinges, the same on all blocks of a door (sprint 19). */
+    public static final EnumProperty<DoorHingeStyleState> HINGE_STYLE = DoorHingeStyleState.PROPERTY;
 
     private static final List<SkinSlot> SLOTS = List.of(
             new SkinSlot(DoorShapes.FRONT_SLOT, SkinSlot.Kind.DOOR),
             new SkinSlot(DoorShapes.BACK_SLOT, SkinSlot.Kind.DOOR),
             new SkinSlot(DoorShapes.EDGE_SLOT, SkinSlot.Kind.DOOR),
-            new SkinSlot(DoorShapes.HINGE_SLOT, SkinSlot.Kind.NORMAL));
+            new SkinSlot(DoorShapes.HINGE_SLOT, SkinSlot.Kind.HINGE));
 
     public DoorBlock(Properties properties) {
         super(properties);
@@ -77,13 +79,15 @@ public class DoorBlock extends CopycatBlock {
                 .setValue(WING, DoorEdgeState.LEFT)
                 .setValue(PART, DoorPartState.FULL)
                 .setValue(POWERED, false)
-                .setValue(BOTTOM, true));
+                .setValue(BOTTOM, true)
+                // Doors without the property (worlds of 0.5.0) get the small hinges they had
+                .setValue(HINGE_STYLE, DoorHingeStyleState.SMALL));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, OPEN, WING, PART, POWERED, BOTTOM);
+        builder.add(FACING, OPEN, WING, PART, POWERED, BOTTOM, HINGE_STYLE);
         if (!isHinge()) {
             builder.add(KNUCKLES);
         }
@@ -128,7 +132,7 @@ public class DoorBlock extends CopycatBlock {
             if (hinge == null && state.hasProperty(KNUCKLES)) {
                 hinge = state.getValue(KNUCKLES).edge();
             }
-            shape = hinge == null ? DoorShapes.panel() : DoorShapes.hinge(hinge);
+            shape = hinge == null ? DoorShapes.panel() : DoorShapes.hinge(hinge, state.getValue(HINGE_STYLE).style());
         }
         return shape.facing(Side.values()[state.getValue(FACING).ordinal()]);
     }
@@ -348,6 +352,50 @@ public class DoorBlock extends CopycatBlock {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         super.tick(state, level, pos, random);
         DoorMotion.updatePower(level, pos);
+    }
+
+    /** A door block that joins a door takes the hinge style of that door (sprint 19). */
+    @Override
+    public void setPlacedBy(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer,
+            net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) {
+            return;
+        }
+        DoorWorld.Door door = DoorWorld.find(level, pos);
+        if (door == null) {
+            return;
+        }
+        for (BlockPos other : door.positions().values()) {
+            BlockState neighbour = level.getBlockState(other);
+            if (!other.equals(pos) && neighbour.getBlock() instanceof DoorBlock) {
+                BlockState current = level.getBlockState(pos);
+                if (current.getBlock() instanceof DoorBlock
+                        && current.getValue(HINGE_STYLE) != neighbour.getValue(HINGE_STYLE)) {
+                    level.setBlock(pos, current.setValue(HINGE_STYLE, neighbour.getValue(HINGE_STYLE)), Block.UPDATE_CLIENTS);
+                }
+                return;
+            }
+        }
+    }
+
+    /** Sets the hinge style of the whole door of the block (sprint 19, decision H3); false if it is no closed door. */
+    public static boolean setHingeStyle(Level level, BlockPos pos, DoorHingeStyleState style) {
+        DoorWorld.Door door = DoorWorld.find(level, pos);
+        if (door == null) {
+            return false;
+        }
+        for (BlockPos other : door.positions().values()) {
+            BlockState state = level.getBlockState(other);
+            if (state.getBlock() instanceof DoorBlock && state.getValue(HINGE_STYLE) != style) {
+                level.setBlock(other, state.setValue(HINGE_STYLE, style), Block.UPDATE_CLIENTS);
+            }
+        }
+        return true;
     }
 
     /**

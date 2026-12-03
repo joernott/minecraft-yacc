@@ -88,5 +88,10 @@
   "yacc.slot.front": "Vorderseite",
   "yacc.slot.edge": "Kante",
   "yacc.slot.hinge": "Scharnier",
-  "yacc.dialog.link.tooltip": "Verknüpfung: Die erste Hülle bedeckt alle Seiten. Ausschalten, um jeder Seite eine eigene Hülle zu geben"
+  "yacc.dialog.link.tooltip": "Verknüpfung: Die erste Hülle bedeckt alle Seiten. Ausschalten, um jeder Seite eine eigene Hülle zu geben",
+  "yacc.dialog.hinge_style": "Scharniere: %s",
+  "yacc.dialog.hinge_style.tooltip": "Die Art der Scharniere der ganzen Tür",
+  "yacc.hinge_style.none": "keine",
+  "yacc.hinge_style.small": "klein",
+  "yacc.hinge_style.large": "groß"
 }

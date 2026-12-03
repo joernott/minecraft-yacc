@@ -70,6 +70,11 @@ public final class CopycatQuads {
     private record Key(BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
 
     private final TextureAtlasSprite wireframe;
+    /** True if the hinge texture can be taken from the block atlas (not while item models are baked). */
+    private final boolean atlasReady;
+    /** The texture of hinges without a skin (sprint 19), taken from the atlas when it is first needed. */
+    @Nullable
+    private TextureAtlasSprite hinge;
 
     /**
      * Built quads per block state, skins, side and layer. Chunks are rebuilt often, and the same roof with the same
@@ -84,7 +89,41 @@ public final class CopycatQuads {
 
     /** @param wireframe the texture of empty slots, the particle texture of the block's model */
     public CopycatQuads(TextureAtlasSprite wireframe) {
+        this(wireframe, true);
+    }
+
+    /**
+     * @param atlasReady false while models are baked during a resource reload: the block atlas still has its old
+     *     sprites then, so empty hinges show the wireframe (the item models since 1.21.11)
+     */
+    public CopycatQuads(TextureAtlasSprite wireframe, boolean atlasReady) {
         this.wireframe = wireframe;
+        this.atlasReady = atlasReady;
+    }
+
+    /** The texture of empty slots: the dark iron of hinges (sprint 19), else the wireframe. */
+    private TextureAtlasSprite emptySprite(String slot) {
+        if (!atlasReady || !slot.equals(de.joernott.yacc.core.door.DoorShapes.HINGE_SLOT)) {
+            return wireframe;
+        }
+        if (hinge == null) {
+            hinge = blockSprite(de.joernott.yacc.Yacc.id("block/hinge"));
+        }
+        return hinge;
+    }
+
+    /** A sprite of the block atlas. */
+    private static TextureAtlasSprite blockSprite(net.minecraft.resources.ResourceLocation id) {
+        //? if >=1.21.11 {
+        /*return Minecraft.getInstance()
+                .getAtlasManager()
+                .getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS)
+                .getSprite(id);
+        *///?} else {
+        return Minecraft.getInstance()
+                .getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
+                .apply(id);
+        //?}
     }
 
     /**
@@ -178,7 +217,8 @@ public final class CopycatQuads {
                 boolean alternate = skin.alternate() && !skin.isDoor();
                 textured.add(TexturedFace.of(face, skin.rotation(), alternate));
             }
-            if (skinState == null) {
+            boolean wireframeFace = skinState == null && emptySprite(slot) == wireframe;
+            if (wireframeFace) {
                 // The wireframe of an empty slot is seen through: its faces are drawn from both sides
                 List<Vec3> corners = new ArrayList<>(face.positions());
                 Collections.reverse(corners);
@@ -194,6 +234,7 @@ public final class CopycatQuads {
                 }
                 quads.add(bake(
                         texturedFace,
+                        emptySprite(slot),
                         skinState,
                         Layer.of(skinState, rand),
                         index,
@@ -232,13 +273,14 @@ public final class CopycatQuads {
 
     private BakedQuad bake(
             TexturedFace textured,
+            TextureAtlasSprite empty,
             @Nullable BlockState skin,
             Layer layer,
             int slotIndex,
             RandomSource rand,
             int brightness,
             boolean ambientOcclusion) {
-        TextureAtlasSprite sprite = wireframe;
+        TextureAtlasSprite sprite = empty;
         int tint = -1;
         if (skin != null) {
             BakedQuad source = sourceQuad(skin, Direction.values()[textured.textureSide().ordinal()], rand);

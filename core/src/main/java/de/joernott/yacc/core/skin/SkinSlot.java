@@ -26,6 +26,13 @@ public record SkinSlot(String id, Kind kind) {
         /** Like {@link #NORMAL}, and glass panes (the window of the window roof). */
         GLASS,
         /** Like {@link #NORMAL}, and doors, trapdoors, panes and bars (door blocks, sprint 12). */
-        DOOR
+        DOOR,
+        /** Like {@link #NORMAL}; the hinges of doors keep their own skin while the block is linked (sprint 19). */
+        HINGE;
+
+        /** True for slots that keep their own skin while the block is linked: glass and hinges. */
+        public boolean independent() {
+            return this == GLASS || this == HINGE;
+        }
     }
 }

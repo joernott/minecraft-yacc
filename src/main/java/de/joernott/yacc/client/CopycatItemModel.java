@@ -48,7 +48,7 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
             return context.missingItemModel();
         }
         var quads = new net.minecraft.client.resources.model.geometry.QuadCollection.Builder();
-        new CopycatQuads(properties.particleMaterial().sprite()).allQuads(copycat.itemState()).forEach(quads::addUnculledFace);
+        new CopycatQuads(properties.particleMaterial().sprite(), false).allQuads(copycat.itemState()).forEach(quads::addUnculledFace);
         return new net.minecraft.client.renderer.item.CuboidItemModelWrapper(
                 List.of(), quads.build(), properties, transformation);
     }
@@ -63,7 +63,7 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
             return context.missingItemModel();
         }
         List<net.minecraft.client.renderer.block.model.BakedQuad> quads =
-                new CopycatQuads(properties.particleIcon()).allQuads(copycat.itemState());
+                new CopycatQuads(properties.particleIcon(), false).allQuads(copycat.itemState());
         return new net.minecraft.client.renderer.item.BlockModelWrapper(
                 List.of(), quads, properties, stack -> Sheets.cutoutBlockSheet());
     }
