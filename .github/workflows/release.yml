@@ -60,6 +60,8 @@ jobs:
     needs: version
     runs-on: ubuntu-latest
     strategy:
+      # A failure of one node (e.g. a download that the server refused) doesn't cancel the others (task 16.4)
+      fail-fast: false
       matrix:
         # One entry per Stonecutter node (see settings.gradle.kts)
         include:
