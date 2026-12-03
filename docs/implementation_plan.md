@@ -409,7 +409,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 24.1 | Concept: the questions in `concept_review_0.7.md`, the paintbrush in `concept.md`. | ✅ |
-| 24.2 | `core`: the brush content (skins per slot with rotation and alternate texture, link) and the rules to apply it to other slots (B2), unit tests. | |
+| 24.2 | `core`: the brush content (skins per slot with rotation and alternate texture, link) and the rules to apply it to other slots (B2), unit tests. | ✅ |
 | 24.3 | The item: data component (1.21.1+) with the brush content, item model with tinted bristles (average color of the first skin), tooltip, recipe (I1). | |
 | 24.4 | Right-click: pick up from a yacc block, eyedropper on other blocks (B5); shift-right-click resets (I2). | |
 | 24.5 | Left-click: paint a yacc block without breaking it, items from the inventory, replaced skins back (P1–P4); the neutral brush removes the skins. | |

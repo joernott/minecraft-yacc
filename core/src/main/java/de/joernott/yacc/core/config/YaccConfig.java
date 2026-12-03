@@ -60,6 +60,13 @@ public final class YaccConfig {
     public static final IntSetting MAX_DOOR_SIZE =
             new IntSetting("maxDoorSize", 16, 1, 64, "Maximum width and height of a door in blocks (1 to 64).");
 
+    public static final IntSetting BRUSH_FLOOD_LIMIT = new IntSetting(
+            "brushFloodLimit",
+            256,
+            1,
+            4096,
+            "Maximum number of blocks the paintbrush paints with one sneaking left-click (1 to 4096).");
+
     /** All settings in the order they are written to the file. */
     public static final List<Setting<?>> SETTINGS = List.of(
             SKIN_WHITELIST,
@@ -69,7 +76,8 @@ public final class YaccConfig {
             ENABLE_WRENCH,
             ENABLE_GRANITE_ALLOY,
             ENABLE_STONE_ALLOY,
-            MAX_DOOR_SIZE);
+            MAX_DOOR_SIZE,
+            BRUSH_FLOOD_LIMIT);
 
     private final Map<Setting<?>, Object> values = new LinkedHashMap<>();
     private final List<String> problems = new ArrayList<>();
