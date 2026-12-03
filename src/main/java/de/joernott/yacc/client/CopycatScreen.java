@@ -30,6 +30,8 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
     private ToggleButton linkButton;
     /** The hinge style of doors (sprint 19), null for other blocks. */
     private Button hingeButton;
+    /** The anchor of roofs (sprint 21), null for other blocks. */
+    private Button anchorButton;
     /** The filter settings, next to the skin slot of filter blocks (task 13.10). */
     private final FilterPanel filterPanel;
 
@@ -68,6 +70,13 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                 linked != null && linked.linked(), b -> click(CopycatMenu.BUTTON_LINK)));
         linkButton.setTooltip(Tooltip.create(Component.translatable("yacc.dialog.link.tooltip")));
         hingeButton = null;
+        anchorButton = null;
+        if (linked != null && CopycatMenu.hasAnchor(linked.getBlockState())) {
+            anchorButton = addRenderableWidget(Button.builder(Component.empty(), b -> click(CopycatMenu.BUTTON_ANCHOR))
+                    .bounds(leftPos + 176 - 82, topPos + 20, 76, 14)
+                    .tooltip(Tooltip.create(Component.translatable("yacc.dialog.anchor.tooltip")))
+                    .build());
+        }
         if (linked != null && linked.getBlockState().getBlock() instanceof de.joernott.yacc.block.DoorBlock) {
             hingeButton = addRenderableWidget(Button.builder(
                             Component.empty(), b -> click(CopycatMenu.BUTTON_HINGE_STYLE))
@@ -182,6 +191,11 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                             + state.getValue(HorizontalDirectionalBlock.FACING).getSerializedName())));
         }
         linkButton.setOn(entity.linked());
+        if (anchorButton != null && state.hasProperty(de.joernott.yacc.block.RoofBlock.ANCHOR)) {
+            anchorButton.setMessage(Component.translatable(state.getValue(de.joernott.yacc.block.RoofBlock.ANCHOR)
+                    ? "yacc.dialog.anchor.on"
+                    : "yacc.dialog.anchor.off"));
+        }
         if (hingeButton != null && state.hasProperty(de.joernott.yacc.block.DoorBlock.HINGE_STYLE)) {
             hingeButton.setMessage(Component.translatable(
                     "yacc.dialog.hinge_style",

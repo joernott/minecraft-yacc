@@ -90,7 +90,8 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
                 .any()
                 .setValue(HALF, Half.BOTTOM)
                 .setValue(WATERLOGGED, false)
-                .setValue(RAISED, false);
+                .setValue(RAISED, false)
+                .setValue(RoofBlock.ANCHOR, false);
         for (BooleanProperty slope : SLOPES.values()) {
             state = state.setValue(slope, false);
         }
@@ -103,7 +104,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(HALF, WATERLOGGED, RAISED);
+        builder.add(HALF, WATERLOGGED, RAISED, RoofBlock.ANCHOR);
         SLOPES.values().forEach(builder::add);
         LOW_CORNERS.values().forEach(builder::add);
     }
@@ -152,7 +153,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
             }
         });
         double base = state.getValue(RAISED) ? raisedBase : 0;
-        Shape shape = TopRoofShapes.shape(slopes, low, pitch, base, shingled);
+        Shape shape = TopRoofShapes.shape(slopes, low, pitch, base, shingled, state.getValue(RoofBlock.ANCHOR));
         return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
     }
 

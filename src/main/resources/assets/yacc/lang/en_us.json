@@ -94,5 +94,9 @@
   "yacc.hinge_style.none": "none",
   "yacc.hinge_style.small": "small",
   "yacc.hinge_style.large": "large",
-  "block.yacc.lightning_rod": "Lightning Rod"
+  "block.yacc.lightning_rod": "Lightning Rod",
+  "yacc.slot.anchor": "Anchor",
+  "yacc.dialog.anchor.on": "Anchor: on",
+  "yacc.dialog.anchor.off": "Anchor: off",
+  "yacc.dialog.anchor.tooltip": "A square anchor in the middle, for a lightning rod on top or a lamp below"
 }

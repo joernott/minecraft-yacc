@@ -67,13 +67,23 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
                 .setValue(HALF, Half.BOTTOM)
                 .setValue(SHAPE, RoofCornerState.STRAIGHT)
                 .setValue(PARTNER, RoofProfileState.of(profile))
-                .setValue(WATERLOGGED, false));
+                .setValue(WATERLOGGED, false)
+                .setValue(ANCHOR, false));
+    }
+
+    /** The anchor in the middle of the block (sprint 21), set in the dialog. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ANCHOR =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("anchor");
+
+    /** True if the block can have an anchor (all roofs except the window roof, whose glass is in the middle). */
+    public boolean supportsAnchor() {
+        return true;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, HALF, SHAPE, PARTNER, WATERLOGGED);
+        builder.add(FACING, HALF, SHAPE, PARTNER, WATERLOGGED, ANCHOR);
     }
 
     /** The profile of the roof along its slope. */
@@ -104,16 +114,16 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     protected Shape computeShape(BlockState state) {
         RoofProfile partner = state.getValue(PARTNER).profile();
         RoofCorner corner = state.getValue(SHAPE).corner();
-        if (shingled) {
-            return RoofShapes.shape(
-                    RoofShapes.shingledShape(profile, partner, corner),
-                    Side.values()[state.getValue(FACING).ordinal()],
-                    state.getValue(HALF) == Half.TOP);
-        }
+        var surface = RoofShapes.corner(profile, partner, corner);
+        Shape local = shingled
+                ? RoofShapes.shingledShape(profile, partner, corner)
+                : surface.shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
         return RoofShapes.shape(
-                RoofShapes.corner(profile, partner, corner),
+                local,
+                surface,
                 Side.values()[state.getValue(FACING).ordinal()],
-                state.getValue(HALF) == Half.TOP);
+                state.getValue(HALF) == Half.TOP,
+                state.getValue(ANCHOR));
     }
 
     @Override

@@ -101,6 +101,18 @@ public final class TopRoofShapes {
      * other. Ridges along x overlap towards the east, ridges along z towards the south.
      */
     public static Shape shape(Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled) {
+        return shape(slopes, low, pitch, base, shingled, false);
+    }
+
+    /** The top roof with the anchor in its middle if {@code anchor} (sprint 21); it ends in the square of the anchor. */
+    public static Shape shape(
+            Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled, boolean anchor) {
+        Shape plain = shapeWithoutAnchor(slopes, low, pitch, base, shingled);
+        return anchor ? Anchor.add(plain, cap(slopes, low, pitch, base, false)) : plain;
+    }
+
+    private static Shape shapeWithoutAnchor(
+            Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled) {
         Shape shape =
                 RoofShapes.sides(cap(slopes, low, pitch, base, shingled).shape(RoofShapes.BOTTOM, RoofShapes.SIDE));
         if (!shingled) {

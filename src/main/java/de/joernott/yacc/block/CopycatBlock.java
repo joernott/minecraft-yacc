@@ -110,7 +110,25 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
 
     /** The shape of a block state (cached). */
     public final Shape shape(BlockState state) {
-        return shapes.computeIfAbsent(state, this::computeShape);
+        return shapes.computeIfAbsent(shapeKey(state), this::computeShape);
+    }
+
+    /**
+     * The state that stands for all states of the same shape (sprint 21): {@link #CLEAR}, {@code waterlogged} and
+     * {@code powered} don't change the shape, so the shapes are computed and cached once for them.
+     */
+    protected BlockState shapeKey(BlockState state) {
+        BlockState key = state;
+        if (key.hasProperty(CLEAR)) {
+            key = key.setValue(CLEAR, false);
+        }
+        if (key.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+            key = key.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false);
+        }
+        if (key.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+            key = key.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false);
+        }
+        return key;
     }
 
     /**
@@ -159,7 +177,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     private VoxelShape voxelShape(BlockState state) {
-        return voxelShapes.computeIfAbsent(state, s -> toVoxelShape(shape(s).boxes()));
+        return voxelShapes.computeIfAbsent(shapeKey(state), s -> toVoxelShape(shape(s).boxes()));
     }
 
     private static VoxelShape toVoxelShape(List<Box> boxes) {
@@ -183,15 +201,28 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     public static void precomputeShapes(List<CopycatBlock> blocks) {
         Thread thread = new Thread(() -> {
             long start = System.nanoTime();
-            int states = 0;
-            for (CopycatBlock block : blocks) {
-                for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                    block.voxelShape(state);
-                    states++;
-                }
+            // All cores but one (sprint 21: the anchors doubled the states of the roofs to about 90,000)
+            int cores = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
+            java.util.concurrent.ForkJoinPool pool = new java.util.concurrent.ForkJoinPool(cores);
+            List<BlockState> states = blocks.stream()
+                    .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
+                    .toList();
+            try {
+                pool.submit(() -> states.parallelStream()
+                                .forEach(state -> ((CopycatBlock) state.getBlock()).voxelShape(state)))
+                        .get();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (java.util.concurrent.ExecutionException e) {
+                de.joernott.yacc.Yacc.LOGGER.warn("Shapes could not be computed in advance", e.getCause());
+            } finally {
+                pool.shutdown();
             }
             de.joernott.yacc.Yacc.LOGGER.info(
-                    "Shapes of {} block states computed in {} ms", states, (System.nanoTime() - start) / 1_000_000);
+                    "Shapes of {} block states computed in {} ms on {} threads",
+                    states.size(),
+                    (System.nanoTime() - start) / 1_000_000,
+                    cores);
         }, "yacc shapes");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY);

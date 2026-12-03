@@ -789,3 +789,29 @@ wait 20
 /tp @s 38.5 -58.8 97.5 0 15
 wait 40
 screenshot lightning-rods
+
+# Sprint 21: anchors on a 45° roof, an outer corner, steep and wide roofs and a shingled roof with a lightning rod on
+# its anchor; a lantern hangs from the anchor of an upside-down roof
+/fill 34 -60 105 46 -55 109 minecraft:air
+/setblock 35 -60 107 yacc:roof[facing=north,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 37 -60 107 yacc:roof[facing=north,shape=outer_left,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 39 -60 107 yacc:steep_roof_lower[facing=north,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 41 -60 107 yacc:wide_roof_upper[facing=north,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 43 -60 107 yacc:shingled_roof[facing=north,anchor=true]{skins:{slope:{item:{id:"minecraft:deepslate_tiles",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 43 -59 107 yacc:lightning_rod[facing=up]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/fill 45 -60 108 45 -58 108 minecraft:stone_bricks
+/setblock 45 -58 107 yacc:roof[facing=north,half=top,anchor=true]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 45 -59 107 minecraft:lantern[hanging=true]
+wait 20
+/tp @s 40.5 -58.3 103.5 0 20
+wait 40
+screenshot anchors
+/tp @s 40.5 -58.3 110.5 180 20
+wait 40
+screenshot anchors-front
+/tp @s 35.5 -59 109.5 180 30
+wait 20
+sneak-use 35 -60 107
+wait 10
+screenshot anchor-dialog
+close

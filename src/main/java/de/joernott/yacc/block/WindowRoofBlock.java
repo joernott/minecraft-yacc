@@ -29,6 +29,12 @@ public class WindowRoofBlock extends RoofBlock {
         return false;
     }
 
+    /** The glass is in the middle of the block: no anchor (sprint 21). */
+    @Override
+    public boolean supportsAnchor() {
+        return false;
+    }
+
     @Override
     protected Shape computeShape(BlockState state) {
         return RoofShapes.shape(
