@@ -59,6 +59,9 @@ A task is done when
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | ✅ |
 | 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | ✅ |
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
+| 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | |
+| 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | |
+| 26 | Release 0.7.0 | The paintbrush on all ten nodes, released | |
 
 ## Sprint 0: Concept and plan
 
@@ -398,6 +401,39 @@ A task is done when
 | 23.3.5 | Weather vane pole: the bare rod over the full block height, for vanes several blocks high. | ✅ |
 | 23.3.6 | Dialog: the buttons below the line with the block name. | ✅ |
 | 23.3.7 | Steep roofs: the first ridge tile of a block and the hips of the top roof start at the bare crease, so that they cover the end of the ridge below without a gap. | ✅ |
+
+## Sprint 24: Paintbrush
+
+**Goal:** the paintbrush with yacc blocks ([concept review 0.7](concept_review_0.7.md)).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 24.1 | Concept: the questions in `concept_review_0.7.md`, the paintbrush in `concept.md`. | ✅ |
+| 24.2 | `core`: the brush content (skins per slot with rotation and alternate texture, link) and the rules to apply it to other slots (B2), unit tests. | |
+| 24.3 | The item: data component (1.21.1+) with the brush content, item model with tinted bristles (average color of the first skin), tooltip, recipe (I1). | |
+| 24.4 | Right-click: pick up from a yacc block, eyedropper on other blocks (B5); shift-right-click resets (I2). | |
+| 24.5 | Left-click: paint a yacc block without breaking it, items from the inventory, replaced skins back (P1–P4); the neutral brush removes the skins. | |
+| 24.6 | Brush in the off hand when placing (P5); sneak + left-click paints the connected blocks of the same kind (P6, setting `brushFloodLimit`); sound and particles (P7). | |
+| 24.7 | GameTests, render check, docs; tests on all nodes. | |
+
+## Sprint 25: Create copycats
+
+**Goal:** the paintbrush picks up from and paints the copycats of Create and Copycats+ (C1–C3).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 25.1 | Create as an optional dependency on the nodes where it exists; the compatibility code loads only with Create. | |
+| 25.2 | Pick up the material of a Create copycat; paint it with the first skin of the brush, the item from the inventory. | |
+| 25.3 | Tests with Create in the dev environment; docs. | |
+
+## Sprint 26: Release 0.7.0
+
+**Goal:** version 0.7.0 for all ten nodes.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 26.1 | Version, changelog, README, Modrinth text, screenshots. | |
+| 26.2 | Tests on all nodes, release; Jörn pushes the tag `v0.7.0`. | |
 
 ## Risks
 
