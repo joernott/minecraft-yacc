@@ -2,7 +2,7 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
-## 0.7.0 (in development)
+## 0.7.0
 
 The paintbrush.
 
