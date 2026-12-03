@@ -70,8 +70,8 @@ public class YaccGameTests {
         SkinTests.skinsAreSaved(helper);
     }
 
-    // The light engine works asynchronously; Fabric gives tests only 20 ticks by default
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    // The light engine works on its own thread; the test waits up to 10 seconds (task 16.3)
+    @GameTest(template = EMPTY, timeoutTicks = 2400)
     public void glowingSkinsEmitLight(GameTestHelper helper) {
         SkinTests.glowingSkinsEmitLight(helper);
     }
@@ -150,8 +150,8 @@ public class YaccGameTests {
         RoofTests.windowRoofHasAGlassSkin(helper);
     }
 
-    // The light engine works asynchronously; Fabric gives tests only 20 ticks by default
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    // The light engine works on its own thread; the test waits up to 10 seconds (task 16.3)
+    @GameTest(template = EMPTY, timeoutTicks = 2400)
     public void aGlowingUndersideLightsTheSpaceBelow(GameTestHelper helper) {
         RoofTests.aGlowingUndersideLightsTheSpaceBelow(helper);
     }

@@ -307,7 +307,7 @@ A task is done when
 |---|---|:---:|
 | 16.1 | Review of the features: [concept_review_0.6.md](concept_review_0.6.md), questions with proposals; the answers in the [Decisions](#decisions) and the concept. | ✅ |
 | 16.2 | Plan of the sprints 16–23. | ✅ |
-| 16.3 | The light tests failed now and then on NeoForge 26.1.2 (no light at all in fresh test chunks): find the cause and make them reliable. | |
+| 16.3 | The light tests failed now and then on NeoForge 26.1.2: the GameTest server runs its ticks as fast as it can (100 ticks in 1.5 seconds in CI), and the light engine on its own thread hadn't finished. The light tests wait up to 10 seconds of real time (`TestCompat.succeedWithinSeconds`, like c0de's `awaitSeconds`). | ✅ |
 | 16.4 | The release workflow cancelled all nodes when one failed (Maven Central answered "too many requests"): `fail-fast: false` like the build workflow. | ✅ |
 
 ## Sprint 17: Skins per face
