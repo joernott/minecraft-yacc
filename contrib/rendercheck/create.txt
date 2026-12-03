@@ -1,0 +1,25 @@
+# Sprint 25: the paintbrush with Create's copycats (NeoForge 1.21.1 with Create):
+# ./gradlew :1.21.1-neoforge:runRenderCheck -Pcreate -PrenderCheck=contrib/rendercheck/create.txt
+# The brush picks up a brick roof and paints a copycat step (attack); sneaking fills the row of copycat steps and
+# panels on the right; then it picks up the copycat step's bricks and paints a bare yacc roof
+/fill 49 -60 123 58 -56 128 minecraft:air
+/setblock 50 -60 125 yacc:roof[facing=north]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 52 -60 125 create:copycat_step
+/setblock 54 -60 125 create:copycat_step
+/setblock 55 -60 125 create:copycat_panel[facing=north]
+/setblock 56 -60 125 create:copycat_step
+/setblock 58 -60 125 yacc:roof[facing=north]
+/item replace entity @s weapon.mainhand with yacc:paintbrush
+/tp @s 53 -58 123 0 35
+wait 20
+use 50 -60 125
+attack 52 -60 125
+sneak-attack 54 -60 125
+/item replace entity @s weapon.mainhand with yacc:paintbrush
+use 52 -60 125
+/tp @s 55 -58 123 0 35
+wait 10
+attack 58 -60 125
+/tp @s 54 -58.5 120 0 30
+wait 40
+screenshot create-copycats

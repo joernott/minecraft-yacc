@@ -140,6 +140,8 @@ public final class Paintbrush {
         Brush<Skin> brush;
         if (level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
             brush = Brush.pickUp(entity.slots(), entity::shown, entity.linked(), Skin::isEmpty);
+        } else if (CreateCopycats.is(level, pos)) {
+            brush = CreateCopycats.pickUp(level, pos);
         } else {
             ItemStack item = eyedropper(level.getBlockState(pos));
             if (item.isEmpty()) {
@@ -226,7 +228,7 @@ public final class Paintbrush {
      */
     public static List<ItemStack> paint(Level level, BlockPos pos, Player player, Brush<Skin> brush) {
         if (!(level.getBlockEntity(pos) instanceof CopycatBlockEntity entity)) {
-            return List.of();
+            return CreateCopycats.paint(level, pos, player, brush);
         }
         List<SkinSlot> slots = entity.slots();
         Map<String, Skin> wanted = brush.paint(
@@ -320,7 +322,7 @@ public final class Paintbrush {
     }
 
     /** The brushing sound and particles of the first skin (P7). */
-    private static void effects(Level level, BlockPos pos, Brush<Skin> brush) {
+    static void effects(Level level, BlockPos pos, Brush<Skin> brush) {
         level.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.BLOCKS, 0.8f, 1.0f);
         if (level instanceof ServerLevel server) {
             BlockState state = brush.first().map(Skin::blockState).orElse(null);
@@ -345,10 +347,10 @@ public final class Paintbrush {
      * {@code brushFloodLimit}, nearest first.
      */
     public static List<BlockPos> connected(Level level, BlockPos start) {
-        if (!(level.getBlockState(start).getBlock() instanceof CopycatBlock first)) {
+        String kind = kind(level, start);
+        if (kind == null) {
             return List.of();
         }
-        String kind = first.brushKind();
         int limit = Yacc.config().get(YaccConfig.BRUSH_FLOOD_LIMIT);
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -362,12 +364,19 @@ public final class Paintbrush {
                 BlockPos next = pos.relative(direction);
                 if (seen.add(next)
                         && level.isLoaded(next)
-                        && level.getBlockState(next).getBlock() instanceof CopycatBlock block
-                        && block.brushKind().equals(kind)) {
+                        && kind.equals(kind(level, next))) {
                     queue.add(next);
                 }
             }
         }
         return found;
+    }
+
+    /** The kind of a copycat for filling (P6): the kind of a yacc block, Create's copycats, or null for others. */
+    private static String kind(Level level, BlockPos pos) {
+        if (level.getBlockState(pos).getBlock() instanceof CopycatBlock block) {
+            return block.brushKind();
+        }
+        return CreateCopycats.is(level, pos) ? CreateCopycats.KIND : null;
     }
 }

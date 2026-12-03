@@ -7,6 +7,7 @@ All notable changes of the yacc mod. The section of a version is also its change
 The paintbrush.
 
 - **Paintbrush**: right-click a yacc block to pick up its camouflage (the skins of all faces with their rotation and texture choice, and the link), left-click another yacc block to paint it, with the skins taken from your inventory and the replaced ones given back. Right-clicking an ordinary block loads it for all faces. Sneaking while left-clicking paints all connected blocks of the same kind (roofs, doors, ...), at most `brushFloodLimit` (256). A clean (white) brush removes the camouflage; shift-right-click cleans the brush. A brush in the off hand paints the blocks you place.
+- **Create**: on NeoForge 1.21.1 the paintbrush also picks up and paints the copycats of Create (and of mods built on them, like Copycats+). Create stays optional.
 
 ## 0.6.0
 

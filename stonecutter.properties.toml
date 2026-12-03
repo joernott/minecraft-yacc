@@ -34,6 +34,9 @@ deps.fabric_api = "0.116.17+1.21.1"
 # Compatibility range in neoforge.mods.toml
 mod.mc_compat = "[1.21.1, 1.21.2)"
 deps.neo_loader = "21.1.264"
+# Create 6.0.10 from the Modrinth Maven (version ID), only in the development runs with -Pcreate (sprint 25); yacc
+# doesn't depend on it. Create exists for NeoForge 1.21.1 only.
+deps.create = "UjX6dr61"
 
 ["1.21.11"]
 mod.mc_releases = "1.21.11"

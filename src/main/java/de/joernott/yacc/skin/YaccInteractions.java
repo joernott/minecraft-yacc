@@ -56,10 +56,11 @@ public final class YaccInteractions {
      * with an empty main hand (rotates a texture) or with the paintbrush (paints, sprint 24).
      */
     public static boolean handlesLeftClick(Player player, Level level, BlockPos pos) {
-        if (!(level.getBlockState(pos).getBlock() instanceof CopycatBlock)) {
-            return false;
-        }
         ItemStack stack = player.getMainHandItem();
+        if (!(level.getBlockState(pos).getBlock() instanceof CopycatBlock)) {
+            // The paintbrush also paints the copycats of Create (sprint 25)
+            return Paintbrush.is(stack) && CreateCopycats.is(level, pos);
+        }
         return Paintbrush.is(stack) || (player.isShiftKeyDown() && stack.isEmpty());
     }
 
