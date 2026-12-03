@@ -3,7 +3,7 @@
 mod.id = "yacc"
 mod.name = "yacc"
 mod.group = "de.joernott.yacc"
-mod.version = "0.5.0"
+mod.version = "0.6.0"
 mod.description = "Yet another copycat: skinnable roofs, scalable doors and filter blocks."
 mod.authors = "Jörn Ott"
 mod.license = "BSD-3-Clause"
