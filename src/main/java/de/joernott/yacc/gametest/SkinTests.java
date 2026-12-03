@@ -223,9 +223,11 @@ public final class SkinTests {
         CopycatBlockEntity cube = placeCube(helper);
         cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.GLOWSTONE)));
         BlockPos above = helper.absolutePos(CUBE.above());
-        helper.succeedWhen(() -> helper.assertTrue(
-                helper.getLevel().getBrightness(LightLayer.BLOCK, above) == 14,
-                "Block light above the cube: " + helper.getLevel().getBrightness(LightLayer.BLOCK, above)));
+        TestCompat.succeedWithinSeconds(
+                helper,
+                10,
+                () -> helper.getLevel().getBrightness(LightLayer.BLOCK, above) == 14,
+                () -> "Block light above the cube: " + helper.getLevel().getBrightness(LightLayer.BLOCK, above));
     }
 
     public static void alloyAndWrenchRecipesExist(GameTestHelper helper) {

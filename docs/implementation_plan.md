@@ -51,6 +51,14 @@ A task is done when
 | 13 | Filter block, release 0.3.0 | Block that lets selected entities through or stops them, with redstone inversion; the first version on Modrinth and CurseForge | ✅ |
 | 14 | Fabric | All blocks on Fabric 1.21.1 | ✅ |
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | ✅ |
+| 16 | Concept and plan for 0.6.0 | Reviewed features of 0.6.0, answered questions, plan; follow-ups of 0.5.0 | |
+| 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | |
+| 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | |
+| 19 | Hinges | Own skin slot for hinges, styles none, small and large | |
+| 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | |
+| 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | |
+| 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | |
+| 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
 ## Sprint 0: Concept and plan
 
@@ -291,6 +299,93 @@ A task is done when
 | 15.3.3 | NeoForge 26.2 deprecated `logoFile` in `neoforge.mods.toml`; the square icon is an `iconFile` there. The warning screen stopped the render check. | ✅ |
 | 15.4 | Release 0.5.0 for all nodes: version, changelog, README, Modrinth text; Jörn pushes the tag `v0.5.0`. | ✅ |
 
+## Sprint 16: Concept and plan for 0.6.0
+
+**Goal:** the features of 0.6.0 (prompt of 2026-12-03) are reviewed, the questions answered and the sprints planned; the follow-ups of 0.5.0 are done.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 16.1 | Review of the features: [concept_review_0.6.md](concept_review_0.6.md), questions with proposals; the answers in the [Decisions](#decisions) and the concept. | ✅ |
+| 16.2 | Plan of the sprints 16–23. | ✅ |
+| 16.3 | The light tests failed now and then on NeoForge 26.1.2: the GameTest server runs its ticks as fast as it can (100 ticks in 1.5 seconds in CI), and the light engine on its own thread hadn't finished. The light tests wait up to 10 seconds of real time (`TestCompat.succeedWithinSeconds`, like c0de's `awaitSeconds`). | ✅ |
+| 16.4 | The release workflow cancelled all nodes when one failed (Maven Central answered "too many requests"): `fail-fast: false` like the build workflow. | ✅ |
+
+## Sprint 17: Skins per face
+
+**Goal:** every block has separate skins for its faces and parts; a link button makes the first skin cover the whole block.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 17.1 | Slots per face and part (decision S1): roofs slope, bottom, back, left, right, ridge, anchor; window roof plus glass; doors front, back, edge, hinge; filter block the six faces. The faces of the shapes in `core` name their new slots. | |
+| 17.2 | Link (decisions S2–S4): block entity state `linked`, on for new blocks; linked blocks use the first skin everywhere; right-click a face applies to the first slot (linked) or the slot of the face. | |
+| 17.3 | Dialog: link button with two chain links above the slots; the other slots are greyed out while linked; items of the other slots go back to the player when the link is switched on. | |
+| 17.4 | Worlds from 0.5.0 (decision S5): roofs load with the link off, the side skin covers back, left and right. | |
+| 17.5 | GameTests and render check for slots, link and old worlds. | |
+
+## Sprint 18: Skins from the off hand
+
+**Goal:** a yacc block placed with a block in the off hand gets that block as skin.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 18.1 | Placement with a block in the off hand (decisions O1–O4): one item is used, first from the main inventory (last slot first), then from the off hand; nothing in creative mode; not allowed blocks are ignored. | |
+| 18.2 | Door extensions take the skins of the door they join unless the off hand holds a block (decision O5). | |
+| 18.3 | GameTests. | |
+
+## Sprint 19: Hinges
+
+**Goal:** hinges have their own skin and three styles.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 19.1 | Skin slot "hinge" of door blocks (decision H1); without a skin the hinges show a texture of yacc (dark iron). | |
+| 19.2 | Styles none, small (the current knuckles) and large (two bands, 3/4 of the block wide; vertical for doors that swing up or down), shapes in `core` (decisions H2, H4). | |
+| 19.3 | The style is set per door in the dialog of any hinge block (decision H3), default small. | |
+| 19.4 | GameTests and render check. | |
+
+## Sprint 20: Lightning rod
+
+**Goal:** a copycat lightning rod with the model and the behaviour of Minecraft's.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 20.1 | Block: rod 2 × 2 pixels, 12 long, knob 4 × 4 × 4 (decision L1); `facing` in six directions, waterloggable (L2); slots rod and knob (L4). | |
+| 20.2 | Lightning: point of interest of the type lightning rod on all nodes, so that strikes within 128 blocks hit it; redstone signal 15 for 8 ticks when struck (L3). | |
+| 20.3 | Recipe in the stonecutter (L5), names, creative tab, Modrinth text. | |
+| 20.4 | GameTests (strike, signal) and render check. | |
+
+## Sprint 21: Roofs with anchor
+
+**Goal:** every roof block can have an anchor box for a lightning rod on top or a lamp below.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 21.1 | Block state `anchor` for all roof blocks, set in the dialog and with the wrench (decision A1). | |
+| 21.2 | Shapes in `core`: a box of 4 × 4 pixels from the surface to the top of the block (upside down: to the bottom), with collision (A2, A5); top roofs end in the square of the box (A3). | |
+| 21.3 | Skin slot anchor (A4). | |
+| 21.4 | GameTests (shape, collision, a rod on top) and render check. | |
+
+## Sprint 22: Weather vanes
+
+**Goal:** weather vanes with figures.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 22.1 | The weather vane: the rod without the knob, upright on a block (decision W7), 16 directions (W2), slots rod and figure (W6), no lightning (W5). | |
+| 22.2 | Figures cross, crescent on a ball and eight-pointed star, 1 pixel thick (W3). | |
+| 22.3 | Animal silhouettes drawn for yacc, about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish (W4); the figure shapes come from pixel maps in `core`. | |
+| 22.4 | One item per figure, cut in the stonecutter; the dialog changes the figure (W1). | |
+| 22.5 | GameTests and render check. | |
+
+## Sprint 23: Release 0.6.0
+
+**Goal:** version 0.6.0 for all ten nodes.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 23.1 | Version, changelog, README, Modrinth text, screenshots of the new blocks. | |
+| 23.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
+
 ## Risks
 
 | Risk | Effect | Mitigation |
@@ -346,3 +441,23 @@ Answers to the questions of the [concept review](concept_review.md) (2026-11-29)
 | T3 Publishing | Modrinth and CurseForge, environment "client and server". |
 | T4 Languages | `en_us`, `de_de`. |
 | T5 Workflow | All c0de rules: sprint branches, prompt log, ✅ tracking, the shared VM. |
+
+### Decisions for 0.6.0
+
+Answers to the questions of the [concept review for 0.6.0](concept_review_0.6.md) (2026-12-03). Jörn chose A1, L1, W1 and S3; the proposals of all other questions apply.
+
+| Question | Decision |
+|---|---|
+| L1 "Foot" of the rod | The knob of 4 × 4 × 4 pixels at the tip of Minecraft's lightning rod. The anchor box is 4 × 4 pixels; a weather vane is the rod without the knob. |
+| L2–L5 Lightning rod | Placed on any face like Minecraft's rod, waterloggable; attracts lightning within 128 blocks and gives a redstone signal when struck; no oxidation; slots rod and knob; one rod per alloy in the stonecutter. |
+| A1 Anchor | A setting (block state `anchor`) of all roof blocks, in the dialog and with the wrench, not separate items. |
+| A2–A5 Anchor box | 4 × 4 pixels in the middle, from the roof surface to the top of the block (upside down: to the bottom), with collision; top roofs end in its square; own slot anchor. |
+| W1 Weather vane items | One item per figure, cut in the stonecutter; the dialog can change the figure. |
+| W2–W7 Weather vanes | 16 directions, no turning by wind; figures 1 pixel thick at the top of the rod (cross, star 8 pixels wide; crescent with horns up on a ball; animals about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish); no lightning; slots rod and figure; only upright on a block. |
+| H1–H4 Hinges | Own slot hinge (dark iron while empty); styles none, small (current) and large (two bands of 12 pixels, vertical for garage doors and drawbridges), set per door in the dialog of a hinge, default small; extensions in line with a hinge show them too. |
+| S1 Slots | Roofs slope, bottom, back, left, right, ridge, anchor; window roof plus glass; doors front, back, edge, hinge; filter block the six faces; lightning rod rod and knob; weather vane rod and figure. |
+| S2–S4, S6 Link | One link button per block, on for new blocks: the first slot covers all faces, the others are greyed out. Right-click applies to the first slot while linked, else to the slot of the face. Rotation and alternate texture stay per slot. |
+| S3 Link off | The other slots start empty; only the first slot keeps its item. Switching the link on gives the items of the other slots back. |
+| S5 Old worlds | Blocks of 0.5.0 load with the link off; the side skin of roofs covers back, left and right. |
+| O1–O5 Off hand | The off hand block becomes the skin of the first slot (link on); the item is taken from the main inventory first (last slot first), then from the off hand; nothing in creative mode; blocks that are not allowed are ignored. Door extensions copy the skins of their door unless the off hand holds a block. |
+| P1–P2 Order | Sprints 16–23 as planned, for all ten nodes. |

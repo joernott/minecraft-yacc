@@ -16,6 +16,34 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class TestCompat {
     private TestCompat() {}
 
+    /**
+     * Succeeds as soon as the condition holds, and fails with the message if it doesn't hold within the given seconds
+     * (task 16.3). For things that run on other threads, like the light engine: the GameTest server runs its ticks
+     * as fast as it can, so a limit in ticks can end before the light is computed. Like c0de's awaitSeconds.
+     */
+    static void succeedWithinSeconds(
+            GameTestHelper helper,
+            int seconds,
+            java.util.function.BooleanSupplier condition,
+            java.util.function.Supplier<String> message) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        check(helper, deadline, condition, message);
+    }
+
+    private static void check(
+            GameTestHelper helper,
+            long deadline,
+            java.util.function.BooleanSupplier condition,
+            java.util.function.Supplier<String> message) {
+        if (condition.getAsBoolean()) {
+            helper.succeed();
+        } else if (System.currentTimeMillis() > deadline) {
+            helper.assertTrue(false, message.get());
+        } else {
+            helper.runAfterDelay(1, () -> check(helper, deadline, condition, message));
+        }
+    }
+
     /** The block entity at a position relative to the test. */
     static BlockEntity blockEntity(GameTestHelper helper, BlockPos pos) {
         //? if >=1.21.5 {

@@ -140,10 +140,12 @@ public final class RoofTests {
             entity.setSkin(slot.id(), de.joernott.yacc.skin.Skin.EMPTY.withItem(new net.minecraft.world.item.ItemStack(item)));
         }
         BlockPos below = helper.absolutePos(roof.below(2));
-        helper.succeedWhen(() -> {
-            int light = helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, below);
-            helper.assertTrue(light >= 13, "Light two blocks below the glowing roof: " + light);
-        });
+        TestCompat.succeedWithinSeconds(
+                helper,
+                10,
+                () -> helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, below) >= 13,
+                () -> "Light two blocks below the glowing roof: "
+                        + helper.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, below));
     }
 
     public static void lightFallsThroughTheWindow(GameTestHelper helper) {
