@@ -61,7 +61,7 @@ A task is done when
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
 | 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | ✅ |
 | 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | ✅ |
-| 26 | Release 0.7.0 | The paintbrush on all ten nodes, released | |
+| 26 | Release 0.7.0 | The paintbrush on all ten nodes, released | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -432,8 +432,8 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 26.1 | Version, changelog, README, Modrinth text, screenshots. | |
-| 26.2 | Tests on all nodes, release; Jörn pushes the tag `v0.7.0`. | |
+| 26.1 | Version, changelog, README, Modrinth text, screenshots. | ✅ |
+| 26.2 | Tests on all nodes, release; Jörn pushes the tag `v0.7.0`. | ✅ |
 
 ## Risks
 
