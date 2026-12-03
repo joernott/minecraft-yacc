@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "yacc:copycat",
+    "block": "yacc:weather_vane_rooster"
+  }
+}

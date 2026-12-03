@@ -46,6 +46,8 @@ public final class YaccBlocks {
     public static Supplier<DoorBlock> DOOR_EXTENSION;
     public static Supplier<FilterBlock> FILTER_BLOCK;
     public static Supplier<de.joernott.yacc.block.LightningRodBlock> LIGHTNING_ROD;
+    /** The weather vanes (sprint 22), one per figure, in the order of the figures. */
+    public static final List<Supplier<de.joernott.yacc.block.WeatherVaneBlock>> WEATHER_VANES = new ArrayList<>();
 
     private YaccBlocks() {}
 
@@ -89,6 +91,11 @@ public final class YaccBlocks {
         FILTER_BLOCK = copycat("filter_block", p -> new FilterBlock(p.dynamicShape()));
         // The lightning rod (sprint 20)
         LIGHTNING_ROD = copycat("lightning_rod", de.joernott.yacc.block.LightningRodBlock::new);
+        // The weather vanes (sprint 22)
+        for (de.joernott.yacc.core.vane.VaneShapes.Figure figure : de.joernott.yacc.core.vane.VaneShapes.Figure.values()) {
+            WEATHER_VANES.add(copycat(
+                    "weather_vane_" + figure.id(), p -> new de.joernott.yacc.block.WeatherVaneBlock(p, figure)));
+        }
     }
 
     /** The properties of all yacc blocks: like wood, but the skins decide the look. */
@@ -115,6 +122,11 @@ public final class YaccBlocks {
         });
         COPYCATS.add(block);
         return block;
+    }
+
+    /** The weather vanes in the order of their figures. Only after the registration. */
+    public static List<de.joernott.yacc.block.WeatherVaneBlock> weatherVanes() {
+        return WEATHER_VANES.stream().<de.joernott.yacc.block.WeatherVaneBlock>map(Supplier::get).toList();
     }
 
     /** All yacc blocks. Only after the registration. */
