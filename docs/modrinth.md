@@ -37,6 +37,10 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 
 - A copycat of Minecraft's lightning rod, with its shape and its behaviour: it attracts lightning during thunderstorms and gives a redstone signal when it is struck. Rod and knob take their own skins.
 
+### Weather vanes
+
+- Thin rods with a figure on top: a cross, a crescent, an eight-pointed star, or a rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish. They face one of 16 directions and stand on any block that carries their middle, like the anchor of a roof.
+
 ### Skins
 
 - **Several skins per block**: a roof has slope, bottom and side; doors and filter blocks have one. Each face can be turned, and you can choose between the side and the top texture of the skin block (bark or end grain of a log).

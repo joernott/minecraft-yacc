@@ -91,6 +91,16 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void weatherVanesStandOnTheirSupport(GameTestHelper helper) {
+        RodTests.weatherVanesStandOnTheirSupport(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void weatherVanesSwitchTheirFigure(GameTestHelper helper) {
+        RodTests.weatherVanesSwitchTheirFigure(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void slotsTurnWithTheBlock(GameTestHelper helper) {
         SkinTests.slotsTurnWithTheBlock(helper);
     }

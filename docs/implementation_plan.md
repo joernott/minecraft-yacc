@@ -57,7 +57,7 @@ A task is done when
 | 19 | Hinges | Own skin slot for hinges, styles none, small and large | ✅ |
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | ✅ |
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | ✅ |
-| 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | |
+| 22 | Weather vanes | Rods with a cross, crescent, star or animal on top | ✅ |
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
 ## Sprint 0: Concept and plan
@@ -375,11 +375,12 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 22.1 | The weather vane: the rod without the knob, upright on a block (decision W7), 16 directions (W2), slots rod and figure (W6), no lightning (W5). | |
-| 22.2 | Figures cross, crescent on a ball and eight-pointed star, 1 pixel thick (W3). | |
-| 22.3 | Animal silhouettes drawn for yacc, about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish (W4); the figure shapes come from pixel maps in `core`. | |
-| 22.4 | One item per figure, cut in the stonecutter; the dialog changes the figure (W1). | |
-| 22.5 | GameTests and render check. | |
+| 22.1 | The weather vane: the rod without the knob, upright on a block (decision W7), 16 directions (W2), slots rod and figure (W6), no lightning (W5). | ✅ |
+| 22.2 | Figures cross, crescent on a ball and eight-pointed star, 1 pixel thick (W3). | ✅ |
+| 22.3 | Animal silhouettes drawn for yacc, about 8 pixels high: rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish (W4); the figure shapes come from pixel maps in `core`. | ✅ |
+| 22.4 | One item per figure, cut in the stonecutter; the dialog changes the figure (W1). | ✅ |
+| 22.5 | GameTests and render check. | ✅ |
+| 22.6 | The figures turn by any angle with their texture unturned (texture points of the faces); only the rod has collision. The rod reaches into the lowest pixel of the figure above it, so that the animals don't float between their legs. A vane needs a block below that carries its middle (full blocks, anchors, lightning rods) and breaks without it. | ✅ |
 
 ## Sprint 23: Release 0.6.0
 

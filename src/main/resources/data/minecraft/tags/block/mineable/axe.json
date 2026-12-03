@@ -21,6 +21,19 @@
     "yacc:door_hinge",
     "yacc:door_extension",
     "yacc:filter_block",
-    "yacc:lightning_rod"
+    "yacc:lightning_rod",
+    "yacc:weather_vane_cross",
+    "yacc:weather_vane_crescent",
+    "yacc:weather_vane_star",
+    "yacc:weather_vane_rooster",
+    "yacc:weather_vane_cow",
+    "yacc:weather_vane_pig",
+    "yacc:weather_vane_sheep",
+    "yacc:weather_vane_horse",
+    "yacc:weather_vane_wolf",
+    "yacc:weather_vane_cat",
+    "yacc:weather_vane_fox",
+    "yacc:weather_vane_rabbit",
+    "yacc:weather_vane_fish"
   ]
 }

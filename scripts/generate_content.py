@@ -47,6 +47,19 @@ BLOCKS = {
     "door_extension": ("Door Extension", "Türverlängerung", 3),
     "filter_block": ("Filter Block", "Filterblock", 1),
     "lightning_rod": ("Lightning Rod", "Blitzableiter", 1),
+    "weather_vane_cross": ("Weather Vane (Cross)", "Wetterfahne (Kreuz)", 1),
+    "weather_vane_crescent": ("Weather Vane (Crescent)", "Wetterfahne (Halbmond)", 1),
+    "weather_vane_star": ("Weather Vane (Star)", "Wetterfahne (Stern)", 1),
+    "weather_vane_rooster": ("Weather Vane (Rooster)", "Wetterfahne (Hahn)", 1),
+    "weather_vane_cow": ("Weather Vane (Cow)", "Wetterfahne (Kuh)", 1),
+    "weather_vane_pig": ("Weather Vane (Pig)", "Wetterfahne (Schwein)", 1),
+    "weather_vane_sheep": ("Weather Vane (Sheep)", "Wetterfahne (Schaf)", 1),
+    "weather_vane_horse": ("Weather Vane (Horse)", "Wetterfahne (Pferd)", 1),
+    "weather_vane_wolf": ("Weather Vane (Wolf)", "Wetterfahne (Wolf)", 1),
+    "weather_vane_cat": ("Weather Vane (Cat)", "Wetterfahne (Katze)", 1),
+    "weather_vane_fox": ("Weather Vane (Fox)", "Wetterfahne (Fuchs)", 1),
+    "weather_vane_rabbit": ("Weather Vane (Rabbit)", "Wetterfahne (Hase)", 1),
+    "weather_vane_fish": ("Weather Vane (Fish)", "Wetterfahne (Fisch)", 1),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

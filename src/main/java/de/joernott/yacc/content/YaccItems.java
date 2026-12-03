@@ -74,6 +74,11 @@ public final class YaccItems {
         DOOR_EXTENSION = blockItem("door_extension", YaccBlocks.DOOR_EXTENSION);
         FILTER_BLOCK = blockItem("filter_block", YaccBlocks.FILTER_BLOCK);
         LIGHTNING_ROD = blockItem("lightning_rod", YaccBlocks.LIGHTNING_ROD);
+        java.util.List<Supplier<Item>> vanes = new java.util.ArrayList<>();
+        for (int i = 0; i < YaccBlocks.WEATHER_VANES.size(); i++) {
+            var figure = de.joernott.yacc.core.vane.VaneShapes.Figure.values()[i];
+            vanes.add(blockItem("weather_vane_" + figure.id(), YaccBlocks.WEATHER_VANES.get(i)));
+        }
 
         YaccCreativeTab.add(ROOF, () -> true);
         YaccCreativeTab.add(WINDOW_ROOF, () -> true);
@@ -96,6 +101,7 @@ public final class YaccItems {
         YaccCreativeTab.add(DOOR_EXTENSION, () -> true);
         YaccCreativeTab.add(FILTER_BLOCK, () -> true);
         YaccCreativeTab.add(LIGHTNING_ROD, () -> true);
+        vanes.forEach(vane -> YaccCreativeTab.add(vane, () -> true));
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));
         YaccCreativeTab.add(GRANITE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_GRANITE_ALLOY));
         YaccCreativeTab.add(STONE_ALLOY, () -> Yacc.config().get(YaccConfig.ENABLE_STONE_ALLOY));

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "yacc:stone_alloy"
+  },
+  "result": {
+    "id": "yacc:weather_vane_fish",
+    "count": 1
+  }
+}

@@ -38,4 +38,48 @@ public final class RodTests {
             helper.succeed();
         });
     }
+
+    /** Sprint 22: weather vanes stand on blocks that carry their middle: full blocks, anchors and rods. */
+    public static void weatherVanesStandOnTheirSupport(GameTestHelper helper) {
+        BlockState vane = YaccBlocks.WEATHER_VANES.get(0).get().defaultBlockState();
+        BlockPos above = helper.absolutePos(ROD.above());
+        helper.assertFalse(vane.canSurvive(helper.getLevel(), above), "A vane stands in the air");
+        helper.setBlock(ROD, net.minecraft.world.level.block.Blocks.STONE);
+        helper.assertTrue(vane.canSurvive(helper.getLevel(), above), "A vane doesn't stand on stone");
+        helper.setBlock(ROD, YaccBlocks.ROOF.get().defaultBlockState().setValue(de.joernott.yacc.block.RoofBlock.ANCHOR, true));
+        helper.assertTrue(vane.canSurvive(helper.getLevel(), above), "A vane doesn't stand on an anchor");
+        helper.setBlock(ROD, YaccBlocks.ROOF.get().defaultBlockState());
+        helper.assertFalse(vane.canSurvive(helper.getLevel(), above), "A vane stands on a roof without anchor");
+        helper.setBlock(ROD, YaccBlocks.LIGHTNING_ROD.get().defaultBlockState());
+        helper.assertTrue(vane.canSurvive(helper.getLevel(), above), "A vane doesn't stand on a lightning rod");
+        // Without its support, the vane breaks
+        helper.setBlock(ROD.above(), vane);
+        helper.setBlock(ROD, net.minecraft.world.level.block.Blocks.AIR);
+        helper.assertTrue(helper.getBlockState(ROD.above()).isAir(), "The vane stays without support");
+        helper.succeed();
+    }
+
+    /** Sprint 22: the dialog switches to the next figure, with the direction and the skins, without drops. */
+    public static void weatherVanesSwitchTheirFigure(GameTestHelper helper) {
+        helper.setBlock(ROD, net.minecraft.world.level.block.Blocks.STONE);
+        var first = YaccBlocks.WEATHER_VANES.get(0).get();
+        helper.setBlock(ROD.above(), first.defaultBlockState().setValue(de.joernott.yacc.block.WeatherVaneBlock.ROTATION, 5));
+        var entity = (de.joernott.yacc.blockentity.CopycatBlockEntity) TestCompat.blockEntity(helper, ROD.above());
+        entity.setSkin(de.joernott.yacc.core.vane.VaneShapes.ROD,
+                de.joernott.yacc.skin.Skin.EMPTY.withItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_BLOCK)));
+        de.joernott.yacc.block.WeatherVaneBlock.nextFigure(
+                helper.getLevel(), helper.absolutePos(ROD.above()), YaccBlocks.weatherVanes());
+        BlockState state = helper.getBlockState(ROD.above());
+        helper.assertTrue(state.getBlock() == YaccBlocks.WEATHER_VANES.get(1).get(), "The figure didn't change");
+        helper.assertTrue(state.getValue(de.joernott.yacc.block.WeatherVaneBlock.ROTATION) == 5, "The direction changed");
+        var moved = (de.joernott.yacc.blockentity.CopycatBlockEntity) TestCompat.blockEntity(helper, ROD.above());
+        helper.assertTrue(
+                moved.skin(de.joernott.yacc.core.vane.VaneShapes.ROD).item().is(net.minecraft.world.item.Items.GOLD_BLOCK),
+                "The skin was lost");
+        helper.assertTrue(
+                helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(helper.absolutePos(ROD)).inflate(3)).isEmpty(),
+                "Something dropped");
+        helper.succeed();
+    }
 }

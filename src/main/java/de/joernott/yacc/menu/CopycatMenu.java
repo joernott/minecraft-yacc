@@ -35,6 +35,8 @@ public class CopycatMenu extends AbstractContainerMenu {
     public static final int BUTTON_HINGE_STYLE = 101;
     /** Switches the anchor of roof blocks (sprint 21). */
     public static final int BUTTON_ANCHOR = 102;
+    /** Switches a weather vane to the next figure (sprint 22). */
+    public static final int BUTTON_FIGURE = 103;
 
     /** True if the block of the state can have an anchor (roof blocks, sprint 21). */
     public static boolean hasAnchor(net.minecraft.world.level.block.state.BlockState state) {
@@ -146,6 +148,16 @@ public class CopycatMenu extends AbstractContainerMenu {
         }
         if (id == BUTTON_ROTATE_BLOCK) {
             return SkinActions.rotateBlock(player.level(), pos, player);
+        }
+        if (id == BUTTON_FIGURE) {
+            if (!(entity.getBlockState().getBlock() instanceof de.joernott.yacc.block.WeatherVaneBlock)) {
+                return false;
+            }
+            if (!player.level().isClientSide()) {
+                de.joernott.yacc.block.WeatherVaneBlock.nextFigure(
+                        player.level(), pos, de.joernott.yacc.content.YaccBlocks.weatherVanes());
+            }
+            return true;
         }
         if (id == BUTTON_ANCHOR) {
             var state = entity.getBlockState();
