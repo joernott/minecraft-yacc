@@ -53,7 +53,7 @@ A task is done when
 | 15 | Newer Minecraft versions | yacc for newer 1.21.x versions and 26.x | ✅ |
 | 16 | Concept and plan for 0.6.0 | Reviewed features of 0.6.0, answered questions, plan; follow-ups of 0.5.0 | ✅ |
 | 17 | Skins per face | Separate skins for all faces and parts of every block, link button in the dialog | ✅ |
-| 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | |
+| 18 | Skins from the off hand | Placing a yacc block with a block in the off hand applies it as skin | ✅ |
 | 19 | Hinges | Own skin slot for hinges, styles none, small and large | |
 | 20 | Lightning rod | A copycat lightning rod that attracts lightning like Minecraft's | |
 | 21 | Roofs with anchor | Anchor box in the middle of every roof block, for rods and lamps | |
@@ -329,9 +329,9 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 18.1 | Placement with a block in the off hand (decisions O1–O4): one item is used, first from the main inventory (last slot first), then from the off hand; nothing in creative mode; not allowed blocks are ignored. | |
-| 18.2 | Door extensions take the skins of the door they join unless the off hand holds a block (decision O5). | |
-| 18.3 | GameTests. | |
+| 18.1 | Placement with a block in the off hand (decisions O1–O4): one item is used, first from the main inventory (last slot first), then from the off hand; nothing in creative mode; not allowed blocks are ignored. | ✅ |
+| 18.2 | Door blocks take the first skin of the door they join unless the off hand holds a block (decision O5), if the player has one item of it, so that no skin is made from nothing; nothing is used in creative mode. | ✅ |
+| 18.3 | GameTests. | ✅ |
 
 ## Sprint 19: Hinges
 
@@ -460,5 +460,5 @@ Answers to the questions of the [concept review for 0.6.0](concept_review_0.6.md
 | S2–S4, S6 Link | One link button per block, on for new blocks: the first slot covers all faces, the others are greyed out. Right-click applies to the first slot while linked, else to the slot of the face. Rotation and alternate texture stay per slot. |
 | S3 Link off | The other slots start empty; only the first slot keeps its item. Switching the link on gives the items of the other slots back. |
 | S5 Old worlds | Blocks of 0.5.0 load with the link off; the side skin of roofs covers back, left and right. |
-| O1–O5 Off hand | The off hand block becomes the skin of the first slot (link on); the item is taken from the main inventory first (last slot first), then from the off hand; nothing in creative mode; blocks that are not allowed are ignored. Door extensions copy the skins of their door unless the off hand holds a block. |
+| O1–O5 Off hand | The off hand block becomes the skin of the first slot (link on); the item is taken from the main inventory first (last slot first), then from the off hand; nothing in creative mode; blocks that are not allowed are ignored. Door blocks take the first skin of the door they join unless the off hand holds a block, using one item of it from the player (nothing in creative mode; without an item they stay empty, so no skin is made from nothing). |
 | P1–P2 Order | Sprints 16–23 as planned, for all ten nodes. |
