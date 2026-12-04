@@ -69,6 +69,7 @@ stonecutter parameters {
             replace("EntityType.VILLAGER", "net.minecraft.world.entity.EntityTypes.VILLAGER")
             replace("EntityType.ZOMBIE", "net.minecraft.world.entity.EntityTypes.ZOMBIE")
             replace("EntityType.LIGHTNING_BOLT", "net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT")
+            replace("EntityType.PIG", "net.minecraft.world.entity.EntityTypes.PIG")
             replace("gameRenderer.getMainCamera()", "gameRenderer.mainCamera()")
         }
         string(current.parsed >= "26.3") {

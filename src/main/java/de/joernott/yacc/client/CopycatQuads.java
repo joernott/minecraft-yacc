@@ -106,8 +106,26 @@ public final class CopycatQuads {
      *     old sprites: they give it from the texture slot {@code metal} of the copycat model.
      */
     public CopycatQuads(TextureAtlasSprite wireframe, @Nullable TextureAtlasSprite metal) {
+        this(wireframe, metal, null);
+    }
+
+    /** @param arrow the arrow of the elevator (sprint 28), or null to take it from the block atlas, like metal */
+    public CopycatQuads(
+            TextureAtlasSprite wireframe, @Nullable TextureAtlasSprite metal, @Nullable TextureAtlasSprite arrow) {
         this.wireframe = wireframe;
         this.metal = metal;
+        this.arrow = arrow;
+    }
+
+    /** The up/down arrow on the sides of bare elevators (sprint 28). */
+    @Nullable
+    private TextureAtlasSprite arrow;
+
+    private TextureAtlasSprite arrowSprite() {
+        if (arrow == null) {
+            arrow = blockSprite(de.joernott.yacc.Yacc.id("block/elevator_arrow"));
+        }
+        return arrow;
     }
 
     /** The texture of empty slots: dark iron for hinges, rods and figures, else the wireframe. */
@@ -250,6 +268,25 @@ public final class CopycatQuads {
                         rand,
                         edge ? EDGE_SHADE : 255,
                         ambientOcclusion));
+            }
+        }
+        if (block instanceof de.joernott.yacc.block.ElevatorBlock) {
+            // The arrows of an elevator, on the sides without a skin (decision E4)
+            for (Side arrowSide : de.joernott.yacc.core.elevator.Elevators.ARROW_SIDES) {
+                Face arrowFace = de.joernott.yacc.core.elevator.Elevators.arrow(arrowSide);
+                Skin skin = skins.getOrDefault(arrowFace.slot(), Skin.EMPTY);
+                if (arrowFace.cull() != cull || !skin.isEmpty() || (layer != null && layer != Layer.of(null, rand))) {
+                    continue;
+                }
+                quads.add(bake(
+                        TexturedFace.of(arrowFace, 0, false),
+                        arrowSprite(),
+                        null,
+                        Layer.of(null, rand),
+                        slotIndex(slots, arrowFace.slot()),
+                        rand,
+                        255,
+                        true));
             }
         }
         return new Built(List.copyOf(quads), flat, edges);

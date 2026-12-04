@@ -139,5 +139,6 @@
   "block.yacc.weather_vane_rabbit": "Wetterfahne (Hase)",
   "block.yacc.weather_vane_fish": "Wetterfahne (Fisch)",
   "block.yacc.weather_vane_pole": "Wetterfahnenstange",
-  "block.yacc.anchor_slab": "Ankerstufe"
+  "block.yacc.anchor_slab": "Ankerstufe",
+  "block.yacc.elevator": "Aufzug"
 }

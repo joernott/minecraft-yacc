@@ -127,6 +127,30 @@ def paintbrush_bristles():
                                  "d": rgb("#c4c4c4"), "b": rgb("#f6f6f6"), "B": rgb("#dedede")})
 
 
+def elevator_arrow():
+    """The up/down arrow on the sides of bare elevators (sprint 28): see-through around a light arrow with a dark
+    outline, so that it shows on the wireframe."""
+    rows = [
+        "................",
+        ".......oo.......",
+        "......oxxo......",
+        ".....oxxxxo.....",
+        "....oxxxxxxo....",
+        "....oooxxooo....",
+        "......oxxo......",
+        "......oxxo......",
+        "......oxxo......",
+        "......oxxo......",
+        "....oooxxooo....",
+        "....oxxxxxxo....",
+        ".....oxxxxo.....",
+        "......oxxo......",
+        ".......oo.......",
+        "................",
+    ]
+    return from_map(rows, {".": None, "o": rgb("#2b2f36"), "x": rgb("#e8d36a")})
+
+
 def ingot(highlight, light, mid, dark, outline, speck_light, speck_dark):
     """An alloy (task 13.15): a thick bar seen from above at an angle, its top lighter than its front and its end
     shaded, made of mottled stone like an alloy of crushed stone and metal."""
@@ -250,6 +274,7 @@ def dark_iron():
 
 def main():
     png(TEXTURES / "block/dark_iron.png", dark_iron())
+    png(TEXTURES / "block/elevator_arrow.png", elevator_arrow())
     png(TEXTURES / "block/copycat_base.png", copycat_base())
     png(TEXTURES / "item/wrench.png", wrench())
     png(TEXTURES / "item/paintbrush.png", paintbrush_handle())

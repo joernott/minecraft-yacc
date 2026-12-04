@@ -49,7 +49,8 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
         }
         var quads = new net.minecraft.client.resources.model.geometry.QuadCollection.Builder();
         var metal = baker.materials().resolveSlot(slots, "metal", () -> "yacc:copycat item").sprite();
-        new CopycatQuads(properties.particleMaterial().sprite(), metal)
+        var arrow = baker.materials().resolveSlot(slots, "arrow", () -> "yacc:copycat item").sprite();
+        new CopycatQuads(properties.particleMaterial().sprite(), metal, arrow)
                 .allQuads(copycat.itemState())
                 .forEach(quads::addUnculledFace);
         return new net.minecraft.client.renderer.item.CuboidItemModelWrapper(
@@ -68,7 +69,8 @@ public record CopycatItemModel(ResourceLocation block) implements ItemModel.Unba
         List<net.minecraft.client.renderer.block.model.BakedQuad> quads =
                 new CopycatQuads(
                                 properties.particleIcon(),
-                                baker.sprites().resolveSlot(slots, "metal", () -> "yacc:copycat item"))
+                                baker.sprites().resolveSlot(slots, "metal", () -> "yacc:copycat item"),
+                                baker.sprites().resolveSlot(slots, "arrow", () -> "yacc:copycat item"))
                         .allQuads(copycat.itemState());
         return new net.minecraft.client.renderer.item.BlockModelWrapper(
                 List.of(), quads, properties, stack -> Sheets.cutoutBlockSheet());

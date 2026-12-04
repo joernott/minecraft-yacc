@@ -455,9 +455,9 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 28.1 | `core`: the search for the target elevator (up and down, unlimited, skipping targets without room), unit tests. | |
-| 28.2 | The block: six face slots, the bare look with arrows (only on sides without skin), item, recipe, translations. | |
-| 28.3 | Client: noticing jumping and crouching on an elevator (also on a mount) and asking the server; server: checks, teleport with mount, cooldown, sound. | |
+| 28.1 | `core`: the search for the target elevator (up and down, unlimited, skipping targets without room), unit tests. | ✅ |
+| 28.2 | The block: six face slots, the bare look with arrows (only on sides without skin), item, recipe, translations. | ✅ |
+| 28.3 | Client: noticing jumping and crouching on an elevator (also on a mount) and asking the server; server: checks, teleport with mount, cooldown, sound. | ✅ |
 | 28.4 | GameTests, render check; tests on all nodes. | |
 
 ## Sprint 29: Release 0.6.0

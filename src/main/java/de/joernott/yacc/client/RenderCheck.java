@@ -42,6 +42,8 @@ public final class RenderCheck {
     private static boolean worldRequested;
     private static int waitTicks = START_TICKS;
     private static boolean muted;
+    /** The key a {@code hold} line holds down until the next line. */
+    private static net.minecraft.client.KeyMapping held;
 
     private RenderCheck() {}
 
@@ -130,6 +132,10 @@ public final class RenderCheck {
             waitTicks--;
             return;
         }
+        if (held != null) {
+            held.setDown(false);
+            held = null;
+        }
         while (!lines.isEmpty()) {
             String line = lines.poll().trim();
             if (line.isEmpty() || line.startsWith("#")) {
@@ -194,6 +200,18 @@ public final class RenderCheck {
                     sneak(player, false);
                 }
                 waitTicks = 10;
+            } else if (line.startsWith("hold ")) {
+                // Holds the jump or sneak key for some ticks, like a player (sprint 28: elevators)
+                String[] parts = line.substring(5).trim().split("\\s+");
+                held = parts[0].equals("jump") ? minecraft.options.keyJump : minecraft.options.keyShift;
+                held.setDown(true);
+                waitTicks = Integer.parseInt(parts[1]);
+            } else if (line.equals("position")) {
+                Yacc.LOGGER.info(
+                        "Render check: position {} {} {}",
+                        minecraft.player.getX(),
+                        minecraft.player.getY(),
+                        minecraft.player.getZ());
             } else if (line.equals("close")) {
                 minecraft.player.closeContainer();
                 waitTicks = 2;

@@ -44,6 +44,8 @@ public class YaccFabricClient implements ClientModInitializer {
                 CopycatColors::brushColor, de.joernott.yacc.content.YaccItems.PAINTBRUSH.get());
         //?}
         registerModels();
+        // Before the player ticks: elevators (sprint 28)
+        ClientTickEvents.START_CLIENT_TICK.register(de.joernott.yacc.client.ElevatorClient::tick);
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             RenderCheck.tick(minecraft);
             DoorAnimations.tick();
