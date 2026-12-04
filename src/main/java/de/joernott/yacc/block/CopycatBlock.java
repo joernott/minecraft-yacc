@@ -45,6 +45,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     private final Map<BlockState, Shape> shapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> voxelShapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> occlusionShapes = new ConcurrentHashMap<>();
+    private final Map<BlockState, VoxelShape> clickShapes = new ConcurrentHashMap<>();
 
     /**
      * True if the block hides nothing behind it: a skin slot is empty (the wireframe), a skin is see-through like
@@ -167,7 +168,18 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return voxelShape(state);
+        List<Box> click = clickBoxes(state);
+        return click == null
+                ? voxelShape(state)
+                : clickShapes.computeIfAbsent(shapeKey(state), s -> toVoxelShape(clickBoxes(s)));
+    }
+
+    /**
+     * The boxes a player can click and that are outlined, if they differ from the collision (task 31.3): the figures
+     * of weather vanes. Null for the collision boxes of the shape.
+     */
+    protected List<Box> clickBoxes(BlockState state) {
+        return null;
     }
 
     @Override

@@ -953,6 +953,9 @@ screenshot elevators
 /tp @s 91.5 -58.5 109.5 0 10
 wait 40
 screenshot weather-vanes-new
+/tp @s 94.5 -58.6 110.8 0 10
+wait 40
+screenshot weather-vanes-symbols
 /tp @s 88.5 -58.7 111.3 0 10
 wait 40
 screenshot weather-vanes-rods

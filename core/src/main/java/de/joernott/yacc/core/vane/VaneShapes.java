@@ -260,8 +260,11 @@ public final class VaneShapes {
         return rows;
     }
 
-    /** The size of the maps of the circle, pentagram and star of David: like the eight-pointed star. */
+    /** The size of the map of the circle: like the eight-pointed star. */
     private static final int SYMBOL = 15;
+
+    /** The size of the maps of the pentagram and the star of David: the whole block, symmetric (task 31.1). */
+    private static final int OUTLINE = 16;
 
     /** The circle: the pixels within 7.5 pixels of the middle of the map. */
     private static String[] disc() {
@@ -281,7 +284,7 @@ public final class VaneShapes {
 
     /** A point on the circle around the middle of the map, at an angle in degrees from the right, counter-clockwise. */
     private static double[] corner(double degrees) {
-        double radius = SYMBOL / 2.0 - 0.3;
+        double radius = OUTLINE / 2.0 - 0.6;
         double angle = Math.toRadians(degrees);
         return new double[] {radius * Math.cos(angle), radius * Math.sin(angle)};
     }
@@ -306,18 +309,18 @@ public final class VaneShapes {
         return lines;
     }
 
-    /** The pixels near the lines (x right, y up, from the middle of the map): outlines one pixel thick. */
+    /** The pixels near the lines (x right, y up, from the middle of the map): outlines two pixels thick (31.1). */
     private static String[] outline(List<double[][]> lines) {
-        String[] rows = new String[SYMBOL];
-        double middle = SYMBOL / 2.0;
-        for (int row = 0; row < SYMBOL; row++) {
+        String[] rows = new String[OUTLINE];
+        double middle = OUTLINE / 2.0;
+        for (int row = 0; row < OUTLINE; row++) {
             StringBuilder line = new StringBuilder();
-            for (int column = 0; column < SYMBOL; column++) {
+            for (int column = 0; column < OUTLINE; column++) {
                 double x = column + 0.5 - middle;
                 double y = middle - (row + 0.5);
                 boolean near = false;
                 for (double[][] segment : lines) {
-                    near |= distance(x, y, segment[0], segment[1]) <= 0.55;
+                    near |= distance(x, y, segment[0], segment[1]) <= 0.85;
                 }
                 line.append(near ? '#' : '.');
             }
@@ -340,13 +343,14 @@ public final class VaneShapes {
         String[] face = {
             "########", "########", "#..##..#", "#..##..#", "###..###", "##....##", "##....##", "##.##.##",
         };
+        // The bottom row is filled: a line of one pixel that joins the face to the rod (task 31.2)
         String[] rows = new String[16];
         for (int row = 0; row < 16; row++) {
             StringBuilder line = new StringBuilder();
             for (char c : face[row / 2].toCharArray()) {
                 line.append(c).append(c);
             }
-            rows[row] = line.toString();
+            rows[row] = row == 15 ? "#".repeat(16) : line.toString();
         }
         return rows;
     }
@@ -408,6 +412,47 @@ public final class VaneShapes {
             shape = shape.rotateY();
         }
         return shape;
+    }
+
+    /**
+     * The boxes that can be clicked (task 31.3): the rod and every row of pixels of the figure, facing
+     * {@code facing}. Only the rod has collision ({@link #shape}).
+     */
+    public static List<Box> clickBoxes(Figure figure, Side facing) {
+        List<Box> boxes = new ArrayList<>();
+        boxes.add(new Box(POLE_FROM, 0, POLE_FROM, POLE_TO, rodTop(figure), POLE_TO));
+        double z0 = 0.5 - PIXEL / 2;
+        double z1 = 0.5 + PIXEL / 2;
+        if (figure == Figure.CROSS) {
+            boxes.add(new Box(3 * PIXEL, 10 * PIXEL, POLE_FROM, 13 * PIXEL, 12 * PIXEL, POLE_TO));
+        } else {
+            double x0 = (16 - figure.width()) / 2 * PIXEL;
+            double top = 1 - (16 - figure.height()) / 2 * PIXEL;
+            for (int row = 0; row < figure.height(); row++) {
+                int column = 0;
+                while (column < figure.width()) {
+                    if (!figure.filled(column, row)) {
+                        column++;
+                        continue;
+                    }
+                    int start = column;
+                    while (column < figure.width() && figure.filled(column, row)) {
+                        column++;
+                    }
+                    double y1 = top - row * PIXEL;
+                    boxes.add(new Box(x0 + start * PIXEL, y1 - PIXEL, z0, x0 + column * PIXEL, y1, z1));
+                }
+            }
+        }
+        int turns = Math.floorMod(facing.quarterTurnsFromNorth() - Side.EAST.quarterTurnsFromNorth(), 4);
+        List<Box> turned = new ArrayList<>();
+        for (Box box : boxes) {
+            for (int i = 0; i < turns; i++) {
+                box = box.rotateY();
+            }
+            turned.add(box);
+        }
+        return turned;
     }
 
     /**

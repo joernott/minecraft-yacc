@@ -50,6 +50,13 @@ public class WeatherVaneBlock extends CopycatBlock {
         return VaneShapes.SLOTS;
     }
 
+    /** The figure can be clicked, to give it a skin (task 31.3); only the rod has collision. */
+    @Override
+    protected java.util.List<de.joernott.yacc.core.geometry.Box> clickBoxes(BlockState state) {
+        return VaneShapes.clickBoxes(
+                figure, de.joernott.yacc.core.geometry.Side.values()[state.getValue(FACING).ordinal()]);
+    }
+
     @Override
     protected Shape computeShape(BlockState state) {
         return VaneShapes.shape(figure, de.joernott.yacc.core.geometry.Side.values()[state.getValue(FACING).ordinal()]);

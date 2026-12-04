@@ -266,3 +266,7 @@ I did some manual testing, here are my findings:
 - I just built a test elevator and placed the topmost block at buildheight. Even though, there is nothing above, I could not ump there. Placing it at build height -1 works
 
 There are a few more weather vanes I'd like you to create: One with a big filled circle, a pentagram and a davids star with only the outlines and a creeper head shape with holes where mouth and eyes are
+
+## 2026-12-04 – Weather vanes: thicker outlines, creeper, clicking the figures
+
+Yes, please try drawing them with two pixels. Also draw a 1 pixel line at the bottom of the creeper. at the moment, the rod is not connected to the majority of the vane. I've also noticed, that you can't click on the shapes itself to skin them, you must click on the rod. Can you change that, so I can click on any part of the shape?
