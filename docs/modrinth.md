@@ -1,6 +1,6 @@
 # yacc – yet another copycat
 
-**Roofs, doors, filter blocks, lightning rods and weather vanes that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps, skylights and anchors, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; filter blocks that let only the entities you choose pass; lightning rods and weather vanes for the tops of your roofs; elevators; and a paintbrush that copies the look of one block to others.
+**Roofs, doors, filter blocks, lightning rods, weather vanes and elevators that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps, skylights and anchors, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; filter blocks that let only the entities you choose pass; lightning rods and weather vanes for the tops of your roofs; elevators; and a paintbrush that copies the look of one block to others.
 
 Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 
@@ -42,6 +42,16 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 
 - Thin rods with a figure on top: a cross, a crescent, an eight-pointed star, or a rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit or fish. The figures fill the width of the block; the animals are the side views of Minecraft's animals. Vanes face one of four directions and stand on any block that carries their middle, like the anchor of a roof, or on weather vane poles, to stand several blocks high.
 
+### Elevator
+
+- **Jump** on an elevator to get to the next elevator above it, **crouch** to get to the next one below – any distance, in the same column. Elevators without room above them are skipped.
+- **Mounts** come along: ride a horse onto an elevator and jump.
+- A bare elevator shows an up/down arrow on its sides; camouflaged, it looks like any other block.
+
+### Anchor slab
+
+- A bottom or top slab with the anchor of the roofs in its middle: for a lightning rod or weather vane on top, or a lantern hanging below.
+
 ### Paintbrush
 
 - **Right-click** a yacc block with the brush to pick up its camouflage: the skins of all faces with their rotation and texture choice, and the link. Right-click an ordinary block to pick it up for all faces.
@@ -67,7 +77,8 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 5. **Right-click** a face with any full block to give it that block's texture.
 6. **Shift-right-click** with an empty hand opens the dialog: skins, rotation of the block, rotation and choice of the textures. The dialog of a filter block also holds its filter settings.
 7. **Shift-left-click** with an empty hand, or right-click with any wrench (yacc has one), turns the texture of a face. Shift-right-click with a wrench turns the block or the whole door.
-8. Craft a **paintbrush** (white wool over an alloy over a stick) to copy the look of a block to others: right-click to pick up, left-click to paint, sneak to paint all connected blocks.
+8. Cut **elevators** (one per alloy) and **anchor slabs** (two per alloy) in the stonecutter too.
+9. Craft a **paintbrush** (white wool over an alloy over a stick) to copy the look of a block to others: right-click to pick up, left-click to paint, sneak to paint all connected blocks.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
 # yacc – yet another copycat
 
-yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blocks: roofs in three pitches with corners, ridges and anchors, scalable doors of any shape, filter blocks that let selected entities pass, lightning rods and weather vanes. Every face takes the texture of any block you put into it, and a paintbrush copies the look of one block to others.
+yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blocks: roofs in three pitches with corners, ridges and anchors, scalable doors of any shape, filter blocks that let selected entities pass, lightning rods, weather vanes, anchor slabs and elevators. Every face takes the texture of any block you put into it, and a paintbrush copies the look of one block to others.
 
 The mod is available for NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3. On NeoForge it needs no other mod, on Fabric it needs Fabric API.
 
@@ -14,6 +14,8 @@ Version 0.6.0 adds the paintbrush, which picks up the camouflage of a block and 
 ![Roofs with anchors and a lightning rod](docs/images/anchors.png)
 ![Weather vanes](docs/images/weather-vanes.png)
 ![Roofs painted with the paintbrush](docs/images/paintbrush.png)
+![Elevators: bare with arrows, camouflaged, and with one skin](docs/images/elevators.png)
+![Anchor slabs with a lightning rod, a weather vane and a lantern](docs/images/anchor-slabs.png)
 ![Hinge styles: large with a gold skin, large, small and none](docs/images/hinge-styles.png)
 ![Filter blocks: empty, with a stone and with a glass skin](docs/images/filter-blocks.png)
 ![The dialog of a filter block](docs/images/filter-dialog.png)
