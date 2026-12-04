@@ -122,10 +122,13 @@ public final class ElevatorTravel {
         if (!level.isLoaded(BlockPos.containing(mover.getX(), mover.getY() + dy, mover.getZ()))) {
             return false;
         }
+        // The mount with its riders on top: taken from the mount, since a rider is placed on it only when it ticks
         AABB box = mover.getBoundingBox();
-        for (Entity passenger : mover.getIndirectPassengers()) {
-            box = box.minmax(passenger.getBoundingBox());
+        double height = mover.getBbHeight();
+        for (Entity passenger : mover.getPassengers()) {
+            height = Math.max(height, mover.getBbHeight() + passenger.getBbHeight());
         }
+        box = box.setMaxY(box.minY + height);
         return level.noCollision(mover, box.move(0, dy, 0));
     }
 
