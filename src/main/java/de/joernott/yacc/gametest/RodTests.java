@@ -91,4 +91,30 @@ public final class RodTests {
                 "Something dropped");
         helper.succeed();
     }
+
+    /** Task 31.3: the figure of a vane can be clicked and takes its skin there; only the rod has collision. */
+    public static void weatherVaneFiguresCanBeClicked(GameTestHelper helper) {
+        helper.setBlock(ROD, net.minecraft.world.level.block.Blocks.STONE);
+        BlockState rooster = YaccBlocks.WEATHER_VANES
+                .get(de.joernott.yacc.core.vane.VaneShapes.Figure.ROOSTER.ordinal())
+                .get()
+                .defaultBlockState()
+                .setValue(de.joernott.yacc.block.WeatherVaneBlock.FACING, Direction.EAST);
+        helper.setBlock(ROD.above(), rooster);
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(ROD.above());
+        var outline = level.getBlockState(pos).getShape(level, pos).bounds();
+        var collision = level.getBlockState(pos).getCollisionShape(level, pos).bounds();
+        helper.assertTrue(outline.getXsize() > 0.75, "The figure can't be clicked: " + outline);
+        helper.assertTrue(collision.getXsize() < 0.2, "The figure has collision: " + collision);
+        // The body of the rooster, on its north side (row 6, column 2 of its map: pixels 3 to 4, 9 to 10)
+        net.minecraft.world.phys.Vec3 body =
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(3.5 / 16, 9.5 / 16, 7.5 / 16);
+        var slot = de.joernott.yacc.skin.SkinActions.slotAt(
+                level, pos, new net.minecraft.world.phys.BlockHitResult(body, Direction.NORTH, pos, false));
+        helper.assertTrue(
+                slot.isPresent() && slot.get().id().equals(de.joernott.yacc.core.vane.VaneShapes.FIGURE),
+                "Clicking the body doesn't hit the figure slot: " + slot);
+        helper.succeed();
+    }
 }

@@ -156,6 +156,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void weatherVaneFiguresCanBeClicked(GameTestHelper helper) {
+        RodTests.weatherVaneFiguresCanBeClicked(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void weatherVanesSwitchTheirFigure(GameTestHelper helper) {
         RodTests.weatherVanesSwitchTheirFigure(helper);
     }

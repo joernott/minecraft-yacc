@@ -66,6 +66,7 @@ A task is done when
 | 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | ✅ |
 | 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 | 30 | Findings, more weather vanes | Rods inside the figures, elevators at the build limit; circle, pentagram, star of David, creeper | ✅ |
+| 31 | Weather vane details | Outlines of two pixels, a line under the creeper, figures that can be clicked | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -480,6 +481,17 @@ A task is done when
 | 30.2 | Weather vanes with a filled circle, a pentagram and a star of David (outlines), and a creeper head with holes for eyes and mouth. | ✅ |
 | 30.3 | Elevators at the build limit are a target: the world counts the place above it as never loaded, so the elevator itself is checked. GameTest. | ✅ |
 | 30.4 | Render check, tests on all nodes. | ✅ |
+
+## Sprint 31: Weather vane details
+
+**Goal:** Jörn's wishes of 2026-12-04 for the new weather vanes.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 31.1 | Pentagram and star of David with lines of two pixels, on a map of 16 pixels (the middle of the pentagram stays open). | ✅ |
+| 31.2 | A line of one pixel along the bottom of the creeper, joining the face to the rod. | ✅ |
+| 31.3 | The whole figure can be clicked (outline shape of the rod and the rows of the figure), e.g. to give it a skin; the collision stays the rod. Unit test, GameTest. | ✅ |
+| 31.4 | Render check, tests on all nodes. | ✅ |
 
 ## Risks
 

@@ -104,4 +104,32 @@ class VaneShapesTest {
         // The outlines are hollow in the middle of their arms, the circle is filled
         assertTrue(VaneShapes.Figure.CIRCLE.filled(7, 7));
     }
+
+    /** Task 31.3: the figure can be clicked: its click boxes cover its pixels, the collision is only the rod. */
+    @Test
+    void theFigureCanBeClicked() {
+        for (Side facing : new Side[] {Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST}) {
+            var boxes = VaneShapes.clickBoxes(VaneShapes.Figure.ROOSTER, facing);
+            assertTrue(boxes.size() > 10, facing.toString());
+            assertEquals(
+                    1,
+                    VaneShapes.shape(VaneShapes.Figure.ROOSTER, facing).boxes().size());
+            // Every face of the figure lies on a click box
+            for (Face face : VaneShapes.shape(VaneShapes.Figure.ROOSTER, facing).faces()) {
+                var center = face.positions().stream()
+                        .reduce(de.joernott.yacc.core.geometry.Vec3::add)
+                        .orElseThrow()
+                        .scale(1.0 / face.positions().size());
+                assertTrue(
+                        boxes.stream()
+                                .anyMatch(b -> center.x() >= b.minX() - 1e-9
+                                        && center.x() <= b.maxX() + 1e-9
+                                        && center.y() >= b.minY() - 1e-9
+                                        && center.y() <= b.maxY() + 1e-9
+                                        && center.z() >= b.minZ() - 1e-9
+                                        && center.z() <= b.maxZ() + 1e-9),
+                        facing + " " + center);
+            }
+        }
+    }
 }
