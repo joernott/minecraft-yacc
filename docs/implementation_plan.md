@@ -466,7 +466,7 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 29.1 | Changelog, README, Modrinth text, screenshots. | |
+| 29.1 | Changelog, README, Modrinth text, screenshots. | ✅ |
 | 29.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
 
 ## Risks
