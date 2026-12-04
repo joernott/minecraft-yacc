@@ -63,6 +63,10 @@ BLOCKS = {
     "weather_vane_fox": ("Weather Vane (Fox)", "Wetterfahne (Fuchs)", 1),
     "weather_vane_rabbit": ("Weather Vane (Rabbit)", "Wetterfahne (Hase)", 1),
     "weather_vane_fish": ("Weather Vane (Fish)", "Wetterfahne (Fisch)", 1),
+    "weather_vane_circle": ("Weather Vane (Circle)", "Wetterfahne (Kreis)", 1),
+    "weather_vane_pentagram": ("Weather Vane (Pentagram)", "Wetterfahne (Pentagramm)", 1),
+    "weather_vane_star_of_david": ("Weather Vane (Star of David)", "Wetterfahne (Davidstern)", 1),
+    "weather_vane_creeper": ("Weather Vane (Creeper)", "Wetterfahne (Creeper)", 1),
 }
 
 # The alloys that are cut into yacc blocks; Create's andesite alloy only if Create is installed

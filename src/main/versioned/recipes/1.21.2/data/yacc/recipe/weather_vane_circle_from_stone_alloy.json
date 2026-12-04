@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yacc:stone_alloy",
+  "result": {
+    "id": "yacc:weather_vane_circle",
+    "count": 1
+  }
+}

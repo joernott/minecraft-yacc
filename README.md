@@ -13,6 +13,7 @@ Version 0.6.0 adds the paintbrush, which picks up the camouflage of a block and 
 ![Lightning rods](docs/images/lightning-rods.png)
 ![Roofs with anchors and a lightning rod](docs/images/anchors.png)
 ![Weather vanes](docs/images/weather-vanes.png)
+![Weather vanes: crescent, horse, circle, pentagram, star of David and creeper](docs/images/weather-vanes-new.png)
 ![Roofs painted with the paintbrush](docs/images/paintbrush.png)
 ![Elevators: bare with arrows, camouflaged, and with one skin](docs/images/elevators.png)
 ![Anchor slabs with a lightning rod, a weather vane and a lantern](docs/images/anchor-slabs.png)

@@ -65,6 +65,7 @@ A task is done when
 | 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | ✅ |
 | 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | ✅ |
 | 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
+| 30 | Findings, more weather vanes | Rods inside the figures, elevators at the build limit; circle, pentagram, star of David, creeper | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -468,6 +469,17 @@ A task is done when
 |---|---|:---:|
 | 29.1 | Changelog, README, Modrinth text, screenshots. | ✅ |
 | 29.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
+
+## Sprint 30: Findings of the manual test, more weather vanes
+
+**Goal:** Jörn's findings of 2026-12-04 and four new weather vanes, before the release of 0.6.0.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 30.1 | The rod of a weather vane ends at the top of the first part of the figure it reaches: inside the crescent, not above the animals. | ✅ |
+| 30.2 | Weather vanes with a filled circle, a pentagram and a star of David (outlines), and a creeper head with holes for eyes and mouth. | ✅ |
+| 30.3 | Elevators at the build limit are a target: the world counts the place above it as never loaded, so the elevator itself is checked. GameTest. | ✅ |
+| 30.4 | Render check, tests on all nodes. | ✅ |
 
 ## Risks
 

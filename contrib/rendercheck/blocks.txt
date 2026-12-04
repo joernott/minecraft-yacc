@@ -939,3 +939,20 @@ position
 /tp @s 79.5 -55 116.5 0 15
 wait 40
 screenshot elevators
+
+# Task 30.1, 30.2: the rod ends inside the crescent and the animals; the new figures circle, pentagram, star of David
+# and creeper (iron rods, gold figures), facing east
+/fill 86 -60 110 98 -55 116 minecraft:air
+/fill 87 -60 113 96 -60 113 minecraft:stone_bricks
+/setblock 87 -59 113 yacc:weather_vane_crescent[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 89 -59 113 yacc:weather_vane_horse[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 91 -59 113 yacc:weather_vane_circle[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 93 -59 113 yacc:weather_vane_pentagram[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 95 -59 113 yacc:weather_vane_star_of_david[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 96 -59 113 yacc:weather_vane_creeper[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/tp @s 91.5 -58.5 109.5 0 10
+wait 40
+screenshot weather-vanes-new
+/tp @s 88.5 -58.7 111.3 0 10
+wait 40
+screenshot weather-vanes-rods

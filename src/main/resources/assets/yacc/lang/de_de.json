@@ -125,6 +125,10 @@
   "yacc.figure.fox": "Fuchs",
   "yacc.figure.rabbit": "Hase",
   "yacc.figure.fish": "Fisch",
+  "yacc.figure.circle": "Kreis",
+  "yacc.figure.pentagram": "Pentagramm",
+  "yacc.figure.star_of_david": "Davidstern",
+  "yacc.figure.creeper": "Creeper",
   "block.yacc.weather_vane_cross": "Wetterfahne (Kreuz)",
   "block.yacc.weather_vane_crescent": "Wetterfahne (Halbmond)",
   "block.yacc.weather_vane_star": "Wetterfahne (Stern)",
@@ -140,5 +144,9 @@
   "block.yacc.weather_vane_fish": "Wetterfahne (Fisch)",
   "block.yacc.weather_vane_pole": "Wetterfahnenstange",
   "block.yacc.anchor_slab": "Ankerstufe",
-  "block.yacc.elevator": "Aufzug"
+  "block.yacc.elevator": "Aufzug",
+  "block.yacc.weather_vane_circle": "Wetterfahne (Kreis)",
+  "block.yacc.weather_vane_pentagram": "Wetterfahne (Pentagramm)",
+  "block.yacc.weather_vane_star_of_david": "Wetterfahne (Davidstern)",
+  "block.yacc.weather_vane_creeper": "Wetterfahne (Creeper)"
 }
