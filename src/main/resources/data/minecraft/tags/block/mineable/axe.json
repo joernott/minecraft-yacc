@@ -37,6 +37,10 @@
     "yacc:weather_vane_cat",
     "yacc:weather_vane_fox",
     "yacc:weather_vane_rabbit",
-    "yacc:weather_vane_fish"
+    "yacc:weather_vane_fish",
+    "yacc:weather_vane_circle",
+    "yacc:weather_vane_pentagram",
+    "yacc:weather_vane_star_of_david",
+    "yacc:weather_vane_creeper"
   ]
 }

@@ -125,6 +125,10 @@
   "yacc.figure.fox": "Fox",
   "yacc.figure.rabbit": "Rabbit",
   "yacc.figure.fish": "Fish",
+  "yacc.figure.circle": "Circle",
+  "yacc.figure.pentagram": "Pentagram",
+  "yacc.figure.star_of_david": "Star of David",
+  "yacc.figure.creeper": "Creeper",
   "block.yacc.weather_vane_cross": "Weather Vane (Cross)",
   "block.yacc.weather_vane_crescent": "Weather Vane (Crescent)",
   "block.yacc.weather_vane_star": "Weather Vane (Star)",
@@ -140,5 +144,9 @@
   "block.yacc.weather_vane_fish": "Weather Vane (Fish)",
   "block.yacc.weather_vane_pole": "Weather Vane Pole",
   "block.yacc.anchor_slab": "Anchor Slab",
-  "block.yacc.elevator": "Elevator"
+  "block.yacc.elevator": "Elevator",
+  "block.yacc.weather_vane_circle": "Weather Vane (Circle)",
+  "block.yacc.weather_vane_pentagram": "Weather Vane (Pentagram)",
+  "block.yacc.weather_vane_star_of_david": "Weather Vane (Star of David)",
+  "block.yacc.weather_vane_creeper": "Weather Vane (Creeper)"
 }

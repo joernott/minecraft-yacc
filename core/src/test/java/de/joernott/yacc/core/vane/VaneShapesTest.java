@@ -8,14 +8,14 @@ import de.joernott.yacc.core.geometry.Side;
 import org.junit.jupiter.api.Test;
 
 class VaneShapesTest {
-    /** Every figure fits into the block, the pole goes through the whole block and only it has collision. */
+    /** Every figure fits into the block, and only the rod has collision. */
     @Test
     void figuresFitIntoTheBlock() {
         for (VaneShapes.Figure figure : VaneShapes.Figure.values()) {
             for (Side facing : new Side[] {Side.NORTH, Side.EAST, Side.SOUTH, Side.WEST}) {
                 var shape = VaneShapes.shape(figure, facing);
                 assertEquals(1, shape.boxes().size(), figure.toString());
-                assertEquals(VaneShapes.pole(), shape.boxes().get(0));
+                assertEquals(VaneShapes.rodTop(figure), shape.boxes().get(0).maxY(), 1e-9);
                 for (Face face : shape.faces()) {
                     for (var p : face.positions()) {
                         assertTrue(
@@ -61,5 +61,47 @@ class VaneShapesTest {
                 }
             }
         }
+    }
+
+    /** Task 30.1: the rod ends inside the figure: in the crescent's band, at the top of an animal, not above it. */
+    @Test
+    void theRodEndsInsideTheFigure() {
+        assertEquals(1, VaneShapes.rodTop(VaneShapes.Figure.CROSS), 1e-9);
+        for (VaneShapes.Figure figure : VaneShapes.Figure.values()) {
+            if (figure == VaneShapes.Figure.CROSS) {
+                continue;
+            }
+            double top = VaneShapes.rodTop(figure);
+            int figureTop = 16 - (16 - figure.height()) / 2;
+            assertTrue(top > 0 && top * 16 <= figureTop + 1e-9, figure + " " + top * 16);
+            // The pixel just under the end of the rod belongs to the figure
+            int row = figureTop - (int) Math.round(top * 16);
+            int x0 = (16 - figure.width()) / 2;
+            assertTrue(figure.filled(7 - x0, row) || figure.filled(8 - x0, row), figure + " row " + row);
+        }
+        // The crescent: the rod ends in its lower band, far below the top of the block
+        assertTrue(VaneShapes.rodTop(VaneShapes.Figure.CRESCENT) < 0.5);
+    }
+
+    /** Task 30.2: the new figures; prints their maps. */
+    @Test
+    void theSymbolsAndTheCreeper() {
+        for (VaneShapes.Figure figure : new VaneShapes.Figure[] {
+            VaneShapes.Figure.CIRCLE, VaneShapes.Figure.PENTAGRAM, VaneShapes.Figure.STAR_OF_DAVID,
+            VaneShapes.Figure.CREEPER, VaneShapes.Figure.CRESCENT, VaneShapes.Figure.ROOSTER
+        }) {
+            System.out.println(figure + " rod " + VaneShapes.rodTop(figure) * 16);
+            for (int row = 0; row < figure.height(); row++) {
+                StringBuilder line = new StringBuilder();
+                for (int column = 0; column < figure.width(); column++) {
+                    line.append(figure.filled(column, row) ? '#' : '.');
+                }
+                System.out.println(line);
+            }
+        }
+        // The creeper's eyes are holes, its corners are filled
+        assertTrue(!VaneShapes.Figure.CREEPER.filled(2, 4) && VaneShapes.Figure.CREEPER.filled(0, 0));
+        // The outlines are hollow in the middle of their arms, the circle is filled
+        assertTrue(VaneShapes.Figure.CIRCLE.filled(7, 7));
     }
 }

@@ -196,7 +196,15 @@ public final class VaneShapes {
             "################",
             "###############.",
             "...........##...",
-        });
+        }),
+        /** A big filled circle (task 30.2). */
+        CIRCLE(disc()),
+        /** A pentagram: the outline of a five-pointed star drawn with five lines (task 30.2). */
+        PENTAGRAM(outline(pentagram())),
+        /** The star of David: the outlines of two triangles (task 30.2). */
+        STAR_OF_DAVID(outline(starOfDavid())),
+        /** The head of a creeper, with holes for its eyes and mouth (task 30.2). */
+        CREEPER(creeper());
 
         private final String[] pixels;
 
@@ -252,6 +260,123 @@ public final class VaneShapes {
         return rows;
     }
 
+    /** The size of the maps of the circle, pentagram and star of David: like the eight-pointed star. */
+    private static final int SYMBOL = 15;
+
+    /** The circle: the pixels within 7.5 pixels of the middle of the map. */
+    private static String[] disc() {
+        String[] rows = new String[SYMBOL];
+        double middle = SYMBOL / 2.0;
+        for (int row = 0; row < SYMBOL; row++) {
+            StringBuilder line = new StringBuilder();
+            for (int column = 0; column < SYMBOL; column++) {
+                double x = column + 0.5 - middle;
+                double y = middle - (row + 0.5);
+                line.append(x * x + y * y <= middle * middle ? '#' : '.');
+            }
+            rows[row] = line.toString();
+        }
+        return rows;
+    }
+
+    /** A point on the circle around the middle of the map, at an angle in degrees from the right, counter-clockwise. */
+    private static double[] corner(double degrees) {
+        double radius = SYMBOL / 2.0 - 0.3;
+        double angle = Math.toRadians(degrees);
+        return new double[] {radius * Math.cos(angle), radius * Math.sin(angle)};
+    }
+
+    /** The five lines of the pentagram, pointing up: each corner joined to the second next. */
+    private static List<double[][]> pentagram() {
+        List<double[][]> lines = new ArrayList<>();
+        for (int k = 0; k < 5; k++) {
+            lines.add(new double[][] {corner(90 + 72 * k), corner(90 + 72 * (k + 2))});
+        }
+        return lines;
+    }
+
+    /** The six lines of the star of David: a triangle pointing up and one pointing down. */
+    private static List<double[][]> starOfDavid() {
+        List<double[][]> lines = new ArrayList<>();
+        for (int start : new int[] {90, 270}) {
+            for (int k = 0; k < 3; k++) {
+                lines.add(new double[][] {corner(start + 120 * k), corner(start + 120 * (k + 1))});
+            }
+        }
+        return lines;
+    }
+
+    /** The pixels near the lines (x right, y up, from the middle of the map): outlines one pixel thick. */
+    private static String[] outline(List<double[][]> lines) {
+        String[] rows = new String[SYMBOL];
+        double middle = SYMBOL / 2.0;
+        for (int row = 0; row < SYMBOL; row++) {
+            StringBuilder line = new StringBuilder();
+            for (int column = 0; column < SYMBOL; column++) {
+                double x = column + 0.5 - middle;
+                double y = middle - (row + 0.5);
+                boolean near = false;
+                for (double[][] segment : lines) {
+                    near |= distance(x, y, segment[0], segment[1]) <= 0.55;
+                }
+                line.append(near ? '#' : '.');
+            }
+            rows[row] = line.toString();
+        }
+        return rows;
+    }
+
+    private static double distance(double x, double y, double[] a, double[] b) {
+        double dx = b[0] - a[0];
+        double dy = b[1] - a[1];
+        double t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)));
+        double px = a[0] + t * dx - x;
+        double py = a[1] + t * dy - y;
+        return Math.sqrt(px * px + py * py);
+    }
+
+    /** The face of a creeper (8 × 8 pixels, scaled to the block): holes for the eyes and the mouth. */
+    private static String[] creeper() {
+        String[] face = {
+            "########", "########", "#..##..#", "#..##..#", "###..###", "##....##", "##....##", "##.##.##",
+        };
+        String[] rows = new String[16];
+        for (int row = 0; row < 16; row++) {
+            StringBuilder line = new StringBuilder();
+            for (char c : face[row / 2].toCharArray()) {
+                line.append(c).append(c);
+            }
+            rows[row] = line.toString();
+        }
+        return rows;
+    }
+
+    /**
+     * The height where the rod of a vane ends (task 30.1): coming up from the bottom of the block, at the top of the
+     * first part of the figure it reaches, so that it doesn't stick out of the crescent or an animal. The cross is
+     * the rod crossed by a beam: its rod goes through the block.
+     */
+    public static double rodTop(Figure figure) {
+        if (figure == Figure.CROSS) {
+            return 1;
+        }
+        int x0 = (16 - figure.width()) / 2;
+        int topPixel = 16 - (16 - figure.height()) / 2;
+        boolean inside = false;
+        for (int row = figure.height() - 1; row >= 0; row--) {
+            boolean filled = false;
+            for (int pixel = (int) Math.round(POLE_FROM * 16); pixel < Math.round(POLE_TO * 16); pixel++) {
+                filled |= figure.filled(pixel - x0, row);
+            }
+            if (filled) {
+                inside = true;
+            } else if (inside) {
+                return (topPixel - row - 1) * PIXEL;
+            }
+        }
+        return inside ? topPixel * PIXEL : 1;
+    }
+
     /** The pole of a weather vane, through the whole block. */
     public static Box pole() {
         return new Box(POLE_FROM, 0, POLE_FROM, POLE_TO, 1, POLE_TO);
@@ -268,7 +393,7 @@ public final class VaneShapes {
      * and the figure stands across the block along that direction.
      */
     public static Shape shape(Figure figure, Side facing) {
-        Box pole = pole();
+        Box pole = new Box(POLE_FROM, 0, POLE_FROM, POLE_TO, rodTop(figure), POLE_TO);
         List<Face> faces = new ArrayList<>(Shapes.boxFaces(pole, side -> ROD));
         if (figure == Figure.CROSS) {
             faces.addAll(Shapes.boxFaces(

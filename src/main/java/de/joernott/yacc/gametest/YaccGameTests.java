@@ -116,6 +116,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void elevatorsWorkAtTheBuildLimit(GameTestHelper helper) {
+        ElevatorTests.elevatorsWorkAtTheBuildLimit(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void mountsComeAlong(GameTestHelper helper) {
         ElevatorTests.mountsComeAlong(helper);
     }

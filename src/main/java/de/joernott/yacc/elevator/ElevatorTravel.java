@@ -119,7 +119,9 @@ public final class ElevatorTravel {
 
     /** True if the entity and its riders fit when moved up or down by dy. */
     private static boolean fits(Level level, Entity mover, double dy) {
-        if (!level.isLoaded(BlockPos.containing(mover.getX(), mover.getY() + dy, mover.getZ()))) {
+        // The elevator under the landing place: the place itself is above the world on an elevator at the build
+        // limit, and the world counts it as never loaded (task 30.3)
+        if (!level.isLoaded(BlockPos.containing(mover.getX(), mover.getY() + dy - 1, mover.getZ()))) {
             return false;
         }
         // The mount with its riders on top: taken from the mount, since a rider is placed on it only when it ticks
@@ -140,7 +142,8 @@ public final class ElevatorTravel {
         //?}
     }
 
-    private static int top(Level level) {
+    /** The highest height of the world where a block can be. */
+    public static int top(Level level) {
         //? if >=1.21.2 {
         /*return level.getMaxY();
         *///?} else {

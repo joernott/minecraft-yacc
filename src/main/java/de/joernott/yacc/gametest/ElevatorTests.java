@@ -90,6 +90,23 @@ public final class ElevatorTests {
         helper.succeed();
     }
 
+    /** Task 30.3: an elevator at the build limit is a target, though its top is above the world. */
+    public static void elevatorsWorkAtTheBuildLimit(GameTestHelper helper) {
+        elevators(helper, 0);
+        var level = helper.getLevel();
+        BlockPos low = helper.absolutePos(LOW);
+        BlockPos top = low.atY(ElevatorTravel.top(level));
+        level.setBlock(top, YaccBlocks.ELEVATOR.get().defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setUUID(java.util.UUID.randomUUID());
+        standOn(helper, player, LOW);
+        helper.assertTrue(ElevatorTravel.travel(player, true), "The player didn't go to the build limit");
+        helper.assertTrue(
+                (int) Math.round(player.getY()) == top.getY() + 1, "The player is not on top: " + player.getY());
+        level.setBlock(top, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        helper.succeed();
+    }
+
     /** The cooldown of {@link ElevatorTravel}, plus a tick. */
     private static final class ElevatorTravelCooldown {
         static final int TICKS = 11;

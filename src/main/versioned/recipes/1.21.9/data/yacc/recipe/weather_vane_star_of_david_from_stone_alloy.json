@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "yacc:stone_alloy",
+  "result": {
+    "id": "yacc:weather_vane_star_of_david",
+    "count": 1
+  }
+}

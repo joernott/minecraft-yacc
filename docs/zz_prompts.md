@@ -257,3 +257,12 @@ Please remove the tags for now. I have one more features I want to add and when 
 The new feature I want to add are:
 - an elevator blocks. When a player jumps, while standing on an elevator block, the game looks for the next elevator block above it. If there is one, the player is teleported to that block. If there is none, he just jumps normally. If a player stands on an elevator block and starts crouching, the game looks for an elevator block below it and teleports the playert there. When not camouflaged, the elevator blocks look like the filter block but with an up/down arrow in the middle of each side.
 - A half slab with an anchor in the middle that serves the same purpose as the anchors on roofs.
+
+## 2026-12-04 – Findings of the manual test, new weather vanes
+
+I did some manual testing, here are my findings:
+- For the crescent weather vane, the vertical rod should stop inside the crescent,
+- For the animal weatcher vanes, it should not extend beyond the animal shape
+- I just built a test elevator and placed the topmost block at buildheight. Even though, there is nothing above, I could not ump there. Placing it at build height -1 works
+
+There are a few more weather vanes I'd like you to create: One with a big filled circle, a pentagram and a davids star with only the outlines and a creeper head shape with holes where mouth and eyes are
