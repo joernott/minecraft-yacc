@@ -67,6 +67,7 @@ A task is done when
 | 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 | 30 | Findings, more weather vanes | Rods inside the figures, elevators at the build limit; circle, pentagram, star of David, creeper | ✅ |
 | 31 | Weather vane details | Outlines of two pixels, a line under the creeper, figures that can be clicked | ✅ |
+| 32 | Outlines of one pixel | Pentagram and star of David with lines of one pixel again | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -492,6 +493,14 @@ A task is done when
 | 31.2 | A line of one pixel along the bottom of the creeper, joining the face to the rod. | ✅ |
 | 31.3 | The whole figure can be clicked (outline shape of the rod and the rows of the figure), e.g. to give it a skin; the collision stays the rod. Unit test, GameTest. | ✅ |
 | 31.4 | Render check, tests on all nodes. | ✅ |
+
+## Sprint 32: Outlines of one pixel
+
+**Goal:** Jörn's test of 2026-12-04: the outlines of two pixels made the pentagram and the star of David unrecognizable.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 32.1 | Pentagram and star of David with lines of one pixel on a map of 15 pixels again (as in task 30.2); render check, tests on all nodes. | ✅ |
 
 ## Risks
 

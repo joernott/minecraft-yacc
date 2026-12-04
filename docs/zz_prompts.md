@@ -270,3 +270,7 @@ There are a few more weather vanes I'd like you to create: One with a big filled
 ## 2026-12-04 – Weather vanes: thicker outlines, creeper, clicking the figures
 
 Yes, please try drawing them with two pixels. Also draw a 1 pixel line at the bottom of the creeper. at the moment, the rod is not connected to the majority of the vane. I've also noticed, that you can't click on the shapes itself to skin them, you must click on the rod. Can you change that, so I can click on any part of the shape?
+
+## 2026-12-04 – Outlines of one pixel again
+
+The two pixel shapes for the pentagram and davids star make the shapes nor recognizable. Please revert them to the one pixel lines the were before. Otherwise, the test went fine.
