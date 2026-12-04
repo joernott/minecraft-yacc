@@ -101,6 +101,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void anchorSlabsCarryRodsAndLanterns(GameTestHelper helper) {
+        SlabTests.anchorSlabsCarryRodsAndLanterns(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
         DoorTests.doorBlocksTakeTheSkinOfTheirDoor(helper);
     }

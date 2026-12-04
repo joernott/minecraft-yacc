@@ -880,3 +880,18 @@ sneak-attack 54 -60 125
 /tp @s 53 -58.5 120 0 30
 wait 40
 screenshot brush
+
+# Sprint 27: anchor slabs: an empty bottom slab, a stone brick bottom slab with a lightning rod, one with a weather
+# vane, and a top slab (unlinked: oak, with a copper anchor) under a stone block with a lantern hanging from it
+/fill 60 -60 120 70 -55 126 minecraft:air
+/setblock 61 -60 123 yacc:anchor_slab[half=bottom]
+/setblock 63 -60 123 yacc:anchor_slab[half=bottom]{skins:{up:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -59 123 yacc:lightning_rod[facing=up]{skins:{rod:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 123 yacc:anchor_slab[half=bottom]{skins:{up:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -59 123 yacc:weather_vane_rooster[facing=east]{skins:{rod:{item:{id:"minecraft:iron_block",count:1},rotation:0,alternate:0b},figure:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}}}
+/setblock 67 -57 123 minecraft:stone
+/setblock 67 -58 123 yacc:anchor_slab[half=top]{skins:{up:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},down:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},side:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b},anchor:{item:{id:"minecraft:copper_block",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 67 -59 123 minecraft:lantern[hanging=true]
+/tp @s 64 -58.6 119.5 0 15
+wait 40
+screenshot anchor-slabs

@@ -47,6 +47,7 @@ BLOCKS = {
     "door_extension": ("Door Extension", "Türverlängerung", 3),
     "filter_block": ("Filter Block", "Filterblock", 1),
     "lightning_rod": ("Lightning Rod", "Blitzableiter", 1),
+    "anchor_slab": ("Anchor Slab", "Ankerstufe", 2),
     "weather_vane_pole": ("Weather Vane Pole", "Wetterfahnenstange", 1),
     "weather_vane_cross": ("Weather Vane (Cross)", "Wetterfahne (Kreuz)", 1),
     "weather_vane_crescent": ("Weather Vane (Crescent)", "Wetterfahne (Halbmond)", 1),

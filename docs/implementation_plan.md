@@ -61,7 +61,10 @@ A task is done when
 | 23 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
 | 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | ✅ |
 | 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | ✅ |
-| 26 | Release 0.7.0 | The paintbrush on all ten nodes, released | ✅ |
+| 26 | Release 0.7.0 | The paintbrush on all ten nodes; prepared, then merged into 0.6.0 (decision of 2026-12-04) | ✅ |
+| 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | |
+| 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | |
+| 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
 ## Sprint 0: Concept and plan
 
@@ -433,7 +436,38 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 26.1 | Version, changelog, README, Modrinth text, screenshots. | ✅ |
-| 26.2 | Tests on all nodes, release; Jörn pushes the tag `v0.7.0`. | ✅ |
+| 26.2 | Tests on all nodes; the local tag `v0.7.0` was removed again: the paintbrush is released with 0.6.0 (Jörn, 2026-12-04). | ✅ |
+
+## Sprint 27: Anchor slab
+
+**Goal:** version 0.6.0 again, and the anchor slab ([concept review](concept_review_elevator.md)).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 27.1 | Concept: elevator and anchor slab in `concept_review_elevator.md` and `concept.md`; the tags of 0.6.0 and 0.7.0 removed, version back to 0.6.0, changelog and README merged. | ✅ |
+| 27.2 | `core`: the shape of the anchor slab (bottom and top, slots top, bottom, side, anchor), unit tests. | ✅ |
+| 27.3 | The block: placement like slabs, waterlogging, item, recipe, translations, brush kind. | ✅ |
+| 27.4 | GameTests, render check; tests on all nodes. | |
+
+## Sprint 28: Elevator
+
+**Goal:** elevator blocks that take players and their mounts up and down.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 28.1 | `core`: the search for the target elevator (up and down, unlimited, skipping targets without room), unit tests. | |
+| 28.2 | The block: six face slots, the bare look with arrows (only on sides without skin), item, recipe, translations. | |
+| 28.3 | Client: noticing jumping and crouching on an elevator (also on a mount) and asking the server; server: checks, teleport with mount, cooldown, sound. | |
+| 28.4 | GameTests, render check; tests on all nodes. | |
+
+## Sprint 29: Release 0.6.0
+
+**Goal:** version 0.6.0 with all its features for all ten nodes.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 29.1 | Changelog, README, Modrinth text, screenshots. | |
+| 29.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
 
 ## Risks
 

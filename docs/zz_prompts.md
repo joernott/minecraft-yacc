@@ -249,3 +249,11 @@ Another thing I noticed on the steep roof: There is still a 1 pixel gap between 
 ## 2026-12-03 – Paintbrush
 
 I also want to add a new item: A thick square paintbrush. It's default brush color in its neutral state is white. If you right click on a copycat block (ideally also on a copycat block from other mods), it picks up the camouflage settings. When left clicking on a copycat or having the paintbrush in the off hand, it applies exactly those settings to the placed block, using items from the players inventory as needed. In neutral state, it removes all camouflage blocks and resets the link state to default. When crouching while left clicking, the block and all connected copycats are filled as if they were left clicked with the brush. Shift-right clicking the brush resets it to the neutral state.
+
+## 2026-12-04 – Elevator and anchor slab
+
+Please remove the tags for now. I have one more features I want to add and when everything is tested, it should result in a version 0.6.0.
+
+The new feature I want to add are:
+- an elevator blocks. When a player jumps, while standing on an elevator block, the game looks for the next elevator block above it. If there is one, the player is teleported to that block. If there is none, he just jumps normally. If a player stands on an elevator block and starts crouching, the game looks for an elevator block below it and teleports the playert there. When not camouflaged, the elevator blocks look like the filter block but with an up/down arrow in the middle of each side.
+- A half slab with an anchor in the middle that serves the same purpose as the anchors on roofs.

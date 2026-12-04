@@ -47,6 +47,11 @@ public final class Anchor {
         return new Shape(faces, boxes, shape.occlusion());
     }
 
+    /** The box of the anchor from height {@code from} to {@code to} (the anchor slab, sprint 27). */
+    public static Box box(double from, double to) {
+        return new Box(FROM, from, FROM, TO, to, TO);
+    }
+
     /** The side on which the anchor reaches out of the block: the top, or the bottom of an upside-down roof. */
     public static Side side(boolean upsideDown) {
         return upsideDown ? Side.DOWN : Side.UP;
