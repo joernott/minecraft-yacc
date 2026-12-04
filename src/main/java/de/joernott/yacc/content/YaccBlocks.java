@@ -49,6 +49,7 @@ public final class YaccBlocks {
     /** The weather vanes (sprint 22), one per figure, in the order of the figures. */
     public static final List<Supplier<de.joernott.yacc.block.WeatherVaneBlock>> WEATHER_VANES = new ArrayList<>();
     public static Supplier<de.joernott.yacc.block.WeatherVanePoleBlock> WEATHER_VANE_POLE;
+    public static Supplier<de.joernott.yacc.block.AnchorSlabBlock> ANCHOR_SLAB;
 
     private YaccBlocks() {}
 
@@ -92,6 +93,8 @@ public final class YaccBlocks {
         FILTER_BLOCK = copycat("filter_block", p -> new FilterBlock(p.dynamicShape()));
         // The lightning rod (sprint 20)
         LIGHTNING_ROD = copycat("lightning_rod", de.joernott.yacc.block.LightningRodBlock::new);
+        // The anchor slab (sprint 27)
+        ANCHOR_SLAB = copycat("anchor_slab", de.joernott.yacc.block.AnchorSlabBlock::new);
         // The weather vanes (sprint 22) and their pole (task 23.3)
         WEATHER_VANE_POLE = copycat("weather_vane_pole", de.joernott.yacc.block.WeatherVanePoleBlock::new);
         for (de.joernott.yacc.core.vane.VaneShapes.Figure figure : de.joernott.yacc.core.vane.VaneShapes.Figure.values()) {

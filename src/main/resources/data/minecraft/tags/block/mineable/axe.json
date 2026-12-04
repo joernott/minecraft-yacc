@@ -22,6 +22,7 @@
     "yacc:door_extension",
     "yacc:filter_block",
     "yacc:lightning_rod",
+    "yacc:anchor_slab",
     "yacc:weather_vane_pole",
     "yacc:weather_vane_cross",
     "yacc:weather_vane_crescent",
