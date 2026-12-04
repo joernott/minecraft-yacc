@@ -64,9 +64,10 @@ A task is done when
 | 26 | Release 0.7.0 | The paintbrush on all ten nodes; prepared, then merged into 0.6.0 (decision of 2026-12-04) | ✅ |
 | 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | ✅ |
 | 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | ✅ |
-| 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
+| 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | ✅ |
 | 30 | Findings, more weather vanes | Rods inside the figures, elevators at the build limit; circle, pentagram, star of David, creeper | ✅ |
 | 31 | Weather vane details | Outlines of two pixels, a line under the creeper, figures that can be clicked | ✅ |
+| 32 | Outlines of one pixel | Pentagram and star of David with lines of one pixel again | ✅ |
 
 ## Sprint 0: Concept and plan
 
@@ -469,7 +470,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 29.1 | Changelog, README, Modrinth text, screenshots. | ✅ |
-| 29.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0`. | |
+| 29.2 | Tests on all nodes, release; Jörn pushes the tag `v0.6.0` (created after sprint 32, with the findings of sprints 30–32). | ✅ |
 
 ## Sprint 30: Findings of the manual test, more weather vanes
 
@@ -492,6 +493,14 @@ A task is done when
 | 31.2 | A line of one pixel along the bottom of the creeper, joining the face to the rod. | ✅ |
 | 31.3 | The whole figure can be clicked (outline shape of the rod and the rows of the figure), e.g. to give it a skin; the collision stays the rod. Unit test, GameTest. | ✅ |
 | 31.4 | Render check, tests on all nodes. | ✅ |
+
+## Sprint 32: Outlines of one pixel
+
+**Goal:** Jörn's test of 2026-12-04: the outlines of two pixels made the pentagram and the star of David unrecognizable.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 32.1 | Pentagram and star of David with lines of one pixel on a map of 15 pixels again (as in task 30.2); render check, tests on all nodes. | ✅ |
 
 ## Risks
 

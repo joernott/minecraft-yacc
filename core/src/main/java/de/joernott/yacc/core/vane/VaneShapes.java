@@ -260,11 +260,11 @@ public final class VaneShapes {
         return rows;
     }
 
-    /** The size of the map of the circle: like the eight-pointed star. */
+    /**
+     * The size of the maps of the circle, pentagram and star of David: like the eight-pointed star. Lines of two
+     * pixels on a map of 16 made the outlines unrecognizable (task 32.1).
+     */
     private static final int SYMBOL = 15;
-
-    /** The size of the maps of the pentagram and the star of David: the whole block, symmetric (task 31.1). */
-    private static final int OUTLINE = 16;
 
     /** The circle: the pixels within 7.5 pixels of the middle of the map. */
     private static String[] disc() {
@@ -284,7 +284,7 @@ public final class VaneShapes {
 
     /** A point on the circle around the middle of the map, at an angle in degrees from the right, counter-clockwise. */
     private static double[] corner(double degrees) {
-        double radius = OUTLINE / 2.0 - 0.6;
+        double radius = SYMBOL / 2.0 - 0.3;
         double angle = Math.toRadians(degrees);
         return new double[] {radius * Math.cos(angle), radius * Math.sin(angle)};
     }
@@ -309,18 +309,18 @@ public final class VaneShapes {
         return lines;
     }
 
-    /** The pixels near the lines (x right, y up, from the middle of the map): outlines two pixels thick (31.1). */
+    /** The pixels near the lines (x right, y up, from the middle of the map): outlines one pixel thick. */
     private static String[] outline(List<double[][]> lines) {
-        String[] rows = new String[OUTLINE];
-        double middle = OUTLINE / 2.0;
-        for (int row = 0; row < OUTLINE; row++) {
+        String[] rows = new String[SYMBOL];
+        double middle = SYMBOL / 2.0;
+        for (int row = 0; row < SYMBOL; row++) {
             StringBuilder line = new StringBuilder();
-            for (int column = 0; column < OUTLINE; column++) {
+            for (int column = 0; column < SYMBOL; column++) {
                 double x = column + 0.5 - middle;
                 double y = middle - (row + 0.5);
                 boolean near = false;
                 for (double[][] segment : lines) {
-                    near |= distance(x, y, segment[0], segment[1]) <= 0.85;
+                    near |= distance(x, y, segment[0], segment[1]) <= 0.55;
                 }
                 line.append(near ? '#' : '.');
             }
