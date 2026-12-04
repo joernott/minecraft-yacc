@@ -62,7 +62,7 @@ A task is done when
 | 24 | Paintbrush | Pick up and paint the camouflage of yacc blocks; eyedropper; neutral brush; fill connected blocks | ✅ |
 | 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | ✅ |
 | 26 | Release 0.7.0 | The paintbrush on all ten nodes; prepared, then merged into 0.6.0 (decision of 2026-12-04) | ✅ |
-| 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | |
+| 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | ✅ |
 | 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | |
 | 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
@@ -447,7 +447,7 @@ A task is done when
 | 27.1 | Concept: elevator and anchor slab in `concept_review_elevator.md` and `concept.md`; the tags of 0.6.0 and 0.7.0 removed, version back to 0.6.0, changelog and README merged. | ✅ |
 | 27.2 | `core`: the shape of the anchor slab (bottom and top, slots top, bottom, side, anchor), unit tests. | ✅ |
 | 27.3 | The block: placement like slabs, waterlogging, item, recipe, translations, brush kind. | ✅ |
-| 27.4 | GameTests, render check; tests on all nodes. | |
+| 27.4 | GameTests, render check; tests on all nodes. | ✅ |
 
 ## Sprint 28: Elevator
 
