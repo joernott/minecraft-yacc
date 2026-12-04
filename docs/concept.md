@@ -174,9 +174,9 @@ A copycat of Minecraft's lightning rod, with its shape: a rod of 2 × 2 pixels a
 
 A weather vane is the rod of the lightning rod without the knob, standing upright on a block, with a figure at its top that is 1 pixel thick and fills the width of the block, the rod going through it (task 23.3): a **cross** (the rod crossed by a horizontal beam), a **crescent** opening diagonally upwards, an **eight-pointed star**, or the side view of an animal: **rooster, cow, pig, sheep, horse, wolf, cat, fox, rabbit, fish**. The animals are the side views of Minecraft's models, scaled to the block. Each figure is its own item (cut in the stonecutter); the dialog can change it. Weather vanes face one of the four directions; they don't turn with the wind and don't attract lightning. Slots: **rod** and **figure**. The **weather vane pole** is the bare rod over the full height of a block: stacked on each other, poles carry a weather vane several blocks high. Empty rods and figures are solid dark iron.
 
-## Paintbrush (0.7.0)
+## Paintbrush (0.6.0)
 
-The paintbrush is a thick square brush that copies the camouflage of one block to others ([concept review 0.7](concept_review_0.7.md)). It carries the skin of every slot with its texture rotation and alternate texture, and the link state; it never changes the shape of a block (facing, hinge style, anchor, figure).
+The paintbrush is a thick square brush that copies the camouflage of one block to others ([concept review of the paintbrush](concept_review_0.7.md)). It carries the skin of every slot with its texture rotation and alternate texture, and the link state; it never changes the shape of a block (facing, hinge style, anchor, figure).
 
   - **Pick up:** right-clicking a yacc block loads its camouflage into the brush. Right-clicking any other block that is allowed as a skin loads that block as the skin of all faces (linked), like an eyedropper. A block without skins makes the brush neutral.
   - **Paint:** left-clicking a yacc block with the brush paints it and never breaks it. Slots with the same name are copied; a slot the brush has no value for gets its first skin if the brush is linked, and stays as it is if not. The skins are taken from the inventory (the off hand last); replaced skins go back into it (or drop if it is full). Slots that can't be paid keep their skin, and a message names what was missing. In creative mode nothing is taken or given back.
@@ -187,6 +187,19 @@ The paintbrush is a thick square brush that copies the camouflage of one block t
   - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles of the first skin.
   - Recipe: white wool over a yacc alloy over a stick. The brush doesn't stack and doesn't wear out.
   - **Create** (NeoForge 1.21.1, optional): the brush also picks up the material of Create's copycats (and of mods built on them, like Copycats+) and paints them with its first skin, if Create accepts it as material; the item is taken from the inventory and the old one given back. A clean brush removes the material. Sneaking fills connected Create copycats.
+
+## Elevator (0.6.0)
+
+A full block with six face slots like the filter block ([concept review](concept_review_elevator.md)). A player standing on an elevator who **jumps** is teleported onto the next elevator above, one who starts to **crouch** onto the next elevator below, in the same column, without a limit of distance. Elevators where the player doesn't fit (two free blocks, or the height of the mount and its rider) are skipped. Without a target, jumping and crouching work normally. The player lands at the same position within the block, with the same view direction and without fall speed; a cooldown of 10 ticks prevents chains while the key is held, and a soft teleport sound plays at both ends.
+
+  - **Mounts:** a player riding a mount that stands on an elevator takes it along: the mount's jump goes up, crouching goes down (the mount is teleported first; Minecraft then lets the player get off).
+  - **Look:** without camouflage, the bare look of the filter block with an up/down arrow in the middle of each side; a side with a skin shows only the skin.
+  - The client notices the jump or crouch and asks the server, which checks that the player stands on an elevator.
+  - Recipe: one elevator per alloy in the stonecutter.
+
+## Anchor slab (0.6.0)
+
+A bottom or top slab, placed like Minecraft's slabs, with the anchor of the roofs in its middle: a box of 4 × 4 pixels from the top of the bottom slab up to the top of the block, for a lightning rod or weather vane, or from the bottom of the top slab down to the bottom of the block, for a lantern. Slots: **top, bottom, side** and **anchor**. Waterloggable; two anchor slabs per alloy in the stonecutter.
 
 ## Filter block
 

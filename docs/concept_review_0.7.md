@@ -1,4 +1,4 @@
-# Concept review for 0.7.0 (2026-12-03)
+# Concept review of the paintbrush (2026-12-03)
 
 This file lists the questions about the paintbrush (prompt of 2026-12-03 in [zz_prompts.md](zz_prompts.md)) that had to be answered before sprint 24 could start. Each question came with a proposal. **Jörn answered on 2026-12-03:** connected copycats are those of the same kind (P6, changed); the eyedropper (B5), camouflage only (B1) and Create in a sprint of its own (C1) as proposed; the proposals of the other questions apply.
 
@@ -46,4 +46,4 @@ The feature: a thick square **paintbrush**. Right-clicking a copycat block picks
 
 | # | Question | Proposal |
 |---|---|---|
-| R1 | Sprints? | 24: the brush with yacc blocks (B, P, I), 25: Create copycats (C), 26: release 0.7.0. |
+| R1 | Sprints? | 24: the brush with yacc blocks (B, P, I), 25: Create copycats (C), 26: release 0.7.0. On 2026-12-04 Jörn decided to release the paintbrush with version 0.6.0 instead. |

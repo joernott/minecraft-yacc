@@ -2,17 +2,14 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
-## 0.7.0
-
-The paintbrush.
-
-- **Paintbrush**: right-click a yacc block to pick up its camouflage (the skins of all faces with their rotation and texture choice, and the link), left-click another yacc block to paint it, with the skins taken from your inventory and the replaced ones given back. Right-clicking an ordinary block loads it for all faces. Sneaking while left-clicking paints all connected blocks of the same kind (roofs, doors, ...), at most `brushFloodLimit` (256). A clean (white) brush removes the camouflage; shift-right-click cleans the brush. A brush in the off hand paints the blocks you place.
-- **Create**: on NeoForge 1.21.1 the paintbrush also picks up and paints the copycats of Create (and of mods built on them, like Copycats+). Create stays optional.
-
 ## 0.6.0
 
-Skins for every face, lightning rods, anchors and weather vanes.
+Skins for every face, lightning rods, anchors, weather vanes, the paintbrush, elevators and anchor slabs.
 
+- **Elevator**: jump on an elevator block to get to the next elevator above it, crouch to get to the next one below; mounts come along. Without camouflage it shows an up/down arrow on each side.
+- **Anchor slab**: a bottom or top slab with the anchor of the roofs in its middle, for a lightning rod or weather vane on top or a lantern below.
+- **Paintbrush**: right-click a yacc block to pick up its camouflage (the skins of all faces with their rotation and texture choice, and the link), left-click another yacc block to paint it, with the skins taken from your inventory and the replaced ones given back. Right-clicking an ordinary block loads it for all faces. Sneaking while left-clicking paints all connected blocks of the same kind (roofs, doors, ...), at most `brushFloodLimit` (256). A clean (white) brush removes the camouflage; shift-right-click cleans the brush. A brush in the off hand paints the blocks you place.
+- **Create**: on NeoForge 1.21.1 the paintbrush also picks up and paints the copycats of Create (and of mods built on them, like Copycats+). Create stays optional.
 - **A skin for every face**: roofs have the slots slope, bottom, back, left, right, ridge (shingled roofs) and anchor; doors front, back, edge and hinge; filter blocks their six faces.
 - **Link**: a new block is linked: its first skin covers all faces. The link button in the dialog (two chain links) switches it off, so that each face can get its own skin; switching it on again gives the other skins back. Blocks of older versions keep their look.
 - **Skins from the off hand**: a yacc block placed with a block in the off hand gets it as skin, taken from the inventory first. A door block that joins a door takes the skin of the door, if you have one of it.

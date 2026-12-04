@@ -1,6 +1,6 @@
 # yacc – yet another copycat
 
-**Roofs, doors, filter blocks, lightning rods and weather vanes that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps, skylights and anchors, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; filter blocks that let only the entities you choose pass; lightning rods and weather vanes for the tops of your roofs; and a paintbrush that copies the look of one block to others.
+**Roofs, doors, filter blocks, lightning rods and weather vanes that look like any block.** yacc adds blocks whose faces take the texture of any block you put into them: roofs in three pitches, with corners, caps, skylights and anchors, which also fit together where different pitches meet; doors of any size and shape that swing open around their hinges; filter blocks that let only the entities you choose pass; lightning rods and weather vanes for the tops of your roofs; elevators; and a paintbrush that copies the look of one block to others.
 
 Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.
 
