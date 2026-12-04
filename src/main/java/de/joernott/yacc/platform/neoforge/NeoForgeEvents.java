@@ -55,7 +55,10 @@ public final class NeoForgeEvents {
         });
 
         NeoForge.EVENT_BUS.addListener(
-                PlayerEvent.PlayerLoggedOutEvent.class, event -> YaccInteractions.forget(event.getEntity()));
+                PlayerEvent.PlayerLoggedOutEvent.class, event -> {
+                    YaccInteractions.forget(event.getEntity());
+                    de.joernott.yacc.elevator.ElevatorTravel.forget(event.getEntity());
+                });
     }
 }
 //?}

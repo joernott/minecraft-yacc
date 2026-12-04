@@ -106,6 +106,21 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void elevatorsTakePlayersUpAndDown(GameTestHelper helper) {
+        ElevatorTests.elevatorsTakePlayersUpAndDown(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void elevatorsWithoutRoomAreSkipped(GameTestHelper helper) {
+        ElevatorTests.elevatorsWithoutRoomAreSkipped(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void mountsComeAlong(GameTestHelper helper) {
+        ElevatorTests.mountsComeAlong(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void doorBlocksTakeTheSkinOfTheirDoor(GameTestHelper helper) {
         DoorTests.doorBlocksTakeTheSkinOfTheirDoor(helper);
     }

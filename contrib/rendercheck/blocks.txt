@@ -458,6 +458,8 @@ screenshot hips-wide
 /summon minecraft:item_frame 2 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:weather_vane_pole",count:1}}
 /summon minecraft:item_frame -4 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:paintbrush",count:1}}
 /summon minecraft:item_frame 4 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:paintbrush",count:1,components:{"minecraft:dyed_color":11546150}}}
+/summon minecraft:item_frame -6 -60 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:elevator",count:1}}
+/summon minecraft:item_frame -6 -59 80 {Facing:2b,Fixed:1b,Invulnerable:1b,Item:{id:"yacc:anchor_slab",count:1}}
 /tp @s 0.5 -59 75.5 0 10
 wait 60
 screenshot items
@@ -895,3 +897,45 @@ screenshot brush
 /tp @s 64 -58.6 119.5 0 15
 wait 40
 screenshot anchor-slabs
+
+# Sprint 28: elevators. A shaft: a bare elevator at the bottom, a camouflaged one (stone bricks, no arrows) and one
+# with a skin on its north face only (arrows on the other sides). The player jumps up twice and crouches down once,
+# in survival mode (flying players don't stand on blocks); "position" writes the height to the log. Then a horse
+# with its rider goes up a second shaft.
+/fill 74 -60 118 84 -45 128 minecraft:air
+/setblock 78 -60 123 yacc:elevator
+/setblock 78 -56 123 yacc:elevator{skins:{top:{item:{id:"minecraft:stone_bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 78 -52 123 yacc:elevator{skins:{north:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}},linked:0b}
+/setblock 82 -60 123 yacc:elevator
+/setblock 82 -55 123 yacc:elevator
+/gamemode survival
+/tp @s 78.5 -59 123.5 0 0
+wait 30
+position
+hold jump 3
+wait 20
+position
+hold jump 3
+wait 20
+position
+hold sneak 3
+wait 20
+position
+/summon minecraft:horse 82.5 -59 123.5 {Tame:1b,SaddleItem:{id:"minecraft:saddle",count:1}}
+/tp @s 82.5 -59 121.5 0 0
+wait 10
+/ride @s mount @e[type=minecraft:horse,limit=1,sort=nearest]
+wait 20
+position
+hold jump 3
+wait 30
+position
+hold sneak 3
+wait 30
+position
+/data get entity @e[type=minecraft:horse,limit=1] Pos
+/gamemode creative
+/kill @e[type=minecraft:horse]
+/tp @s 79.5 -55 116.5 0 15
+wait 40
+screenshot elevators

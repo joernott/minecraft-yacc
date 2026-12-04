@@ -41,6 +41,7 @@ public final class YaccItems {
     public static Supplier<Item> FILTER_BLOCK;
     public static Supplier<Item> LIGHTNING_ROD;
     public static Supplier<Item> ANCHOR_SLAB;
+    public static Supplier<Item> ELEVATOR;
 
     private YaccItems() {}
 
@@ -78,6 +79,7 @@ public final class YaccItems {
         FILTER_BLOCK = blockItem("filter_block", YaccBlocks.FILTER_BLOCK);
         LIGHTNING_ROD = blockItem("lightning_rod", YaccBlocks.LIGHTNING_ROD);
         ANCHOR_SLAB = blockItem("anchor_slab", YaccBlocks.ANCHOR_SLAB);
+        ELEVATOR = blockItem("elevator", YaccBlocks.ELEVATOR);
         java.util.List<Supplier<Item>> vanes = new java.util.ArrayList<>();
         vanes.add(blockItem("weather_vane_pole", YaccBlocks.WEATHER_VANE_POLE));
         for (int i = 0; i < YaccBlocks.WEATHER_VANES.size(); i++) {
@@ -107,6 +109,7 @@ public final class YaccItems {
         YaccCreativeTab.add(FILTER_BLOCK, () -> true);
         YaccCreativeTab.add(LIGHTNING_ROD, () -> true);
         YaccCreativeTab.add(ANCHOR_SLAB, () -> true);
+        YaccCreativeTab.add(ELEVATOR, () -> true);
         vanes.forEach(vane -> YaccCreativeTab.add(vane, () -> true));
         YaccCreativeTab.add(PAINTBRUSH, () -> true);
         YaccCreativeTab.add(WRENCH, () -> Yacc.config().get(YaccConfig.ENABLE_WRENCH));

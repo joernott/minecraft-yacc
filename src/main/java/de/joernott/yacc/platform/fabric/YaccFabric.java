@@ -42,7 +42,10 @@ public class YaccFabric implements ModInitializer {
             return InteractionResult.SUCCESS;
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> YaccInteractions.forget(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            YaccInteractions.forget(handler.player);
+            de.joernott.yacc.elevator.ElevatorTravel.forget(handler.player);
+        });
 
         // NeoForge calls onLoad of block entities; Fabric has events
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {

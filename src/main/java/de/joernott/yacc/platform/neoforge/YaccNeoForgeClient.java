@@ -41,6 +41,10 @@ public final class YaccNeoForgeClient {
         modEventBus.addListener(RegisterColorHandlersEvent.Item.class, event -> event.register(
                 de.joernott.yacc.client.CopycatColors::brushColor, de.joernott.yacc.content.YaccItems.PAINTBRUSH.get()));
         //?}
+        // Before the player ticks: elevators (sprint 28)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                net.neoforged.neoforge.client.event.ClientTickEvent.Pre.class,
+                event -> de.joernott.yacc.client.ElevatorClient.tick(Minecraft.getInstance()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 net.neoforged.neoforge.client.event.ClientTickEvent.Post.class,
                 event -> {

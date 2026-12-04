@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "yacc:block/copycat_base",
-    "metal": "yacc:block/dark_iron"
+    "metal": "yacc:block/dark_iron",
+    "arrow": "yacc:block/elevator_arrow"
   },
   "render_type": "minecraft:cutout"
 }
