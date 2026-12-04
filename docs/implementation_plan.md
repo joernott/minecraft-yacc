@@ -63,7 +63,7 @@ A task is done when
 | 25 | Create copycats | The paintbrush on the copycats of Create (and Copycats+), optional dependency | ✅ |
 | 26 | Release 0.7.0 | The paintbrush on all ten nodes; prepared, then merged into 0.6.0 (decision of 2026-12-04) | ✅ |
 | 27 | Anchor slab | Version back to 0.6.0; bottom and top slabs with an anchor | ✅ |
-| 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | |
+| 28 | Elevator | Jump up and crouch down between elevator blocks, with mounts | ✅ |
 | 29 | Release 0.6.0 | All features of 0.6.0 on all ten nodes, released | |
 
 ## Sprint 0: Concept and plan
@@ -458,7 +458,7 @@ A task is done when
 | 28.1 | `core`: the search for the target elevator (up and down, unlimited, skipping targets without room), unit tests. | ✅ |
 | 28.2 | The block: six face slots, the bare look with arrows (only on sides without skin), item, recipe, translations. | ✅ |
 | 28.3 | Client: noticing jumping and crouching on an elevator (also on a mount) and asking the server; server: checks, teleport with mount, cooldown, sound. | ✅ |
-| 28.4 | GameTests, render check; tests on all nodes. | |
+| 28.4 | GameTests, render check; tests on all nodes. | ✅ |
 
 ## Sprint 29: Release 0.6.0
 
