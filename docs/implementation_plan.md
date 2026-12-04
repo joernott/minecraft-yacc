@@ -445,7 +445,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 27.1 | Concept: elevator and anchor slab in `concept_review_elevator.md` and `concept.md`; the tags of 0.6.0 and 0.7.0 removed, version back to 0.6.0, changelog and README merged. | ✅ |
-| 27.2 | `core`: the shape of the anchor slab (bottom and top, slots top, bottom, side, anchor), unit tests. | |
+| 27.2 | `core`: the shape of the anchor slab (bottom and top, slots top, bottom, side, anchor), unit tests. | ✅ |
 | 27.3 | The block: placement like slabs, waterlogging, item, recipe, translations, brush kind. | |
 | 27.4 | GameTests, render check; tests on all nodes. | |
 
