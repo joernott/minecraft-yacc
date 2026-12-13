@@ -35,6 +35,11 @@ dependencies {
     if (create != null && providers.gradleProperty("create").isPresent) {
         localRuntime("maven.modrinth:create:$create")
     }
+    // With -Pfusion they load Fusion and mods with its connected textures (sprint 40)
+    val fusion = sc.properties.getOrNull("deps.fusion")
+    if (fusion != null && providers.gradleProperty("fusion").isPresent) {
+        fusion.split(",").forEach { localRuntime("maven.modrinth:$it") }
+    }
 }
 
 // The geometry is compiled into every node

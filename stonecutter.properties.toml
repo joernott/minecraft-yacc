@@ -18,7 +18,7 @@ publish.modrinth_id = "jj78gtrh"
 publish.curseforge_id = "1840104"
 
 deps.fabric_loader = "0.19.5"
-loomx.loom_version = "1.18-SNAPSHOT"
+loomx.loom_version = "1.19-SNAPSHOT"
 
 ["1.21.1"]
 # Releases the mod is marked compatible with on Modrinth and CurseForge, separated by commas
@@ -29,6 +29,7 @@ deps.parchment = "2024.11.17"
 # Compatibility range in fabric.mod.json
 mod.mc_compat = "~1.21.1"
 deps.fabric_api = "0.116.17+1.21.1"
+deps.fusion = "fusion-connected-textures:1.3.17-fabric-mc1.21,rechiseled:1.2.6-fabric-mc1.21,connected-glass:1.1.14-fabric-mc1.21,supermartijn642s-core-lib:1.1.27.1-fabric-mc1.21,supermartijn642s-config-lib:1.1.8-fabric-mc1.21"
 
 [neoforge."1.21.1"]
 # Compatibility range in neoforge.mods.toml
@@ -37,6 +38,9 @@ deps.neo_loader = "21.1.264"
 # Create 6.0.10 from the Modrinth Maven (version ID), only in the development runs with -Pcreate (sprint 25); yacc
 # doesn't depend on it. Create exists for NeoForge 1.21.1 only.
 deps.create = "UjX6dr61"
+# Fusion and mods that use it for connected textures (Rechiseled, Connected Glass, with their library), from the
+# Modrinth Maven, only in the development runs with -Pfusion (sprint 40); yacc doesn't depend on them.
+deps.fusion = "fusion-connected-textures:1.3.17-neoforge-mc1.21.1,rechiseled:1.2.6-neoforge-mc1.21,connected-glass:1.1.14-neoforge-mc1.21,supermartijn642s-core-lib:1.1.27-neoforge-mc1.21,supermartijn642s-config-lib:1.1.8-neoforge-mc1.21"
 
 ["1.21.11"]
 mod.mc_releases = "1.21.11"
@@ -45,10 +49,12 @@ deps.parchment = "2025.12.20"
 [fabric."1.21.11"]
 mod.mc_compat = "~1.21.11"
 deps.fabric_api = "0.141.6+1.21.11"
+deps.fusion = "fusion-connected-textures:1.3.17-fabric-mc1.21.11,rechiseled:1.2.6-fabric-mc1.21.11,connected-glass:1.1.14-fabric-mc1.21.11,supermartijn642s-core-lib:1.1.27.1-fabric-mc1.21.11,supermartijn642s-config-lib:1.1.8-fabric-mc1.21.11"
 
 [neoforge."1.21.11"]
 mod.mc_compat = "[1.21.11, 1.21.12)"
 deps.neo_loader = "21.11.48"
+deps.fusion = "fusion-connected-textures:1.3.17-neoforge-mc1.21.11,rechiseled:1.2.6-neoforge-mc1.21.11,connected-glass:1.1.14-neoforge-mc1.21.11,supermartijn642s-core-lib:1.1.27-neoforge-mc1.21.11,supermartijn642s-config-lib:1.1.8-neoforge-mc1.21.11"
 
 ["26.1.2"]
 mod.mc_releases = "26.1.2"
@@ -58,10 +64,12 @@ deps.fabric_loader = "0.20.1"
 [fabric."26.1.2"]
 mod.mc_compat = "~26.1.2"
 deps.fabric_api = "0.155.3+26.1.2"
+deps.fusion = "fusion-connected-textures:1.3.17-fabric-mc26.1,rechiseled:1.2.6-fabric-mc26.1,connected-glass:1.1.14-fabric-mc26.1,supermartijn642s-core-lib:1.1.27.1-fabric-mc26.1,supermartijn642s-config-lib:1.1.8a-fabric-mc26.1"
 
 [neoforge."26.1.2"]
 mod.mc_compat = "[26.1.2, 26.1.3)"
 deps.neo_loader = "26.1.2.124"
+deps.fusion = "fusion-connected-textures:1.3.17-neoforge-mc26.1,rechiseled:1.2.6-neoforge-mc26.1,connected-glass:1.1.14-neoforge-mc26.1,supermartijn642s-core-lib:1.1.27-neoforge-mc26.1,supermartijn642s-config-lib:1.1.8-neoforge-mc26.1"
 
 ["26.2"]
 mod.mc_releases = "26.2"
@@ -70,10 +78,12 @@ deps.fabric_loader = "0.20.1"
 [fabric."26.2"]
 mod.mc_compat = "~26.2"
 deps.fabric_api = "0.161.0+26.2"
+deps.fusion = "fusion-connected-textures:1.3.17-fabric-mc26.2,rechiseled:1.2.6-fabric-mc26.2,connected-glass:1.1.14-fabric-mc26.2,supermartijn642s-core-lib:1.1.27.1-fabric-mc26.2,supermartijn642s-config-lib:1.1.8a-fabric-mc26.2"
 
 [neoforge."26.2"]
 mod.mc_compat = "[26.2, 26.2.1)"
 deps.neo_loader = "26.2.0.93"
+deps.fusion = "fusion-connected-textures:1.3.17-neoforge-mc26.2,rechiseled:1.2.6-neoforge-mc26.2,connected-glass:1.1.14a-neoforge-mc26.2,supermartijn642s-core-lib:1.1.27-neoforge-mc26.2,supermartijn642s-config-lib:1.1.8a-neoforge-mc26.2"
 
 ["26.3"]
 mod.mc_releases = "26.3"
@@ -82,7 +92,9 @@ deps.fabric_loader = "0.20.1"
 [fabric."26.3"]
 mod.mc_compat = "~26.3"
 deps.fabric_api = "0.165.0+26.3"
+deps.fusion = "fusion-connected-textures:1.3.17-fabric-mc26.3,rechiseled:1.2.6a-fabric-mc26.3,connected-glass:1.1.14a-fabric-mc26.3,supermartijn642s-core-lib:1.1.27.1-fabric-mc26.3,supermartijn642s-config-lib:1.1.8a-fabric-mc26.3"
 
 [neoforge."26.3"]
 mod.mc_compat = "[26.3, 26.3.1)"
 deps.neo_loader = "26.3.0.99"
+deps.fusion = "fusion-connected-textures:1.3.17-neoforge-mc26.3,rechiseled:1.2.6a-neoforge-mc26.3,connected-glass:1.1.14a-neoforge-mc26.3,supermartijn642s-core-lib:1.1.27-neoforge-mc26.3,supermartijn642s-config-lib:1.1.8-neoforge-mc26.3"

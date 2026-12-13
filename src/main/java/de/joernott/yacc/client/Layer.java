@@ -39,10 +39,15 @@ public enum Layer {
         }
         return SOLID;
         *///?} elif >=1.21.11 && neoforge {
-        /*var parts = net.minecraft.client.Minecraft.getInstance()
+        /*// Asked like for a block in an empty world: the models of some mods (Fusion) name the layer only there
+        var parts = net.minecraft.client.Minecraft.getInstance()
                 .getBlockRenderer()
                 .getBlockModel(skin)
-                .collectParts(rand);
+                .collectParts(
+                        net.minecraft.world.level.EmptyBlockAndTintGetter.INSTANCE,
+                        net.minecraft.core.BlockPos.ZERO,
+                        skin,
+                        rand);
         return parts.isEmpty() ? SOLID : of(parts.get(0).getRenderType(skin));
         *///?} elif >=1.21.11 {
         /*return of(net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(skin));

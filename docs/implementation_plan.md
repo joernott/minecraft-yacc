@@ -571,7 +571,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 38.1 | Version, changelog, README, Modrinth text, screenshot of the connected textures. | ✅ |
-| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. The changelog and the texts are completed after the sprints 39 and 40, which belong to 0.7.0 (answers of 2026-12-13). | |
+| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. The changelog and the texts are completed after the sprints 39 and 40, which belong to 0.7.0 (answers of 2026-12-13): done with sprint 40, whose tip passed the tests on all ten nodes (2026-12-13). Open: the tag. | |
 
 ## Sprint 39: Block states of the doors
 
@@ -595,9 +595,12 @@ What a door block shows only because of its neighbours leaves the block state an
 
 | Task | Description | Done |
 |---|---|:---:|
-| 40.1 | Research: how Fusion's models choose their textures (the API a block needs to appear as its skin, and how to ask a model for its quads in the world) on NeoForge and Fabric, and for which versions of Minecraft Fusion and the three mods exist. Result in the concept. | |
-| 40.2 | Fusion as optional development dependency of the nodes it exists for; roofs appear as their skin to Fusion; the models ask the model of the skin in the world (NeoForge since 1.21.11: parts; Fabric: the renderer API). | |
-| 40.3 | Render check with Rechiseled and Connected Glass, GameTests, concept; tests on all nodes. | |
+| 40.1 | Research: how Fusion's models choose their textures (the API a block needs to appear as its skin, and how to ask a model for its quads in the world) on NeoForge and Fabric, and for which versions of Minecraft Fusion and the three mods exist. Result in the concept. Fusion asks `getAppearance` on both loaders and draws sides in up to four quarters; Fusion, Rechiseled and Connected Glass exist for all ten nodes, Rechiseled: Create for NeoForge 1.21.1 only. | ✅ |
+| 40.2 | Fusion as optional development dependency of the nodes it exists for; roofs appear as their skin to Fusion; the models ask the model of the skin in the world (NeoForge since 1.21.11: parts; Fabric: the renderer API). | ✅ |
+| 40.2.1 | Textures in pieces: a side of a skin may be drawn in several quads (Fusion's quarters); the faces are cut along them (`UvClip` in `core`). | ✅ |
+| 40.2.2 | `-Pfusion` loads Fusion, Rechiseled and Connected Glass in the development runs of all nodes (Modrinth Maven); their Fabric jars need Loom 1.19. | ✅ |
+| 40.2.3 | NeoForge 1.21.11: the layer of a skin is asked like for a block in the world; Connected Glass was drawn solid. | ✅ |
+| 40.3 | Render check with Rechiseled and Connected Glass (`contrib/rendercheck/fusion.txt`), GameTests, concept; tests on all nodes. | ✅ |
 
 ## Risks
 

@@ -104,6 +104,8 @@ Not every visible part of a roof lies inside its hit boxes: where a roof fills l
 | Q3 | Now, while the mod is in alpha. | Sprint 39: the states of the doors. |
 | Q4 | The clean brush cleans: its fill works on skinned blocks. | As built in sprint 35. |
 
+Result (sprint 40): connected textures work on all ten nodes, with Create (NeoForge 1.21.1) and with Fusion (Rechiseled, Connected Glass; all nodes). See [Connected textures](concept.md#connected-textures-070).
+
 ## Open questions
 
 | # | Question |

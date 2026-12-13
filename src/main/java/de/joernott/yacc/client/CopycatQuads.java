@@ -5,6 +5,7 @@ import de.joernott.yacc.block.DoorBlock;
 import de.joernott.yacc.core.geometry.Face;
 import de.joernott.yacc.core.geometry.Side;
 import de.joernott.yacc.core.geometry.TexturedFace;
+import de.joernott.yacc.core.geometry.UvClip;
 import de.joernott.yacc.core.geometry.Vec3;
 import de.joernott.yacc.core.skin.SkinSlot;
 import de.joernott.yacc.skin.Skin;
@@ -67,22 +68,104 @@ public final class CopycatQuads {
     private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
 
     /**
-     * The texture that the faces of a slot take from the model of their skin in the world (connected textures, task
-     * 37.2), instead of the whole sprite of the plain skin: a sprite and the rectangle of the atlas the quad of the
-     * skin shows of it.
+     * A piece of the texture that the faces of a slot take from the model of their skin in the world (connected
+     * textures, task 37.2), instead of the whole sprite of the plain skin. The model of the skin draws a side of the
+     * block as one quad or as several (the quarters of Fusion's pieced textures, sprint 40); each becomes a piece: a
+     * rectangle of the side, in the coordinates of a texture across it (0 to 1, see {@code TexturedFace}), and the
+     * place on the atlas that every point of it shows: {@code u = uA * fu + uB * fv + uC}, and so for v.
      */
-    public record Texture(TextureAtlasSprite sprite, float u0, float v0, float u1, float v1) {}
+    public record Piece(
+            TextureAtlasSprite sprite,
+            float fu0,
+            float fv0,
+            float fu1,
+            float fv1,
+            float uA,
+            float uB,
+            float uC,
+            float vA,
+            float vB,
+            float vC) {
+        /**
+         * The piece that a quad of a skin's model shows on a side of the block, or null if the quad is degenerate.
+         *
+         * @param corners the four corners of the quad: x, y, z in the block, u and v on the atlas
+         */
+        @Nullable
+        public static Piece of(TextureAtlasSprite sprite, Direction side, float[][] corners) {
+            Side projection = Side.values()[side.ordinal()];
+            double[][] f = new double[4][];
+            double fu0 = Double.MAX_VALUE;
+            double fv0 = Double.MAX_VALUE;
+            double fu1 = -Double.MAX_VALUE;
+            double fv1 = -Double.MAX_VALUE;
+            for (int i = 0; i < 4; i++) {
+                f[i] = TexturedFace.projectRaw(new Vec3(corners[i][0], corners[i][1], corners[i][2]), projection);
+                fu0 = Math.min(fu0, f[i][0]);
+                fv0 = Math.min(fv0, f[i][1]);
+                fu1 = Math.max(fu1, f[i][0]);
+                fv1 = Math.max(fv1, f[i][1]);
+            }
+            // The atlas coordinates as a function of the coordinates on the side, from three corners spanning an area
+            for (int a = 1; a < 3; a++) {
+                int b = a + 1;
+                double ax = f[a][0] - f[0][0];
+                double ay = f[a][1] - f[0][1];
+                double bx = f[b][0] - f[0][0];
+                double by = f[b][1] - f[0][1];
+                double det = ax * by - bx * ay;
+                if (Math.abs(det) < 1e-9) {
+                    continue;
+                }
+                double[] u = solve(corners[0][3], corners[a][3], corners[b][3], ax, ay, bx, by, det, f[0]);
+                double[] v = solve(corners[0][4], corners[a][4], corners[b][4], ax, ay, bx, by, det, f[0]);
+                return new Piece(
+                        sprite,
+                        round(fu0),
+                        round(fv0),
+                        round(fu1),
+                        round(fv1),
+                        (float) u[0],
+                        (float) u[1],
+                        (float) u[2],
+                        (float) v[0],
+                        (float) v[1],
+                        (float) v[2]);
+            }
+            return null;
+        }
+
+        private static double[] solve(
+                double w0, double wa, double wb, double ax, double ay, double bx, double by, double det, double[] f0) {
+            double da = wa - w0;
+            double db = wb - w0;
+            double m = (da * by - db * ay) / det;
+            double n = (ax * db - bx * da) / det;
+            return new double[] {m, n, w0 - m * f0[0] - n * f0[1]};
+        }
+
+        private static float round(double value) {
+            return (float) (Math.round(value * 4096) / 4096.0);
+        }
+
+        /** True if the middle of the piece lies within another one (a second layer on the same side). */
+        boolean covers(Piece other) {
+            float u = (other.fu0 + other.fu1) / 2;
+            float v = (other.fv0 + other.fv1) / 2;
+            return u > fu0 && u < fu1 && v > fv0 && v < fv1;
+        }
+    }
 
     /**
      * @param sprites the textures of the model that built the quads (compared by identity)
-     * @param textures the textures from the world per slot and side of the texture (see {@link Texture})
+     * @param textures the textures from the world per slot and side of the texture (see {@link Piece})
      */
     private record Key(
             List<Object> sprites,
             BlockState state,
             int context,
             Map<String, SkinKey> skins,
-            Map<String, List<Texture>> textures,
+            Map<String, List<List<Piece>>> textures,
             @Nullable Direction side,
             @Nullable Layer layer) {}
 
@@ -218,14 +301,14 @@ public final class CopycatQuads {
      * The quads of a block state whose skins take textures from the world around the block (connected textures, task
      * 37.2).
      *
-     * @param textures per slot, for each side of the texture (index of {@link Direction}), the texture or null for the
-     *     plain one
+     * @param textures per slot, for each side of the texture (index of {@link Direction}), the pieces of the texture;
+     *     none for the plain one
      */
     public Built quads(
             BlockState state,
             int context,
             Map<String, Skin> skins,
-            Map<String, List<Texture>> textures,
+            Map<String, List<List<Piece>>> textures,
             @Nullable Direction side,
             RandomSource rand,
             @Nullable Layer layer) {
@@ -292,7 +375,7 @@ public final class CopycatQuads {
             BlockState state,
             int context,
             Map<String, Skin> skins,
-            Map<String, List<Texture>> textures,
+            Map<String, List<List<Piece>>> textures,
             @Nullable Direction side,
             RandomSource rand,
             @Nullable Layer layer) {
@@ -338,23 +421,28 @@ public final class CopycatQuads {
                 textured.add(TexturedFace.of(back, skin.rotation(), false));
             }
             for (TexturedFace texturedFace : textured) {
-                if (!ambientOcclusion) {
-                    flat.set(quads.size());
-                }
-                if (edge) {
-                    edges.set(quads.size());
-                }
-                List<Texture> fromWorld = textures.get(slot);
-                quads.add(bake(
+                List<List<Piece>> fromWorld = textures.get(slot);
+                List<BakedQuad> baked = bake(
                         texturedFace,
                         emptySprite(slot),
                         skinState,
-                        fromWorld == null ? null : fromWorld.get(texturedFace.textureSide().ordinal()),
+                        fromWorld == null
+                                ? List.of()
+                                : fromWorld.get(texturedFace.textureSide().ordinal()),
                         Layer.of(skinState, rand),
                         index,
                         rand,
                         edge ? EDGE_SHADE : 255,
-                        ambientOcclusion));
+                        ambientOcclusion);
+                for (BakedQuad quad : baked) {
+                    if (!ambientOcclusion) {
+                        flat.set(quads.size());
+                    }
+                    if (edge) {
+                        edges.set(quads.size());
+                    }
+                    quads.add(quad);
+                }
             }
         }
         if (block instanceof de.joernott.yacc.block.ElevatorBlock) {
@@ -365,11 +453,11 @@ public final class CopycatQuads {
                 if (arrowFace.cull() != cull || !skin.isEmpty() || (layer != null && layer != Layer.of(null, rand))) {
                     continue;
                 }
-                quads.add(bake(
+                quads.addAll(bake(
                         TexturedFace.of(arrowFace, 0, false),
                         arrowSprite(),
                         null,
-                        null,
+                        List.of(),
                         Layer.of(null, rand),
                         slotIndex(slots, arrowFace.slot()),
                         rand,
@@ -405,11 +493,15 @@ public final class CopycatQuads {
         //?}
     }
 
-    private BakedQuad bake(
+    /**
+     * The quads of a face: one, or one for each piece of the texture that the skin shows in the world (more where a
+     * piece cuts a corner off the face).
+     */
+    private List<BakedQuad> bake(
             TexturedFace textured,
             TextureAtlasSprite empty,
             @Nullable BlockState skin,
-            @Nullable Texture fromWorld,
+            List<Piece> pieces,
             Layer layer,
             int slotIndex,
             RandomSource rand,
@@ -428,24 +520,40 @@ public final class CopycatQuads {
                 sprite = particle(skin);
             }
         }
-        // The part of its sprite that the face spans from 0 to 16: all of it, or what the skin shows in the world
-        float u0 = sprite.getU0();
-        float v0 = sprite.getV0();
-        float u1 = sprite.getU1();
-        float v1 = sprite.getV1();
-        float uScale = 1;
-        float vScale = 1;
-        if (fromWorld != null && sprite.getU1() != sprite.getU0() && sprite.getV1() != sprite.getV0()) {
-            uScale = (fromWorld.u1() - fromWorld.u0()) / (sprite.getU1() - sprite.getU0());
-            vScale = (fromWorld.v1() - fromWorld.v0()) / (sprite.getV1() - sprite.getV0());
-            u0 = fromWorld.u0();
-            v0 = fromWorld.v0();
-            u1 = fromWorld.u1();
-            v1 = fromWorld.v1();
+        Vec3 normal = textured.face().normal();
+        List<UvClip.Point> corners = UvClip.points(textured);
+        List<BakedQuad> quads = new ArrayList<>(1);
+        List<Piece> drawn = new ArrayList<>();
+        for (Piece piece : pieces) {
+            if (drawn.stream().anyMatch(other -> other.covers(piece))) {
+                continue;
+            }
+            drawn.add(piece);
+            List<UvClip.Point> part = UvClip.clip(corners, piece.fu0(), piece.fv0(), piece.fu1(), piece.fv1());
+            for (List<UvClip.Point> quad : UvClip.quads(part)) {
+                quads.add(quad(quad, normal, piece.sprite(), piece, layer, tint, brightness, ambientOcclusion));
+            }
         }
-        Face face = textured.face();
-        Vec3 normal = face.normal();
-        List<Vec3> positions = face.positions();
+        if (quads.isEmpty()) {
+            quads.add(quad(corners, normal, sprite, null, layer, tint, brightness, ambientOcclusion));
+        }
+        return quads;
+    }
+
+    /**
+     * A quad with three or four corners.
+     *
+     * @param piece the piece of the texture of a skin in the world that the quad shows, or null for the whole sprite
+     */
+    private static BakedQuad quad(
+            List<UvClip.Point> points,
+            Vec3 normal,
+            TextureAtlasSprite sprite,
+            @Nullable Piece piece,
+            Layer layer,
+            int tint,
+            int brightness,
+            boolean ambientOcclusion) {
         float[] x = new float[4];
         float[] y = new float[4];
         float[] z = new float[4];
@@ -453,18 +561,17 @@ public final class CopycatQuads {
         float[] v = new float[4];
         for (int i = 0; i < 4; i++) {
             // A triangle is a quad whose last corner repeats the third
-            int corner = Math.min(i, positions.size() - 1);
-            Vec3 p = positions.get(corner);
-            TexturedFace.Uv uv = textured.uvs().get(corner);
+            UvClip.Point p = points.get(Math.min(i, points.size() - 1));
             x[i] = (float) p.x();
             y[i] = (float) p.y();
             z[i] = (float) p.z();
-            // As a part of the plain sprite first, so that the unit of its coordinates doesn't matter
-            u[i] = u0 + (sprite.getU((float) uv.u()) - sprite.getU0()) * uScale;
-            v[i] = v0 + (sprite.getV((float) uv.v()) - sprite.getV0()) * vScale;
-        }
-        if (fromWorld != null) {
-            sprite = fromWorld.sprite();
+            if (piece == null) {
+                u[i] = sprite.getU((float) p.u());
+                v[i] = sprite.getV((float) p.v());
+            } else {
+                u[i] = (float) (piece.uA() * p.u() + piece.uB() * p.v() + piece.uC());
+                v[i] = (float) (piece.vA() * p.u() + piece.vB() * p.v() + piece.vC());
+            }
         }
         //? if >=1.21.11 {
         /*Direction direction =
@@ -613,6 +720,37 @@ public final class CopycatQuads {
         *///?} else {
         return quad.getTintIndex();
         //?}
+    }
+
+    /** The four corners of a quad: x, y, z in the block, u and v on the atlas. */
+    public static float[][] corners(BakedQuad quad) {
+        float[][] corners = new float[4][];
+        //? if >=1.21.11 {
+        /*for (int i = 0; i < 4; i++) {
+            org.joml.Vector3fc p = quad.position(i);
+            long uv = quad.packedUV(i);
+            corners[i] = new float[] {
+                p.x(),
+                p.y(),
+                p.z(),
+                net.minecraft.client.model.geom.builders.UVPair.unpackU(uv),
+                net.minecraft.client.model.geom.builders.UVPair.unpackV(uv)
+            };
+        }
+        *///?} else {
+        int[] vertices = quad.getVertices();
+        int size = vertices.length / 4;
+        for (int i = 0; i < 4; i++) {
+            corners[i] = new float[] {
+                Float.intBitsToFloat(vertices[i * size]),
+                Float.intBitsToFloat(vertices[i * size + 1]),
+                Float.intBitsToFloat(vertices[i * size + 2]),
+                Float.intBitsToFloat(vertices[i * size + 4]),
+                Float.intBitsToFloat(vertices[i * size + 5])
+            };
+        }
+        //?}
+        return corners;
     }
 
     /** The direction of a quad. */

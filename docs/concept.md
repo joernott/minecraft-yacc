@@ -45,13 +45,16 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
 
 ### Connected textures (0.7.0)
 
-Some mods give blocks textures that connect to their neighbours, like the casings and the framed glass of Create: next to each other, the blocks share one frame. A roof with such a skin connects too (NeoForge 1.21.1):
+Some mods give blocks textures that connect to their neighbours, like the casings and the framed glass of Create, or the blocks of mods that use Fusion (Rechiseled, Rechiseled: Create, Connected Glass): next to each other, the blocks share one frame. A roof with such a skin connects too, on NeoForge and Fabric, in all versions of Minecraft:
 
   - The faces show the texture that the model of the skin block gives at the place of the roof, as if the roofs around it were blocks of their skins. yacc draws nothing itself: a skin without connected textures looks as before.
   - Only roofs (also top roofs) at the same height count as neighbours, in all eight directions; the blocks above and below and ordinary blocks next to the roof are treated as not connected. So the skin connects along a row of roofs and on the walls of a row, but not from one row of a slope to the next, which lies one block higher.
   - Towards the models of other blocks a roof appears as the skin it shows on that side (the slope from above and from the low side, the back from the high side, and so on), so the roofs connect to each other when they show the same skin there.
-  - Technically: roofs answer NeoForge's `getAppearance` with their skin; the model asks the model of the skin for its quads at the position, in a view of the world with only the roofs at the same height, and takes from the quad of each side the part of the texture atlas it shows.
-  - Not yet: other yacc blocks, connections between the rows of a slope, Minecraft 1.21.11 and newer, and Fabric (open questions of the review of 2026-12-13).
+  - Technically: roofs answer `getAppearance` (the block extension of NeoForge and of the Fabric API, which Create and Fusion ask on both loaders) with their skin. The model asks the model of the skin for its quads at the position, in a view of the world with only the roofs at the same height, and compares them with the quads of the skin on its own; where they differ, the faces take their texture from them.
+  - The model of a skin draws a side of the block as one quad (Create) or as several: Fusion draws every side in four quarters, each with its own part of a texture. Each quad becomes a *piece*: a rectangle of the side and the place on the texture atlas every point of it shows. The faces of the roof are cut along the borders of the pieces (`UvClip` in `core`), so a slope shows the four quarters like the top of a block does.
+  - The quads at a position come from different interfaces: NeoForge 1.21.1 `getModelData` and `getQuads`; NeoForge since 1.21.11 `collectParts(level, pos, ...)`; Fabric the renderer API (`emitBlockQuads`, since 1.21.11 `emitQuads`) into a mesh of yacc's own. On NeoForge 1.21.11 the layer of a skin (solid, cutout, translucent) is asked the same way, since Fusion's models name it only there.
+  - Tested with `-Pfusion` (Fusion 1.3.17, Rechiseled 1.2.6, Connected Glass 1.1.14 from the Modrinth Maven, development runs only) and `contrib/rendercheck/fusion.txt`; with Create (`-Pcreate`, NeoForge 1.21.1 only) and `contrib/rendercheck/create.txt`. Rechiseled: Create exists for NeoForge 1.21.1 only; its blocks use the same models of Fusion as those of Rechiseled.
+  - Not yet: other yacc blocks and connections between the rows of a slope (open questions of the review of 2026-12-13). A skin whose texture is rotated in the dialog connects with the rotated pieces, which fit only by chance.
 
 ## Roof blocks
 
