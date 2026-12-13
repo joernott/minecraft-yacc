@@ -221,6 +221,80 @@ class ShingleTest {
         }
     }
 
+    @Test
+    void roofsBackToBackCarryHalfARidgeEach() {
+        // Task 34.1: a roof facing north and, north of it, a roof facing south
+        List<Face> south =
+                RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.STRAIGHT, Side.NORTH, false, true, false);
+        List<Face> north =
+                RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.STRAIGHT, Side.SOUTH, false, true, false);
+        assertTrue(!south.isEmpty());
+        assertEquals(south.size(), north.size());
+        for (Face face : south) {
+            assertTrue(Face.isFlat(face.slot()), face.slot());
+            assertEquals(RoofShapes.RIDGE, Face.skinSlot(face.slot()));
+            for (Vec3 p : face.positions()) {
+                // Its own half: along the north edge, inside the block, never below the top row of the shingles
+                assertTrue(p.z() >= -E && p.z() <= RidgeTiles.RADIUS + RidgeTiles.FLARE + E, p.toString());
+                assertTrue(p.y() >= 1 - 0.75 * p.z() - E, p.toString());
+                assertTrue(p.y() <= 1 + RidgeTiles.RADIUS + RidgeTiles.FLARE + E, p.toString());
+                // The other half is its mirror image at the edge: the tiles of both blocks match
+                Vec3 mirrored = new Vec3(p.x(), p.y(), 1 - p.z());
+                assertTrue(
+                        north.stream().flatMap(f -> f.positions().stream()).anyMatch(q -> q.near(mirrored)),
+                        "No counterpart of " + p);
+            }
+        }
+        // Two tiles per block, each wider at its western end like the ridges of top roofs
+        double widthAtWest = south.stream()
+                .flatMap(f -> f.positions().stream())
+                .filter(p -> Math.abs(p.x()) < E)
+                .mapToDouble(Vec3::z)
+                .max()
+                .orElseThrow();
+        double widthAtEast = south.stream()
+                .flatMap(f -> f.positions().stream())
+                .filter(p -> Math.abs(p.x() - 1) < E)
+                .mapToDouble(Vec3::z)
+                .max()
+                .orElseThrow();
+        assertTrue(widthAtWest > widthAtEast + E, widthAtWest + " <= " + widthAtEast);
+        assertTrue(south.stream().flatMap(f -> f.positions().stream()).anyMatch(p -> Math.abs(p.x() - 0.5) < E));
+    }
+
+    @Test
+    void ridgeHalvesFollowTheProfileAndTheCorner() {
+        // The lower half of the steep roof is flat at its high side: two of them form a plateau, not a ridge
+        assertTrue(RoofShapes.ridgeHalves(RoofProfile.STEEP_LOWER, RoofCorner.STRAIGHT, Side.NORTH, false, true, false)
+                .isEmpty());
+        // Lower halves of the wide roof meet at half height
+        List<Face> wide =
+                RoofShapes.ridgeHalves(RoofProfile.WIDE_LOWER, RoofCorner.STRAIGHT, Side.NORTH, false, true, false);
+        assertTrue(!wide.isEmpty());
+        assertTrue(wide.stream()
+                .flatMap(f -> f.positions().stream())
+                .allMatch(p -> p.y() <= 0.5 + RidgeTiles.RADIUS + RidgeTiles.FLARE + E && p.y() >= 0.5 - 0.2));
+        // Upside down the ridge hangs at the bottom
+        assertTrue(RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.STRAIGHT, Side.NORTH, true, true, false).stream()
+                .flatMap(f -> f.positions().stream())
+                .allMatch(p -> p.y() <= 0.25 + E));
+        // An inner corner is high along two sides: its second ridge runs along the west side (left) or east (right)
+        List<Face> left =
+                RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.INNER_LEFT, Side.NORTH, false, false, true);
+        assertTrue(!left.isEmpty());
+        assertTrue(left.stream().flatMap(f -> f.positions().stream()).allMatch(p -> p.x() >= -E && p.x() < 0.3));
+        List<Face> right =
+                RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.INNER_RIGHT, Side.NORTH, false, false, true);
+        assertTrue(right.stream().flatMap(f -> f.positions().stream()).allMatch(p -> p.x() <= 1 + E && p.x() > 0.7));
+        // A straight roof has no second ridge, and without neighbours there is none at all
+        assertTrue(RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.STRAIGHT, Side.NORTH, false, false, true)
+                .isEmpty());
+        // Turned with the block: facing east, the ridge lies along the east side
+        assertTrue(RoofShapes.ridgeHalves(RoofProfile.ROOF, RoofCorner.STRAIGHT, Side.EAST, false, true, false).stream()
+                .flatMap(f -> f.positions().stream())
+                .allMatch(p -> p.x() > 0.7));
+    }
+
     private static final Set<Corner> NONE = EnumSet.noneOf(Corner.class);
 
     private static List<Face> ridgeFaces(Set<Side> slopes, Set<Corner> low) {

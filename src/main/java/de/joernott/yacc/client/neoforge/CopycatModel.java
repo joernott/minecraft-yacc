@@ -89,7 +89,29 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
         if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
             return List.of();
         }
-        return quads.quads(state, skins(data), side, rand, renderType == null ? null : Layer.of(renderType)).quads();
+        Integer context = data.get(CONTEXT);
+        return quads.quads(
+                        state,
+                        context == null ? 0 : context,
+                        skins(data),
+                        side,
+                        rand,
+                        renderType == null ? null : Layer.of(renderType))
+                .quads();
+    }
+
+    /** What the block takes from its neighbours ({@link CopycatBlock#context}, task 34.2), asked per position. */
+    public static final net.neoforged.neoforge.client.model.data.ModelProperty<Integer> CONTEXT =
+            new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+
+    @Override
+    public ModelData getModelData(
+            net.minecraft.world.level.BlockAndTintGetter level,
+            net.minecraft.core.BlockPos pos,
+            BlockState state,
+            ModelData data) {
+        int context = state.getBlock() instanceof CopycatBlock block ? block.context(level, pos, state) : 0;
+        return context == 0 ? data : data.derive().with(CONTEXT, context).build();
     }
 
     /** The quads of the block, also drawn by the renderer of swinging doors. */

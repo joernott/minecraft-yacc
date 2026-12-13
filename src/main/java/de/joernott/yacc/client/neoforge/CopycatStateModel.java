@@ -48,7 +48,7 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
             return;
         }
-        parts.add(new Part(state, skins(data), random));
+        parts.add(new Part(state, context(level, pos, state), skins(data), random));
     }
 
     @Override
@@ -71,6 +71,10 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         return flags(CopycatQuads.layers(skins(level.getModelData(pos)), RandomSource.create(42)));
     }
 
+    private static int context(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block ? block.context(level, pos, state) : 0;
+    }
+
     /^* The material flags of quads in these layers: translucent if one of them is. ^/
     private static int flags(List<Layer> layers) {
         return layers.contains(Layer.TRANSLUCENT) ? BakedQuad.FLAG_TRANSLUCENT : 0;
@@ -84,18 +88,20 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
     /^* All quads of the block. ^/
     private final class Part implements BlockStateModelPart {
         private final BlockState state;
+        private final int context;
         private final Map<String, Skin> skins;
         private final RandomSource random;
 
-        Part(BlockState state, Map<String, Skin> skins, RandomSource random) {
+        Part(BlockState state, int context, Map<String, Skin> skins, RandomSource random) {
             this.state = state;
+            this.context = context;
             this.skins = skins;
             this.random = random;
         }
 
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
-            return quads.quads(state, skins, direction, random, null).quads();
+            return quads.quads(state, context, skins, direction, random, null).quads();
         }
 
         @Override
@@ -164,7 +170,7 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         }
         Map<String, Skin> skins = skins(data);
         for (Layer layer : CopycatQuads.layers(skins, random)) {
-            parts.add(new Part(state, skins, random, layer));
+            parts.add(new Part(state, context(level, pos, state), skins, random, layer));
         }
     }
 
@@ -183,15 +189,21 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         return skins == null ? Map.of() : skins;
     }
 
+    private static int context(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block ? block.context(level, pos, state) : 0;
+    }
+
     /^* The quads of one layer. ^/
     private final class Part implements BlockModelPart {
         private final BlockState state;
+        private final int context;
         private final Map<String, Skin> skins;
         private final RandomSource random;
         private final Layer layer;
 
-        Part(BlockState state, Map<String, Skin> skins, RandomSource random, Layer layer) {
+        Part(BlockState state, int context, Map<String, Skin> skins, RandomSource random, Layer layer) {
             this.state = state;
+            this.context = context;
             this.skins = skins;
             this.random = random;
             this.layer = layer;
@@ -199,7 +211,7 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
 
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
-            return quads.quads(state, skins, direction, random, layer).quads();
+            return quads.quads(state, context, skins, direction, random, layer).quads();
         }
 
         @Override

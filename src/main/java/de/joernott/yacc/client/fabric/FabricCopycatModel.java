@@ -71,7 +71,9 @@ public class FabricCopycatModel extends ForwardingBakedModel implements CopycatQ
                 ? d
                 : CopycatBlockEntity.RenderData.EMPTY;
         if (!data.hidden()) {
-            emit(state, data.skins(), random.get(), context);
+            int neighbours =
+                    state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block ? block.context(level, pos, state) : 0;
+            emit(state, neighbours, data.skins(), random.get(), context);
         }
     }
 
@@ -81,11 +83,12 @@ public class FabricCopycatModel extends ForwardingBakedModel implements CopycatQ
         if (itemState == null) {
             super.emitItemQuads(stack, random, context);
         } else {
-            emit(itemState, Map.of(), random.get(), context);
+            emit(itemState, 0, Map.of(), random.get(), context);
         }
     }
 
-    private void emit(BlockState state, Map<String, Skin> skins, RandomSource random, RenderContext context) {
+    private void emit(
+            BlockState state, int neighbours, Map<String, Skin> skins, RandomSource random, RenderContext context) {
         QuadEmitter emitter = context.getEmitter();
         MaterialFinder finder = RendererAccess.INSTANCE.getRenderer().materialFinder();
         for (Layer layer : CopycatQuads.layers(skins, random)) {
@@ -94,7 +97,7 @@ public class FabricCopycatModel extends ForwardingBakedModel implements CopycatQ
             // Faces reaching beyond the block are lit evenly (task 9.16)
             RenderMaterial flat = finder.clear().blendMode(blend).ambientOcclusion(TriState.FALSE).find();
             for (Direction side : SIDES) {
-                CopycatQuads.Built built = quads.quads(state, skins, side, random, layer);
+                CopycatQuads.Built built = quads.quads(state, neighbours, skins, side, random, layer);
                 for (int i = 0; i < built.quads().size(); i++) {
                     emitter.fromVanilla(built.quads().get(i), built.ambientOcclusion(i) ? smooth : flat, side);
                     emitter.emit();

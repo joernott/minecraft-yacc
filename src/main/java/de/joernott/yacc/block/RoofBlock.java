@@ -126,6 +126,61 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
                 state.getValue(ANCHOR));
     }
 
+    /** Context: ridge tiles along the high side of a shingled roof (task 34.2). */
+    public static final int RIDGE_MAIN = 1;
+
+    /** Context: ridge tiles along the second high side of a shingled inner corner. */
+    public static final int RIDGE_SECOND = 2;
+
+    /**
+     * A shingled roof whose high side meets the high side of the same roof, back to back, carries one half of a
+     * ridge there (task 34.2): roofs of even width have no top roof that could.
+     */
+    @Override
+    public int context(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!shingled || !profile.ridged()) {
+            return 0;
+        }
+        List<Direction> high = highSides(state);
+        int context = 0;
+        for (int i = 0; i < high.size(); i++) {
+            Direction side = high.get(i);
+            BlockState neighbour = level.getBlockState(pos.relative(side));
+            if (neighbour.getBlock() == this
+                    && neighbour.getValue(HALF) == state.getValue(HALF)
+                    && highSides(neighbour).contains(side.getOpposite())) {
+                context |= i == 0 ? RIDGE_MAIN : RIDGE_SECOND;
+            }
+        }
+        return context;
+    }
+
+    /**
+     * The sides along which the roof has its full height: the side it faces, and for inner corners between roofs of
+     * the same profile the second high side. None for outer corners, which are high in one corner only.
+     */
+    private List<Direction> highSides(BlockState state) {
+        Direction facing = state.getValue(FACING);
+        boolean same = state.getValue(PARTNER).profile() == profile;
+        return switch (state.getValue(SHAPE).corner()) {
+            case STRAIGHT -> List.of(facing);
+            case INNER_LEFT -> same ? List.of(facing, facing.getCounterClockWise()) : List.of(facing);
+            case INNER_RIGHT -> same ? List.of(facing, facing.getClockWise()) : List.of(facing);
+            case OUTER_LEFT, OUTER_RIGHT -> List.of();
+        };
+    }
+
+    @Override
+    protected List<de.joernott.yacc.core.geometry.Face> contextFaces(BlockState state, int context) {
+        return RoofShapes.ridgeHalves(
+                profile,
+                state.getValue(SHAPE).corner(),
+                Side.values()[state.getValue(FACING).ordinal()],
+                state.getValue(HALF) == Half.TOP,
+                (context & RIDGE_MAIN) != 0,
+                (context & RIDGE_SECOND) != 0);
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction clicked = context.getClickedFace();

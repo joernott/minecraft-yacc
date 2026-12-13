@@ -114,12 +114,44 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         return shapes.computeIfAbsent(shapeKey(state), this::computeShape);
     }
 
+    /**
+     * What the look of the block takes from its neighbours without a block state for it (task 34.2), e.g. the ridge
+     * of a shingled roof that meets another one. Asked when the block is drawn and when it is clicked; a change of a
+     * neighbour redraws the block anyway. 0 for nothing.
+     */
+    public int context(BlockGetter level, BlockPos pos, BlockState state) {
+        return 0;
+    }
+
+    /** The faces that a context adds to the shape of the state, turned and mirrored as the state requires. */
+    protected List<de.joernott.yacc.core.geometry.Face> contextFaces(BlockState state, int context) {
+        return List.of();
+    }
+
+    private record ContextKey(BlockState state, int context) {}
+
+    private final Map<ContextKey, Shape> contextShapes = new ConcurrentHashMap<>();
+
+    /** The shape of a block state with the faces of a context (cached); its boxes are those of the state. */
+    public final Shape shape(BlockState state, int context) {
+        Shape shape = shape(state);
+        if (context == 0) {
+            return shape;
+        }
+        return contextShapes.computeIfAbsent(new ContextKey(shapeKey(state), context), key -> {
+            List<de.joernott.yacc.core.geometry.Face> faces = new java.util.ArrayList<>(shape.faces());
+            faces.addAll(contextFaces(key.state(), key.context()));
+            return new Shape(faces, shape.boxes(), shape.occlusion());
+        });
+    }
+
     /** Forgets the cached shapes, so that a benchmark can measure how long they take (task 33.2). */
     public void forgetShapes() {
         shapes.clear();
         voxelShapes.clear();
         occlusionShapes.clear();
         clickShapes.clear();
+        contextShapes.clear();
     }
 
     /** The number of different shapes computed so far. */

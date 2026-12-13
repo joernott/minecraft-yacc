@@ -398,6 +398,16 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void shingledRoofsBackToBackCarryARidge(GameTestHelper helper) {
+        ShingleTests.shingledRoofsBackToBackCarryARidge(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void anInnerCornerCarriesTwoRidges(GameTestHelper helper) {
+        ShingleTests.anInnerCornerCarriesTwoRidges(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
         SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
     }
