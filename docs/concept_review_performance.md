@@ -92,6 +92,16 @@ Not every visible part of a roof lies inside its hit boxes: where a roof fills l
   - On the lower half of a wide roof one stands up to half a block above the visible slope at the eaves; the upper half of a wide roof and the lower half of a steep roof are full blocks. Blocks placed on them (torches, weather vanes) stand on the block, not on the slope. Anchors remain the way to put something onto the slope.
   - The outline of a roof block shows the boxes, not the slope. Nearly every visible part of a roof lies inside its outline (see the result above).
 
+## Answers (2026-12-13)
+
+| # | Answer | Consequence |
+|---|---|---|
+| Q1 | Yes: the connected textures of skin blocks from other mods. | Sprint 37 stands. |
+| Q2 | Create, and the mods of Supermartijn642 that connect textures with Fusion: Rechiseled, Rechiseled: Create, Connected Glass. | Sprint 40: connected textures with Fusion, on NeoForge and Fabric. |
+| Q5 | The mods of Supermartijn642. | Sprint 40: the versions of Minecraft for which Fusion exists. |
+| Q3 | Now, while the mod is in alpha. | Sprint 39: the states of the doors. |
+| Q4 | The clean brush cleans: its fill works on skinned blocks. | As built in sprint 35. |
+
 ## Open questions
 
 | # | Question |
