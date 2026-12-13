@@ -21,7 +21,10 @@ public final class YaccNeoForgeClient {
     public static void init(IEventBus modEventBus) {
         modEventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(YaccClient::init));
         //? if <1.21.11 {
-        de.joernott.yacc.client.RenderCheck.benchmark = de.joernott.yacc.client.neoforge.ModelBenchmark::run;
+        de.joernott.yacc.client.RenderCheck.benchmark = () -> {
+            de.joernott.yacc.client.neoforge.ModelBenchmark.states();
+            de.joernott.yacc.client.neoforge.ModelBenchmark.run();
+        };
         //?} else {
         /*modEventBus.addListener(
                 net.neoforged.neoforge.client.event.RegisterItemModelsEvent.class,

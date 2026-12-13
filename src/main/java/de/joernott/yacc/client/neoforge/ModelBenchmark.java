@@ -59,6 +59,47 @@ public final class ModelBenchmark {
                 second / 1_000_000);
     }
 
+    /**
+     * Measures what the block states of yacc cost when the game starts (task 33.2): computing the shapes from
+     * {@code core} and the caches that Minecraft builds for every block state (collision, occlusion per side, sturdy
+     * faces). Writes the number of states per block.
+     */
+    public static void states() {
+        int states = 0;
+        int shapes = 0;
+        long shapeTime = 0;
+        long cacheTime = 0;
+        StringBuilder perBlock = new StringBuilder();
+        for (CopycatBlock block : YaccBlocks.copycats()) {
+            var all = block.getStateDefinition().getPossibleStates();
+            block.forgetShapes();
+            long start = System.nanoTime();
+            for (BlockState state : all) {
+                block.shape(state);
+            }
+            long middle = System.nanoTime();
+            for (BlockState state : all) {
+                state.initCache();
+            }
+            long end = System.nanoTime();
+            shapeTime += middle - start;
+            cacheTime += end - middle;
+            states += all.size();
+            shapes += block.shapeCount();
+            perBlock.append(' ')
+                    .append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath())
+                    .append('=')
+                    .append(all.size());
+        }
+        Yacc.LOGGER.info(
+                "State benchmark: {} states, {} shapes; computing the shapes {} ms, state caches {} ms (one thread)",
+                states,
+                shapes,
+                shapeTime / 1_000_000,
+                cacheTime / 1_000_000);
+        Yacc.LOGGER.info("States per block:{}", perBlock);
+    }
+
     private static int bakeAll(BakedModel model, BlockState state, RandomSource random, ModelData data) {
         int count = 0;
         for (RenderType type : model.getRenderTypes(state, random, data)) {

@@ -68,6 +68,12 @@ A task is done when
 | 30 | Findings, more weather vanes | Rods inside the figures, elevators at the build limit; circle, pentagram, star of David, creeper | ✅ |
 | 31 | Weather vane details | Outlines of two pixels, a line under the creeper, figures that can be clicked | ✅ |
 | 32 | Outlines of one pixel | Pentagram and star of David with lines of one pixel again | ✅ |
+| 33 | Concept and plan for 0.7.0 | Review of ridges, skinned blocks, connected textures and performance; measured baseline; plan | ✅ |
+| 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | |
+| 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | |
+| 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | |
+| 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge) | |
+| 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
 
 ## Sprint 0: Concept and plan
 
@@ -502,6 +508,68 @@ A task is done when
 |---|---|:---:|
 | 32.1 | Pentagram and star of David with lines of one pixel on a map of 15 pixels again (as in task 30.2); render check, tests on all nodes. | ✅ |
 
+## Sprint 33: Concept and plan for 0.7.0
+
+**Goal:** the four parts of the prompt of 2026-12-13 are reviewed, with proposals and measured numbers ([concept review](concept_review_performance.md)), and planned.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 33.1 | Review: ridges of even roofs, skinned blocks, connected textures, performance; proposals and open questions in `concept_review_performance.md`. | ✅ |
+| 33.2 | Baseline: the render check line `benchmark` also counts the block states per block and measures the shapes and Minecraft's state caches (87,696 states, 5.5 s and 4.8 s on one thread). | ✅ |
+| 33.3 | Plan of the sprints 34–38. | ✅ |
+
+## Sprint 34: Ridges of even roofs
+
+**Goal:** a shingled roof of even width has a ridge at the top (decisions E1–E4).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 34.1 | `core`: half ridge tiles along the high side of a roof block (and along the second high side of an inner corner), on the top row of its shingles, two tiles per block like top roofs; the halves of two blocks match. Unit tests. | |
+| 34.2 | The context of a block: what its look takes from its neighbours without a block state, asked when it is drawn (all four models) and clicked; part of the key of the quad cache. A shingled roof whose high side meets the high side of the same roof carries the ridge. GameTests. | |
+| 34.3 | Render check scene `even-ridge` (hipped roof of 6 × 4, L-shaped ridge, wide and steep pairs); concept; tests on all nodes. | |
+
+## Sprint 35: Skinned blocks keep their skin
+
+**Goal:** a block that shows a skin is not reskinned by accident (decisions K1–K6).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 35.1 | Right-click with a block on a face that shows a skin changes nothing and is used normally (the block is placed). | |
+| 35.2 | The fill of the brush paints only blocks without any skin and passes the others; the clean brush still cleans all; the same for Create's copycats. | |
+| 35.3 | GameTests, concept, README; tests on all nodes. | |
+
+## Sprint 36: Performance
+
+**Goal:** fewer block states, simpler shapes and a faster start (findings P1–P7).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 36.1 | Hit boxes of half blocks (P1): a cell is solid if the roof fills a fifth of it. The occlusion stays at 1/8 and counts a cell as soon as the roof reaches into it (P2). Unit tests for all roof types. | |
+| 36.2 | Boxes and faces separately (P5): the boxes of a state when Minecraft asks for its shape, the faces when the block is first drawn or clicked. | |
+| 36.3 | Top roofs with one property `form` instead of eight booleans (P3); top roofs of older worlds are recomputed from their neighbours when they are loaded. GameTests. | |
+| 36.4 | `partner` with only the profiles a roof can meet; the window roof without `shape`, `partner` and `anchor` (P4). | |
+| 36.5 | One quad cache for all models (P6); no mob spawns on yacc blocks (P7). | |
+| 36.6 | Measurement, render check, concept; tests on all nodes. | |
+
+## Sprint 37: Connected textures
+
+**Goal:** skins with connected textures connect between roof blocks at the same height (decisions C1–C4).
+
+| Task | Description | Done |
+|---|---|:---:|
+| 37.1 | yacc blocks tell their skin as their appearance (`getAppearance`). | |
+| 37.2 | The model asks the model of the skin block for its quads at the position of the block, in a view of the world that shows only the roofs at the same height; the faces take the part of the atlas that the quad shows. | |
+| 37.3 | Tests with Create (render check `create.txt`), concept; tests on all nodes. | |
+
+## Sprint 38: Release 0.7.0
+
+**Goal:** version 0.7.0 for all ten nodes.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 38.1 | Version, changelog, README, Modrinth text, screenshots. | |
+| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. | |
+
 ## Risks
 
 | Risk | Effect | Mitigation |
@@ -577,3 +645,18 @@ Answers to the questions of the [concept review for 0.6.0](concept_review_0.6.md
 | S5 Old worlds | Blocks of 0.5.0 load with the link off; the side skin of roofs covers back, left and right. |
 | O1–O5 Off hand | The off hand block becomes the skin of the first slot (link on); the item is taken from the main inventory first (last slot first), then from the off hand; nothing in creative mode; blocks that are not allowed are ignored. Door blocks take the first skin of the door they join unless the off hand holds a block, using one item of it from the player (nothing in creative mode; without an item they stay empty, so no skin is made from nothing). |
 | P1–P2 Order | Sprints 16–23 as planned, for all ten nodes. |
+
+### Decisions for 0.7.0
+
+Proposals of the [concept review of 2026-12-13](concept_review_performance.md); its questions Q1–Q4 are open, and the proposals apply until they are answered.
+
+| Question | Decision |
+|---|---|
+| E1–E4 Ridge of even roofs | Two blocks of the same shingled roof whose high sides meet carry a ridge, each one half with its own ridge skin; inner corners on both high sides. Not the lower half of the steep roof (flat at the top). No block state: the block looks at its neighbour when it is drawn and clicked. |
+| K1–K2 Right-click with a block | Only a face without a skin takes the block as skin; on a face that shows a skin the click is used normally. Skins are replaced in the dialog or with the brush. |
+| K3–K6 Fill of the brush | Paints only blocks without any skin and passes the others, also the clicked one and Create's copycats. A left-click still repaints; the fill of the clean brush still cleans all blocks. |
+| C1–C4 Connected textures | The faces take the texture that the model of the skin block gives at the position of the block; yacc blocks tell their skin as their appearance. Only roofs at the same height connect. NeoForge first. |
+| P1–P2 Hit boxes | Cells of half a block, solid if the roof fills a fifth of them, for collision and outline; the occlusion (light, hidden faces) stays at 1/8 block. |
+| P3–P4 Block states | Top roofs: one property `form` (47 forms), recomputed for older worlds. Roofs: `partner` only with the profiles a block can meet; the window roof without `shape`, `partner`, `anchor`. |
+| P5–P7 | Boxes at the start, faces when first needed; one quad cache; no mob spawns on yacc blocks. |
+| P8 Doors | Their 20,736 states stay in 0.7.0 (question Q3). |
