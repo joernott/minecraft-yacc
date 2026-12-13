@@ -571,7 +571,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 38.1 | Version, changelog, README, Modrinth text, screenshot of the connected textures. | ✅ |
-| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. The changelog and the texts are completed after the sprints 39 and 40, which belong to 0.7.0 (answers of 2026-12-13). | |
+| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. The changelog and the texts are completed after the sprints 39 and 40, which belong to 0.7.0 (answers of 2026-12-13): done with sprint 40, whose tip passed the tests on all ten nodes (2026-12-13). Open: the tag. | |
 
 ## Sprint 39: Block states of the doors
 
