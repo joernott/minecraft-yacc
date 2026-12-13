@@ -657,14 +657,14 @@ screenshot doors-closed-again
 
 # Sprint 12: door skins, two blocks high: oak door (lower and upper half), iron trapdoor, glass pane, iron bars
 /fill 36 -60 82 36 -59 82 minecraft:stone_bricks
-/setblock 37 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
-/setblock 37 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
-/setblock 39 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
-/setblock 39 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
-/setblock 41 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
-/setblock 41 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
-/setblock 43 -60 82 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
-/setblock 43 -59 82 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -60 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_door",count:1},rotation:0,alternate:0b}}}
+/setblock 39 -60 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
+/setblock 39 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:iron_trapdoor",count:1},rotation:0,alternate:0b}}}
+/setblock 41 -60 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
+/setblock 41 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:glass_pane",count:1},rotation:0,alternate:0b}}}
+/setblock 43 -60 82 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
+/setblock 43 -59 82 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:iron_bars",count:1},rotation:0,alternate:0b}}}
 /tp @s 40 -58 77.5 0 12
 wait 60
 screenshot door-skins
@@ -703,10 +703,10 @@ screenshot filter-dialog
 close
 
 # Task 13.11: a drawbridge of spruce logs keeps the bark when it is open
-/setblock 36 -60 88 yacc:door_hinge[facing=north,hinge=bottom,bottom=true]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
-/setblock 37 -60 88 yacc:door_extension[facing=north,bottom=true]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
-/setblock 36 -59 88 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
-/setblock 37 -59 88 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 36 -60 88 yacc:door_hinge[facing=north,hinge=bottom]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -60 88 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 36 -59 88 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
+/setblock 37 -59 88 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:spruce_log",count:1},rotation:0,alternate:0b}}}
 /tp @s 39.5 -57.5 85.5 45 30
 wait 30
 screenshot drawbridge-closed
@@ -743,11 +743,11 @@ screenshot glowing-roof
 
 # Task 13.14: extensions in one line with a hinge show the knuckles; the hinge is placed last, like a player would
 /fill 18 -60 86 18 -58 86 minecraft:stone_bricks
-/setblock 19 -59 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
-/setblock 19 -58 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
-/setblock 20 -60 86 yacc:door_extension[facing=north,bottom=true]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
-/setblock 20 -59 86 yacc:door_extension[facing=north,bottom=false]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
-/setblock 19 -60 86 yacc:door_hinge[facing=north,hinge=right,bottom=true]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 19 -59 86 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 19 -58 86 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 20 -60 86 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 20 -59 86 yacc:door_extension[facing=north]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
+/setblock 19 -60 86 yacc:door_hinge[facing=north,hinge=right]{skins:{door:{item:{id:"minecraft:oak_planks",count:1},rotation:0,alternate:0b}}}
 wait 20
 /tp @s 19.5 -58.5 83 0 15
 wait 40
@@ -771,16 +771,16 @@ wait 10
 screenshot roof-dialog
 close
 
-# Sprint 19: hinge styles none, small, large (dark iron while the hinge slot is empty) and large with a gold skin
+# Sprint 19: hinge styles none, small, large (dark iron while the hinge slot is empty) and large with a gold skin; sprint 39: the upper block of the last door is an extension, which shows the style of its hinge
 /fill 34 -60 93 42 -57 96 minecraft:air
-/setblock 35 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 35 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 37 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 37 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 39 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 39 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 41 -60 95 yacc:door_hinge[facing=north,hinge=right,bottom=true,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
-/setblock 41 -59 95 yacc:door_hinge[facing=north,hinge=right,bottom=false,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 35 -60 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 35 -59 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=none]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 37 -60 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 37 -59 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=small]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 39 -60 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 39 -59 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 41 -60 95 yacc:door_hinge[facing=north,hinge=right,hinge_style=large]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 41 -59 95 yacc:door_extension[facing=north,knuckles=right]{skins:{front:{item:{id:"minecraft:spruce_planks",count:1},rotation:0,alternate:0b},hinge:{item:{id:"minecraft:gold_block",count:1},rotation:0,alternate:0b}},linked:1b}
 wait 20
 /tp @s 38.5 -58.5 91.5 0 15
 wait 40

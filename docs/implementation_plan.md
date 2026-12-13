@@ -74,7 +74,7 @@ A task is done when
 | 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | ✅ |
 | 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge 1.21.1) | ✅ |
 | 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
-| 39 | Block states of the doors | The doors have 6,528 block states instead of 20,736, without a migration | |
+| 39 | Block states of the doors | The doors have 6,528 block states instead of 20,736, without a migration | ✅ |
 | 40 | Connected textures with Fusion | Skins of Rechiseled and Connected Glass connect on roofs, on NeoForge and Fabric | |
 
 ## Sprint 0: Concept and plan
@@ -586,8 +586,8 @@ What a door block shows only because of its neighbours leaves the block state an
 
 | Task | Description | Done |
 |---|---|:---:|
-| 39.1 | The context of a block may replace its faces, not only add some. Door blocks without `bottom`; extensions without `hinge_style`; the dialog and new hinges take the style from the hinges of the door; a change of the style redraws the whole door. | |
-| 39.2 | GameTests, measurement, render check, concept; tests on all nodes. | |
+| 39.1 | The context of a block may replace its faces, not only add some. Door blocks without `bottom`; extensions without `hinge_style`; the dialog and new hinges take the style from the hinges of the door; a change of the style redraws the whole door. | ✅ |
+| 39.2 | GameTests, measurement (22,832 states in all), render check, concept; tests on all nodes. | ✅ |
 
 ## Sprint 40: Connected textures with Fusion
 

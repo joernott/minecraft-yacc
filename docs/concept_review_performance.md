@@ -73,6 +73,8 @@ After P1–P7: about 37,000 states (−58 %), of which the doors are 20,736.
 
 Measured the same way after P1–P7:
 
+After sprint 39 (doors, answer to Q3) there are 22,832 states and 5,739 shapes; the shapes take 0.3 s, the caches of the block states 0.6 s, the quads 4.5–4.8 s / 0.2 s. The table shows the state after sprint 36.
+
 | | 0.6.0 | 0.7.0 |
 |---|---|---|
 | Block states of all yacc blocks | 87,696 | 37,040 |

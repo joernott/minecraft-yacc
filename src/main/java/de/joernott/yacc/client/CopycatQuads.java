@@ -232,7 +232,8 @@ public final class CopycatQuads {
         if (!(state.getBlock() instanceof CopycatBlock block)) {
             return new Built(List.of(), new BitSet(), new BitSet());
         }
-        Map<String, Skin> shown = block instanceof DoorBlock ? DoorBlock.displaySkins(state, skins) : skins;
+        Map<String, Skin> shown =
+                block instanceof DoorBlock ? DoorBlock.displaySkins((context & DoorBlock.UPPER) != 0, skins) : skins;
         Map<String, SkinKey> key = new HashMap<>();
         shown.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
         Key cacheKey = new Key(sprites, state, context, key, textures, side, layer);

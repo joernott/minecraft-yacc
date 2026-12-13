@@ -255,16 +255,35 @@ public final class DoorTests {
         DoorBlock.setHingeStyle(helper.getLevel(), helper.absolutePos(hingePos), DoorHingeStyleState.LARGE);
         for (BlockPos pos : java.util.List.of(hingePos, hingePos.east(), hingePos.east(2))) {
             helper.assertTrue(
-                    helper.getBlockState(pos).getValue(DoorBlock.HINGE_STYLE) == DoorHingeStyleState.LARGE,
+                    DoorBlock.hingeStyle(helper.getLevel(), helper.absolutePos(pos)) == DoorHingeStyleState.LARGE,
                     "Not all blocks have the large hinges: " + pos);
         }
+        // Sprint 39: only the hinge has the style in its block state
+        helper.assertFalse(
+                helper.getBlockState(hingePos.east()).hasProperty(DoorBlock.HINGE_STYLE),
+                "An extension has a hinge style in its block state");
         BlockPos above = hingePos.east().above();
         place(helper, extension(), hingePos.east(), Direction.UP);
         extension().setPlacedBy(helper.getLevel(), helper.absolutePos(above), helper.getBlockState(above),
                 helper.makeMockPlayer(GameType.CREATIVE), new ItemStack(extension()));
         helper.assertTrue(
-                helper.getBlockState(above).getValue(DoorBlock.HINGE_STYLE) == DoorHingeStyleState.LARGE,
+                DoorBlock.hingeStyle(helper.getLevel(), helper.absolutePos(above)) == DoorHingeStyleState.LARGE,
                 "A new block didn't take the style of its door");
+        // An extension above the hinge shows the knuckles of its hinge, in the style of the door (the context)
+        BlockPos overHinge = hingePos.above();
+        place(helper, extension(), hingePos, Direction.UP);
+        BlockState over = helper.getBlockState(overHinge);
+        DoorBlock overBlock = (DoorBlock) over.getBlock();
+        int context = overBlock.context(helper.getLevel(), helper.absolutePos(overHinge), over);
+        helper.assertTrue(
+                overBlock.shape(over, context).faces().size() > overBlock.shape(over).faces().size()
+                        || !overBlock.shape(over, context).faces().equals(overBlock.shape(over).faces()),
+                "The extension above the hinge does not show the large hinges");
+        helper.assertTrue((context & DoorBlock.UPPER) != 0, "The extension above the hinge is in the bottom row");
+        helper.assertTrue(
+                helper.getBlockState(hingePos).getBlock().getStateDefinition().getPossibleStates().size() == 4608
+                        && over.getBlock().getStateDefinition().getPossibleStates().size() == 1920,
+                "The doors have other numbers of block states than 4608 and 1920");
         CopycatBlockEntity hinge = (CopycatBlockEntity) TestCompat.blockEntity(helper, hingePos);
         hinge.setSkin(DoorShapes.FRONT_SLOT, new Skin(new ItemStack(Blocks.OAK_PLANKS), 0, false));
         helper.assertTrue(hinge.linked() && hinge.shown(DoorShapes.HINGE_SLOT).isEmpty(),
@@ -459,17 +478,19 @@ public final class DoorTests {
         place(helper, extension(), hingePos, Direction.UP);
         BlockState lower = helper.getBlockState(hingePos);
         BlockState upper = helper.getBlockState(hingePos.above());
-        helper.assertTrue(lower.getValue(DoorBlock.BOTTOM), "The hinge is not at the bottom");
-        helper.assertFalse(upper.getValue(DoorBlock.BOTTOM), "The extension above is at the bottom");
+        boolean lowerUp = DoorBlock.upper(helper.getLevel(), helper.absolutePos(hingePos), lower);
+        boolean upperUp = DoorBlock.upper(helper.getLevel(), helper.absolutePos(hingePos.above()), upper);
+        helper.assertFalse(lowerUp, "The hinge is not at the bottom");
+        helper.assertTrue(upperUp, "The extension above is at the bottom");
         Skin door = new Skin(new ItemStack(Blocks.OAK_DOOR), 0, false);
         Map<String, Skin> skins = Map.of(DoorShapes.FRONT_SLOT, door);
         helper.assertTrue(
-                DoorBlock.displaySkins(lower, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
+                DoorBlock.displaySkins(lowerUp, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
                                 net.minecraft.world.level.block.DoorBlock.HALF)
                         == DoubleBlockHalf.LOWER,
                 "The bottom row doesn't show the lower half");
         helper.assertTrue(
-                DoorBlock.displaySkins(upper, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
+                DoorBlock.displaySkins(upperUp, skins).get(DoorShapes.FRONT_SLOT).blockState().getValue(
                                 net.minecraft.world.level.block.DoorBlock.HALF)
                         == DoubleBlockHalf.UPPER,
                 "The row above doesn't show the upper half");
@@ -480,7 +501,10 @@ public final class DoorTests {
         helper.assertTrue(!planks.next().alternate(), "Rotating planks switched the texture");
         // Opening keeps the rows: the extension is still above the hinge
         toggle(helper, hingePos);
-        helper.assertFalse(helper.getBlockState(hingePos.above()).getValue(DoorBlock.BOTTOM), "Open: at the bottom");
+        BlockPos openAbove = helper.absolutePos(hingePos.above());
+        helper.assertTrue(
+                DoorBlock.upper(helper.getLevel(), openAbove, helper.getLevel().getBlockState(openAbove)),
+                "Open: at the bottom");
         helper.succeed();
     }
 

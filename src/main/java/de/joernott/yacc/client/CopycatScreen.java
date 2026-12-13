@@ -209,11 +209,14 @@ public class CopycatScreen extends AbstractContainerScreen<CopycatMenu> {
                     ? "yacc.dialog.anchor.on"
                     : "yacc.dialog.anchor.off"));
         }
-        if (hingeButton != null && state.hasProperty(de.joernott.yacc.block.DoorBlock.HINGE_STYLE)) {
+        if (hingeButton != null
+                && state.getBlock() instanceof de.joernott.yacc.block.DoorBlock
+                && entity.getLevel() != null) {
             hingeButton.setMessage(Component.translatable(
                     "yacc.dialog.hinge_style",
                     Component.translatable("yacc.hinge_style."
-                            + state.getValue(de.joernott.yacc.block.DoorBlock.HINGE_STYLE).getSerializedName())));
+                            + de.joernott.yacc.block.DoorBlock.hingeStyle(entity.getLevel(), entity.getBlockPos())
+                                    .getSerializedName())));
         }
         List<SkinSlot> slots = menu.skinSlots();
         for (int i = 0; i < slots.size(); i++) {

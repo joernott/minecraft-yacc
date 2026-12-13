@@ -17,13 +17,16 @@ public class DoorHingeBlock extends DoorBlock {
 
     public DoorHingeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(HINGE, DoorEdgeState.LEFT));
+        // Doors without the style (worlds of 0.5.0) get the small hinges they had
+        registerDefaultState(defaultBlockState()
+                .setValue(HINGE, DoorEdgeState.LEFT)
+                .setValue(HINGE_STYLE, DoorHingeStyleState.SMALL));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(HINGE);
+        builder.add(HINGE, HINGE_STYLE);
     }
 
     @Override

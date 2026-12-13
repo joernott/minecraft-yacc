@@ -141,10 +141,14 @@ public class DoorSwingRenderer implements BlockEntityRenderer<DoorBlockEntity> {
         pose.translate(-swing.axisX(), -swing.axisY(), -swing.axisZ());
         RandomSource random = RandomSource.create(42);
         Map<String, de.joernott.yacc.skin.Skin> skins = entity.renderData(false).skins();
+        // The row of the door and the hinge style, as the block shows them where it stands (sprint 39)
+        int context = state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block
+                ? block.context(level, entity.getBlockPos(), state)
+                : 0;
         for (Layer layer : CopycatQuads.layers(skins, random)) {
             sink.submit(layer, pose, (last, buffer) -> {
                 for (Direction side : SIDES) {
-                    CopycatQuads.Built built = model.quads().quads(state, skins, side, random, layer);
+                    CopycatQuads.Built built = model.quads().quads(state, context, skins, side, random, layer);
                     for (int i = 0; i < built.quads().size(); i++) {
                         put(level, buffer, last, built, i, light, overlay);
                     }

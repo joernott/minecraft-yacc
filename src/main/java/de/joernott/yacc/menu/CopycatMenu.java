@@ -176,7 +176,7 @@ public class CopycatMenu extends AbstractContainerMenu {
             }
             if (!player.level().isClientSide()) {
                 de.joernott.yacc.block.DoorBlock.setHingeStyle(
-                        player.level(), pos, state.getValue(de.joernott.yacc.block.DoorBlock.HINGE_STYLE).next());
+                        player.level(), pos, de.joernott.yacc.block.DoorBlock.hingeStyle(player.level(), pos).next());
             }
             return true;
         }
