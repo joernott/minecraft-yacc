@@ -418,6 +418,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void blockStatesOfOlderVersionsLoad(GameTestHelper helper) {
+        TopRoofTests.blockStatesOfOlderVersionsLoad(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void roofsHaveFewBlockStates(GameTestHelper helper) {
         TopRoofTests.roofsHaveFewBlockStates(helper);
     }

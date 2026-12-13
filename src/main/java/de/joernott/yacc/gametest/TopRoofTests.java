@@ -62,6 +62,50 @@ public final class TopRoofTests {
         });
     }
 
+    /**
+     * Task 38.2: block states saved by 0.6.0 still load. Their properties that no longer exist are skipped (the form
+     * of a cap, the partner of an upper half, the corner of a window roof); the others keep their values.
+     */
+    public static void blockStatesOfOlderVersionsLoad(GameTestHelper helper) {
+        BlockState cap = saved("yacc:top_roof", "half", "top", "north", "true", "south", "true", "north_east", "false",
+                "raised", "false", "anchor", "true", "waterlogged", "false", "clear", "false");
+        helper.assertTrue(
+                cap != null && cap.is(YaccBlocks.TOP_ROOF.get()) && cap.getValue(TopRoofBlock.HALF) == Half.TOP
+                        && cap.getValue(RoofBlock.ANCHOR),
+                "The cap of 0.6.0 was loaded as " + cap);
+        BlockState upper = saved("yacc:steep_roof_upper", "facing", "east", "half", "bottom", "shape", "inner_left",
+                "partner", "steep_upper", "anchor", "false", "waterlogged", "false", "clear", "false");
+        helper.assertTrue(
+                upper != null && upper.getValue(RoofBlock.FACING) == Direction.EAST
+                        && RoofBlock.corner(upper) == de.joernott.yacc.core.roof.RoofCorner.INNER_LEFT,
+                "The upper half of 0.6.0 was loaded as " + upper);
+        BlockState mixed = saved("yacc:roof", "facing", "west", "half", "bottom", "shape", "outer_right",
+                "partner", "wide_lower", "anchor", "false", "waterlogged", "false", "clear", "false");
+        helper.assertTrue(
+                mixed != null && RoofBlock.partner(mixed) == de.joernott.yacc.core.roof.RoofProfile.WIDE_LOWER
+                        && RoofBlock.corner(mixed) == de.joernott.yacc.core.roof.RoofCorner.OUTER_RIGHT,
+                "The mixed corner of 0.6.0 was loaded as " + mixed);
+        BlockState window = saved("yacc:window_roof", "facing", "south", "half", "top", "shape", "straight",
+                "partner", "roof", "anchor", "false", "waterlogged", "true", "clear", "true");
+        helper.assertTrue(
+                window != null && window.getValue(RoofBlock.FACING) == Direction.SOUTH
+                        && window.getValue(RoofBlock.HALF) == Half.TOP && window.getValue(RoofBlock.WATERLOGGED),
+                "The window roof of 0.6.0 was loaded as " + window);
+        helper.succeed();
+    }
+
+    /** The block state that a saved chunk gives for these properties (name, value, name, value, ...), or null. */
+    private static BlockState saved(String block, String... properties) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("Name", block);
+        net.minecraft.nbt.CompoundTag values = new net.minecraft.nbt.CompoundTag();
+        for (int i = 0; i < properties.length; i += 2) {
+            values.putString(properties[i], properties[i + 1]);
+        }
+        tag.put("Properties", values);
+        return BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).result().orElse(null);
+    }
+
     /** Task 36.3/36.4: the block states of the roofs, which Minecraft all builds when it starts. */
     public static void roofsHaveFewBlockStates(GameTestHelper helper) {
         int[][] expected = {
