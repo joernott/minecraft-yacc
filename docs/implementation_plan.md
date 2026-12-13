@@ -558,6 +558,7 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 37.1 | Roofs tell the skin they show on a side as their appearance (`getAppearance`, NeoForge 1.21.1); the slot a block shows to a side is the one with the largest area seen from there. | ✅ |
+| 37.1.1 | Roofs appear as their skin only to other roofs, so that an ordinary block next to a roof does not connect to it while the roof does not connect to the block. | ✅ |
 | 37.2 | The model asks the model of the skin block for its quads at the position of the block, in a view of the world that shows only the roofs at the same height; the faces take the part of the atlas that the quad shows. The textures are part of the key of the quad cache. | ✅ |
 | 37.3 | Tests with Create (render check `create.txt`: casing and framed glass on roofs), GameTest, concept; tests on all nodes. Minecraft 1.21.11 and newer and Fabric have no mod to test with and stay as they are (questions Q2, Q5). | ✅ |
 

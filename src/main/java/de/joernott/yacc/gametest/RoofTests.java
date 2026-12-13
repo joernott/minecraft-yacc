@@ -222,17 +222,25 @@ public final class RoofTests {
         helper.assertTrue(roof.connectsTextures(), "Roofs don't connect textures");
         //? if neoforge && <1.21.11 {
         BlockPos pos = helper.absolutePos(CENTER);
+        // Asked by the roof next to it
+        place(helper, CENTER.east(), Direction.NORTH, Half.BOTTOM);
+        helper.setBlock(CENTER.west(), net.minecraft.world.level.block.Blocks.BRICKS);
         state = helper.getBlockState(CENTER);
+        BlockState asking = helper.getBlockState(CENTER.east());
         helper.assertTrue(
-                state.getAppearance(helper.getLevel(), pos, Direction.UP, null, null).is(net.minecraft.world.level.block.Blocks.BRICKS),
+                state.getAppearance(helper.getLevel(), pos, Direction.UP, asking, pos.east()).is(net.minecraft.world.level.block.Blocks.BRICKS),
                 "The roof does not appear as bricks from above");
         helper.assertTrue(
-                state.getAppearance(helper.getLevel(), pos, Direction.NORTH, null, null).is(net.minecraft.world.level.block.Blocks.STONE),
+                state.getAppearance(helper.getLevel(), pos, Direction.NORTH, asking, pos.east()).is(net.minecraft.world.level.block.Blocks.STONE),
                 "The roof does not appear as stone from behind");
         // A side without a skin: the roof itself
         helper.assertTrue(
-                state.getAppearance(helper.getLevel(), pos, Direction.DOWN, null, null) == state,
+                state.getAppearance(helper.getLevel(), pos, Direction.DOWN, asking, pos.east()) == state,
                 "The bare bottom appears as another block");
+        // Ordinary blocks next to the roof don't connect to it
+        helper.assertTrue(
+                state.getAppearance(helper.getLevel(), pos, Direction.UP, helper.getBlockState(CENTER.west()), pos.west()) == state,
+                "The roof appears as its skin to an ordinary block");
         //?}
         helper.succeed();
     }

@@ -506,6 +506,8 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     /**
      * Towards the models of other blocks, a block that connects textures appears as the skin it shows on that side
      * (task 37.1): mods with connected textures ask for it to decide whether a neighbour continues their texture.
+     * Only towards yacc blocks that connect textures themselves (decision C2): an ordinary block next to a roof would
+     * otherwise connect to the roof, while the roof does not connect to it.
      */
     @Override
     public BlockState getAppearance(
@@ -515,7 +517,10 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
             Direction side,
             @org.jetbrains.annotations.Nullable BlockState queryState,
             @org.jetbrains.annotations.Nullable BlockPos queryPos) {
-        if (!connectsTextures()) {
+        if (!connectsTextures()
+                || queryPos == null
+                || !(level.getBlockState(queryPos).getBlock() instanceof CopycatBlock asking)
+                || !asking.connectsTextures()) {
             return state;
         }
         String slot = slotFacing(state, side);
