@@ -385,4 +385,9 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     public String brushKind() {
         return "roof";
     }
+
+    @Override
+    public boolean connectsTextures() {
+        return true;
+    }
 }

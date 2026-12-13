@@ -90,10 +90,12 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
             return List.of();
         }
         Integer context = data.get(CONTEXT);
+        Map<String, List<CopycatQuads.Texture>> textures = data.get(ConnectedTextures.TEXTURES);
         return quads.quads(
                         state,
                         context == null ? 0 : context,
                         skins(data),
+                        textures == null ? Map.of() : textures,
                         side,
                         rand,
                         renderType == null ? null : Layer.of(renderType))
@@ -111,7 +113,14 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
             BlockState state,
             ModelData data) {
         int context = state.getBlock() instanceof CopycatBlock block ? block.context(level, pos, state) : 0;
-        return context == 0 ? data : data.derive().with(CONTEXT, context).build();
+        Map<String, List<CopycatQuads.Texture>> textures = ConnectedTextures.textures(level, pos, state, skins(data));
+        if (context == 0 && textures.isEmpty()) {
+            return data;
+        }
+        return data.derive()
+                .with(CONTEXT, context)
+                .with(ConnectedTextures.TEXTURES, textures)
+                .build();
     }
 
     /** The quads of the block, also drawn by the renderer of swinging doors. */

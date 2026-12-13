@@ -200,6 +200,51 @@ public final class RoofTests {
         helper.succeed();
     }
 
+    /**
+     * Sprint 37: a roof shows its slope upwards and to its low side, its back to its high side; towards the models of
+     * other blocks it appears as the skin of that slot (NeoForge 1.21.1), so that connected textures continue on it.
+     */
+    public static void roofsAppearAsTheSkinTheyShow(GameTestHelper helper) {
+        place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        BlockState state = helper.getBlockState(CENTER);
+        RoofBlock roof = (RoofBlock) state.getBlock();
+        var entity = (de.joernott.yacc.blockentity.CopycatBlockEntity) TestCompat.blockEntity(helper, CENTER);
+        entity.setLinked(false, null);
+        entity.setSkin("slope", de.joernott.yacc.skin.Skin.EMPTY.withItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BRICKS)));
+        entity.setSkin("back", de.joernott.yacc.skin.Skin.EMPTY.withItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)));
+        String[][] expected = {
+            {"UP", "slope"}, {"SOUTH", "slope"}, {"NORTH", "back"}, {"DOWN", "bottom"}, {"EAST", "right"}, {"WEST", "left"}
+        };
+        for (String[] pair : expected) {
+            String slot = roof.slotFacing(state, Direction.valueOf(pair[0]));
+            helper.assertTrue(pair[1].equals(slot), "The roof shows " + slot + " to " + pair[0]);
+        }
+        helper.assertTrue(roof.connectsTextures(), "Roofs don't connect textures");
+        //? if neoforge && <1.21.11 {
+        BlockPos pos = helper.absolutePos(CENTER);
+        // Asked by the roof next to it
+        place(helper, CENTER.east(), Direction.NORTH, Half.BOTTOM);
+        helper.setBlock(CENTER.west(), net.minecraft.world.level.block.Blocks.BRICKS);
+        state = helper.getBlockState(CENTER);
+        BlockState asking = helper.getBlockState(CENTER.east());
+        helper.assertTrue(
+                state.getAppearance(helper.getLevel(), pos, Direction.UP, asking, pos.east()).is(net.minecraft.world.level.block.Blocks.BRICKS),
+                "The roof does not appear as bricks from above");
+        helper.assertTrue(
+                state.getAppearance(helper.getLevel(), pos, Direction.NORTH, asking, pos.east()).is(net.minecraft.world.level.block.Blocks.STONE),
+                "The roof does not appear as stone from behind");
+        // A side without a skin: the roof itself
+        helper.assertTrue(
+                state.getAppearance(helper.getLevel(), pos, Direction.DOWN, asking, pos.east()) == state,
+                "The bare bottom appears as another block");
+        // Ordinary blocks next to the roof don't connect to it
+        helper.assertTrue(
+                state.getAppearance(helper.getLevel(), pos, Direction.UP, helper.getBlockState(CENTER.west()), pos.west()) == state,
+                "The roof appears as its skin to an ordinary block");
+        //?}
+        helper.succeed();
+    }
+
     private static String slot(GameTestHelper helper, BlockPos pos, BlockHitResult hit) {
         return SkinActions.slotAt(helper.getLevel(), pos, hit).map(s -> s.id()).orElse("none");
     }

@@ -35,7 +35,7 @@ Minecraft itself has no connected textures. Blocks of other mods have them (Crea
 | C1 | What connects? | The faces of a yacc block show the texture that the *model of the skin block* gives at this place, as if the neighbouring yacc blocks were blocks of their skin. Nothing is drawn by yacc itself: a skin without connected textures looks as before. |
 | C2 | Which neighbours? | First step: roof blocks at the same height (north, east, south, west, and the diagonals between them, which the models need for the corners of a face). Blocks above and below are treated as not connected. The 45° roof continues diagonally upwards, where no model looks; its rows therefore connect along the row only. |
 | C3 | How? | yacc blocks answer the question "what do you look like on this side" of NeoForge (`getAppearance`) with their skin block. The model of the skin block is asked for its quads at the position of the yacc block; from the quad it returns, yacc takes the part of the texture atlas it shows instead of the whole texture. |
-| C4 | Loaders and versions | NeoForge, all versions. Tested with Create on NeoForge 1.21.1 (Create exists only there). On Fabric the models draw through the renderer API, where taking their quads is much more work; Fabric follows if it is needed. |
+| C4 | Loaders and versions | NeoForge, all versions (sprint 37: only NeoForge 1.21.1 so far, see Q5). Tested with Create on NeoForge 1.21.1 (Create exists only there). On Fabric the models draw through the renderer API, where taking their quads is much more work; Fabric follows if it is needed. |
 
 ## 4 Performance
 
@@ -98,5 +98,6 @@ Not every visible part of a roof lies inside its hit boxes: where a roof fills l
 |---|---|
 | Q1 | Connected textures: is the reading of C1 right (the connected textures of skin blocks from other mods like Create), or did you mean textures drawn by yacc itself? |
 | Q2 | Connected textures on Fabric (C4): needed? Which mod provides the textures there? |
+| Q5 | Connected textures on NeoForge 1.21.11 and newer: the models work differently there (parts instead of quads with model data), and Create does not exist for these versions. Which mod with connected textures should yacc be tested with? |
 | Q3 | Doors (P8): reduce their states in a later version, with the migration this needs? |
 | Q4 | Fill with the clean brush (K5): should it also leave skinned blocks alone? |

@@ -72,7 +72,7 @@ A task is done when
 | 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | ✅ |
 | 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | ✅ |
 | 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | ✅ |
-| 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge) | |
+| 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge 1.21.1) | ✅ |
 | 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
 
 ## Sprint 0: Concept and plan
@@ -557,9 +557,10 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 37.1 | yacc blocks tell their skin as their appearance (`getAppearance`). | |
-| 37.2 | The model asks the model of the skin block for its quads at the position of the block, in a view of the world that shows only the roofs at the same height; the faces take the part of the atlas that the quad shows. | |
-| 37.3 | Tests with Create (render check `create.txt`), concept; tests on all nodes. | |
+| 37.1 | Roofs tell the skin they show on a side as their appearance (`getAppearance`, NeoForge 1.21.1); the slot a block shows to a side is the one with the largest area seen from there. | ✅ |
+| 37.1.1 | Roofs appear as their skin only to other roofs, so that an ordinary block next to a roof does not connect to it while the roof does not connect to the block. | ✅ |
+| 37.2 | The model asks the model of the skin block for its quads at the position of the block, in a view of the world that shows only the roofs at the same height; the faces take the part of the atlas that the quad shows. The textures are part of the key of the quad cache. | ✅ |
+| 37.3 | Tests with Create (render check `create.txt`: casing and framed glass on roofs), GameTest, concept; tests on all nodes. Minecraft 1.21.11 and newer and Fabric have no mod to test with and stay as they are (questions Q2, Q5). | ✅ |
 
 ## Sprint 38: Release 0.7.0
 
@@ -655,7 +656,7 @@ Proposals of the [concept review of 2026-12-13](concept_review_performance.md); 
 | E1–E4 Ridge of even roofs | Two blocks of the same shingled roof whose high sides meet carry a ridge, each one half with its own ridge skin; inner corners on both high sides. Not the lower half of the steep roof (flat at the top). No block state: the block looks at its neighbour when it is drawn and clicked. |
 | K1–K2 Right-click with a block | Only a face without a skin takes the block as skin; on a face that shows a skin the click is used normally. Skins are replaced in the dialog or with the brush. |
 | K3–K6 Fill of the brush | Paints only blocks without any skin and passes the others, also the clicked one and Create's copycats. A left-click still repaints; the fill of the clean brush still cleans all blocks. |
-| C1–C4 Connected textures | The faces take the texture that the model of the skin block gives at the position of the block; yacc blocks tell their skin as their appearance. Only roofs at the same height connect. NeoForge first. |
+| C1–C4 Connected textures | The faces take the texture that the model of the skin block gives at the position of the block; yacc blocks tell their skin as their appearance. Only roofs at the same height connect. NeoForge 1.21.1 first, where Create is there to test with. |
 | P1–P2 Hit boxes | Cells of half a block, solid if the roof fills a fifth of them, for collision and outline; the occlusion (light, hidden faces) stays at 1/8 block. |
 | P3–P4 Block states | Top roofs: one property `form` (47 forms), recomputed for older worlds. Roofs: `partner` only with the profiles a block can meet; the window roof without `shape`, `partner`, `anchor`. |
 | P5–P7 | Boxes at the start, faces when first needed; one quad cache; no mob spawns on roofs. |
