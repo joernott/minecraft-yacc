@@ -120,6 +120,22 @@ public enum RoofProfile {
         return pieces;
     }
 
+    /**
+     * True if the roof still rises at its high side, so that two such roofs back to back form a ridge (task 34.1). The
+     * lower half of the steep roof is flat there.
+     */
+    public boolean ridged() {
+        return sloped()[1] >= 1 - 1e-9;
+    }
+
+    /** The top row of the shingles as {@code {a, b}} with height {@code a + b·u}. */
+    double[] topRow() {
+        double[] piece = pieces().get(0);
+        double[] range = sloped();
+        double row = (range[1] - range[0]) / ROWS;
+        return new double[] {piece[0] + STEP * ROWS + STEP * range[0] / row, piece[1] - STEP / row};
+    }
+
     /** The family of the roofs with this profile; roofs of one family form corners with each other. */
     public String family() {
         return family;

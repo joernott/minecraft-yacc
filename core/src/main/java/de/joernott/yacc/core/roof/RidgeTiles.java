@@ -78,6 +78,53 @@ public final class RidgeTiles {
     }
 
     /**
+     * One half of a ridge tile along an edge of the block (task 34.1): the ridge where two roofs meet back to back.
+     * Each of the two blocks draws the half on its side of the edge, a quarter cylinder resting on its own slope.
+     *
+     * @param plane the slope of this block as {@code {a, b, c}} with y = a + b·x + c·z
+     * @param inside a direction from the edge into the block
+     */
+    public static List<Face> half(Vec3 from, Vec3 to, double[] plane, Vec3 inside, String slot) {
+        slot = Face.flat(slot);
+        List<Face> faces = new ArrayList<>();
+        Vec3 axis = to.subtract(from);
+        double length = axis.length();
+        if (length < 1e-6) {
+            return faces;
+        }
+        Vec3 d = axis.scale(1 / length);
+        Vec3 n = new Vec3(0, 1, 0);
+        Vec3 across = d.cross(n).normalize();
+        boolean positive = across.dot(inside) > 0;
+        List<double[]> planes = List.of(plane);
+        List<Vec3> low = halfSection(from, n, across, RADIUS + FLARE, planes, positive);
+        List<Vec3> high = halfSection(to, n, across, RADIUS, planes, positive);
+        for (int i = 0; i + 1 < low.size(); i++) {
+            Vec3 middle = low.get(i).add(low.get(i + 1)).scale(0.5).subtract(from);
+            faces.add(Face.facing(slot, null, middle, low.get(i), low.get(i + 1), high.get(i + 1), high.get(i)));
+        }
+        faces.addAll(cap(low, from, d.scale(-1), Face.edge(slot)));
+        faces.addAll(cap(high, to, d, Face.edge(slot)));
+        return faces;
+    }
+
+    /** The half of {@link #section} on one side of the crease: from the slope up to the top of the tile. */
+    private static List<Vec3> halfSection(
+            Vec3 center, Vec3 n, Vec3 across, double radius, List<double[]> planes, boolean positive) {
+        List<Vec3> section = new ArrayList<>();
+        int middle = ANGLES.length / 2;
+        for (int i = 0; i <= middle; i++) {
+            double angle = ANGLES[positive ? i : ANGLES.length - 1 - i];
+            Vec3 point = center.add(across.scale(radius * Math.cos(angle))).add(n.scale(radius * Math.sin(angle)));
+            if (i == 0) {
+                section.add(onSlope(point, n, planes));
+            }
+            section.add(point);
+        }
+        return section;
+    }
+
+    /**
      * The cross section of a tile around a point of the crease: the half cylinder, and below its two sides the points
      * where it rests on the slopes.
      */

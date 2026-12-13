@@ -53,6 +53,58 @@ public final class ShingleTests {
         helper.succeed();
     }
 
+    /** Task 34.2: two shingled roofs back to back carry a ridge, each one half; other pairs don't. */
+    public static void shingledRoofsBackToBackCarryARidge(GameTestHelper helper) {
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER, Direction.NORTH);
+        helper.assertTrue(context(helper, CENTER) == 0, "A ridge without a roof behind");
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.north(), Direction.SOUTH);
+        helper.assertTrue(context(helper, CENTER) == RoofBlock.RIDGE_MAIN, "No ridge: " + context(helper, CENTER));
+        helper.assertTrue(context(helper, CENTER.north()) == RoofBlock.RIDGE_MAIN, "No ridge on the other half");
+        RoofBlock roof = YaccBlocks.SHINGLED_ROOF.get();
+        var state = helper.getBlockState(CENTER);
+        helper.assertTrue(
+                roof.shape(state, RoofBlock.RIDGE_MAIN).faces().size() > roof.shape(state).faces().size(),
+                "The ridge adds no faces");
+        // Only the same shingled roof: no ridge with a plain roof, a roof facing the same way or upside down
+        place(helper, YaccBlocks.ROOF.get(), CENTER.north(), Direction.SOUTH);
+        helper.assertTrue(context(helper, CENTER) == 0, "A ridge with a plain roof");
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.north(), Direction.NORTH);
+        helper.assertTrue(context(helper, CENTER) == 0, "A ridge with a roof facing the same way");
+        helper.setBlock(
+                CENTER.north(),
+                YaccBlocks.SHINGLED_ROOF.get().defaultBlockState()
+                        .setValue(RoofBlock.FACING, Direction.SOUTH)
+                        .setValue(RoofBlock.HALF, Half.TOP));
+        helper.assertTrue(context(helper, CENTER) == 0, "A ridge with an upside-down roof");
+        // The lower half of the steep roof is flat at the top: no ridge
+        place(helper, YaccBlocks.SHINGLED_STEEP_ROOF_LOWER.get(), CENTER, Direction.NORTH);
+        place(helper, YaccBlocks.SHINGLED_STEEP_ROOF_LOWER.get(), CENTER.north(), Direction.SOUTH);
+        helper.assertTrue(context(helper, CENTER) == 0, "A ridge on a plateau");
+        helper.succeed();
+    }
+
+    /** Task 34.2: where two ridges of an even roof meet in an L, the inner corner carries both. */
+    public static void anInnerCornerCarriesTwoRidges(GameTestHelper helper) {
+        // The ridges run along the north and the east side of CENTER
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER, Direction.NORTH);
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.west(), Direction.NORTH);
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.south(), Direction.EAST);
+        var corner = helper.getBlockState(CENTER);
+        helper.assertTrue(
+                corner.getValue(RoofBlock.SHAPE) == RoofCornerState.INNER_RIGHT, "No inner corner: " + corner);
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.north(), Direction.SOUTH);
+        place(helper, YaccBlocks.SHINGLED_ROOF.get(), CENTER.east(), Direction.WEST);
+        helper.assertTrue(
+                context(helper, CENTER) == (RoofBlock.RIDGE_MAIN | RoofBlock.RIDGE_SECOND),
+                "Not both ridges: " + context(helper, CENTER));
+        helper.succeed();
+    }
+
+    private static int context(GameTestHelper helper, BlockPos pos) {
+        var state = helper.getBlockState(pos);
+        return ((RoofBlock) state.getBlock()).context(helper.getLevel(), helper.absolutePos(pos), state);
+    }
+
     private static double volume(GameTestHelper helper, BlockPos pos) {
         return helper.getBlockState(pos)
                 .getShape(helper.getLevel(), helper.absolutePos(pos), CollisionContext.empty())

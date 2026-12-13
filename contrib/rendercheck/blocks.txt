@@ -959,3 +959,76 @@ screenshot weather-vanes-symbols
 /tp @s 88.5 -58.7 111.3 0 10
 wait 40
 screenshot weather-vanes-rods
+
+# Sprint 34: ridges of shingled roofs of even width. A hipped roof of 6 x 4 blocks: the two rows at the top carry
+# the ridge between the hips (their corners are placed like a pinwheel, as a roof only forms a corner with a roof
+# behind it that faces across). An L where two such ridges meet in an inner corner. Pairs of wide and steep roofs.
+/fill 99 -60 108 130 -54 118 minecraft:air
+/setblock 100 -60 110 yacc:shingled_roof[facing=south,shape=outer_left]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 100 -60 111 yacc:shingled_roof[facing=east]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 100 -60 112 yacc:shingled_roof[facing=east]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 100 -60 113 yacc:shingled_roof[facing=north,shape=outer_right]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 101 -60 110 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 101 -60 113 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 102 -60 110 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 102 -60 113 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 103 -60 110 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 103 -60 113 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 104 -60 110 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 104 -60 113 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 105 -60 110 yacc:shingled_roof[facing=south,shape=outer_right]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 105 -60 111 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 105 -60 112 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 105 -60 113 yacc:shingled_roof[facing=north,shape=outer_left]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 101 -59 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 101 -59 112 yacc:shingled_roof[facing=east]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 102 -59 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 102 -59 112 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 103 -59 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 103 -59 112 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 104 -59 111 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 104 -59 112 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 110 -60 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 111 -60 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 112 -60 111 yacc:shingled_roof[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 110 -60 112 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 111 -60 112 yacc:shingled_roof[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 112 -60 112 yacc:shingled_roof[facing=north,shape=inner_right]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 113 -60 111 yacc:shingled_roof[facing=south,shape=outer_right]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 113 -60 112 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 113 -60 113 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 113 -60 114 yacc:shingled_roof[facing=west]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 112 -60 113 yacc:shingled_roof[facing=east]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 112 -60 114 yacc:shingled_roof[facing=east]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 117 -60 110 yacc:shingled_wide_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 117 -60 111 yacc:shingled_wide_roof_upper[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 117 -60 112 yacc:shingled_wide_roof_upper[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 117 -60 113 yacc:shingled_wide_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 118 -60 110 yacc:shingled_wide_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 118 -60 111 yacc:shingled_wide_roof_upper[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 118 -60 112 yacc:shingled_wide_roof_upper[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 118 -60 113 yacc:shingled_wide_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 121 -60 111 yacc:shingled_steep_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 121 -59 111 yacc:shingled_steep_roof_upper[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 121 -60 112 yacc:shingled_steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 121 -59 112 yacc:shingled_steep_roof_upper[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 122 -60 111 yacc:shingled_steep_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 122 -59 111 yacc:shingled_steep_roof_upper[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 122 -60 112 yacc:shingled_steep_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 122 -59 112 yacc:shingled_steep_roof_upper[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 125 -60 111 yacc:shingled_wide_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 125 -60 112 yacc:shingled_wide_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 126 -60 111 yacc:shingled_wide_roof_lower[facing=south]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 126 -60 112 yacc:shingled_wide_roof_lower[facing=north]{skins:{slope:{item:{id:"minecraft:acacia_planks",count:1},rotation:0,alternate:0b}},linked:1b}
+/tp @s 108 -55.5 116.5 125 35
+wait 60
+screenshot even-ridge
+/tp @s 103 -56.8 114.5 180 50
+wait 40
+screenshot even-ridge-closeup
+/tp @s 115.5 -56.5 115.5 140 40
+wait 40
+screenshot even-ridge-l
+/tp @s 124 -57.5 116.5 150 25
+wait 40
+screenshot even-ridge-pitches

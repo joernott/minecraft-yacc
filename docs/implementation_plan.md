@@ -69,7 +69,7 @@ A task is done when
 | 31 | Weather vane details | Outlines of two pixels, a line under the creeper, figures that can be clicked | ✅ |
 | 32 | Outlines of one pixel | Pentagram and star of David with lines of one pixel again | ✅ |
 | 33 | Concept and plan for 0.7.0 | Review of ridges, skinned blocks, connected textures and performance; measured baseline; plan | ✅ |
-| 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | |
+| 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | ✅ |
 | 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | |
 | 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | |
 | 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge) | |
@@ -524,9 +524,9 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 34.1 | `core`: half ridge tiles along the high side of a roof block (and along the second high side of an inner corner), on the top row of its shingles, two tiles per block like top roofs; the halves of two blocks match. Unit tests. | |
-| 34.2 | The context of a block: what its look takes from its neighbours without a block state, asked when it is drawn (all four models) and clicked; part of the key of the quad cache. A shingled roof whose high side meets the high side of the same roof carries the ridge. GameTests. | |
-| 34.3 | Render check scene `even-ridge` (hipped roof of 6 × 4, L-shaped ridge, wide and steep pairs); concept; tests on all nodes. | |
+| 34.1 | `core`: half ridge tiles along the high side of a roof block (and along the second high side of an inner corner), on the top row of its shingles, two tiles per block like top roofs; the halves of two blocks match. Unit tests. | ✅ |
+| 34.2 | The context of a block: what its look takes from its neighbours without a block state, asked when it is drawn (all four models) and clicked; part of the key of the quad cache. A shingled roof whose high side meets the high side of the same roof carries the ridge. GameTests. | ✅ |
+| 34.3 | Render check scene `even-ridge` (hipped roof of 6 × 4, L-shaped ridge, wide and steep pairs); concept; tests on all nodes. | ✅ |
 
 ## Sprint 35: Skinned blocks keep their skin
 

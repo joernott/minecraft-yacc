@@ -67,7 +67,8 @@ public final class CopycatQuads {
 
     private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
 
-    private record Key(BlockState state, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
+    private record Key(
+            BlockState state, int context, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
 
     private final TextureAtlasSprite wireframe;
     /**
@@ -159,6 +160,20 @@ public final class CopycatQuads {
      */
     public Built quads(
             BlockState state, Map<String, Skin> skins, @Nullable Direction side, RandomSource rand, @Nullable Layer layer) {
+        return quads(state, 0, skins, side, rand, layer);
+    }
+
+    /**
+     * The quads of a block state in a context of its neighbours ({@link CopycatBlock#context}, task 34.2), which adds
+     * faces like the ridge between two shingled roofs.
+     */
+    public Built quads(
+            BlockState state,
+            int context,
+            Map<String, Skin> skins,
+            @Nullable Direction side,
+            RandomSource rand,
+            @Nullable Layer layer) {
         if (!(state.getBlock() instanceof CopycatBlock block)) {
             return new Built(List.of(), new BitSet(), new BitSet());
         }
@@ -166,7 +181,7 @@ public final class CopycatQuads {
         Map<String, SkinKey> key = new HashMap<>();
         shown.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
         return cache.computeIfAbsent(
-                new Key(state, key, side, layer), k -> build(block, state, shown, side, rand, layer));
+                new Key(state, context, key, side, layer), k -> build(block, state, context, shown, side, rand, layer));
     }
 
     /** All quads of a block state without skins (items): the faces of all sides. */
@@ -207,6 +222,7 @@ public final class CopycatQuads {
     private Built build(
             CopycatBlock block,
             BlockState state,
+            int context,
             Map<String, Skin> skins,
             @Nullable Direction side,
             RandomSource rand,
@@ -216,7 +232,7 @@ public final class CopycatQuads {
         List<BakedQuad> quads = new ArrayList<>();
         BitSet flat = new BitSet();
         BitSet edges = new BitSet();
-        for (Face face : block.shape(state).faces()) {
+        for (Face face : block.shape(state, context).faces()) {
             if (face.cull() != cull) {
                 continue;
             }

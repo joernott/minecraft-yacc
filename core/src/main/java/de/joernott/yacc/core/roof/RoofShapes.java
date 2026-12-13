@@ -362,6 +362,50 @@ public final class RoofShapes {
         return new Shape(faces, shingles.boxes(), shingles.occlusion());
     }
 
+    /**
+     * The ridge tiles of a shingled roof whose high side meets the high side of the same roof, back to back (task
+     * 34.1): roofs of even width have no top roof, so the two rows of blocks at the top carry the ridge. Each block
+     * draws the half of the tiles on its side of the edge, two tiles per block like the ridges of top roofs. The
+     * faces are turned to {@code facing} and mirrored for {@code top}; the tiles overlap towards the east and the
+     * south in the world, like those of top roofs, so that the halves of both blocks match.
+     *
+     * @param main true for the ridge along the high side of the block
+     * @param second true for the ridge along the second high side of an inner corner (roofs of the same profile)
+     */
+    public static List<Face> ridgeHalves(
+            RoofProfile self, RoofCorner corner, Side facing, boolean top, boolean main, boolean second) {
+        List<Face> faces = new ArrayList<>();
+        if (!self.ridged()) {
+            return faces;
+        }
+        double h = self.height(1);
+        double[] row = self.topRow();
+        if (main) {
+            addRidgeHalves(faces, v(0, h, 0), v(1, h, 0), alongZ(row), v(0, 0, 1), facing);
+        }
+        if (second && corner == RoofCorner.INNER_LEFT) {
+            addRidgeHalves(faces, v(0, h, 0), v(0, h, 1), alongX(row, true), v(1, 0, 0), facing);
+        }
+        if (second && corner == RoofCorner.INNER_RIGHT) {
+            addRidgeHalves(faces, v(1, h, 0), v(1, h, 1), alongX(row, false), v(-1, 0, 0), facing);
+        }
+        Shape turned = new Shape(faces, List.of()).facing(facing);
+        return (top ? turned.mirrorY() : turned).faces();
+    }
+
+    /** Two half tiles along the edge from a to b, in the order that runs east or south once the block is turned. */
+    private static void addRidgeHalves(List<Face> faces, Vec3 a, Vec3 b, double[] plane, Vec3 inside, Side facing) {
+        Vec3 direction = b.subtract(a);
+        for (int i = 0; i < facing.quarterTurnsFromNorth(); i++) {
+            direction = new Vec3(-direction.z(), direction.y(), direction.x());
+        }
+        Vec3 from = direction.x() + direction.z() > 0 ? a : b;
+        Vec3 to = from == a ? b : a;
+        Vec3 middle = from.add(to).scale(0.5);
+        faces.addAll(RidgeTiles.half(from, middle, plane, inside, RIDGE));
+        faces.addAll(RidgeTiles.half(middle, to, plane, inside, RIDGE));
+    }
+
     /** The point of the crease at height h, for the sloped pieces of both profiles. */
     private static Vec3 crease(double[] own, double[] other, double h, boolean west) {
         double u = (h - own[0]) / own[1];

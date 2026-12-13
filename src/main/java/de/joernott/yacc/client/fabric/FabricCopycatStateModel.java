@@ -61,11 +61,13 @@ public class FabricCopycatStateModel implements BlockStateModel, CopycatQuads.Ho
         if (data.hidden()) {
             return;
         }
+        int context =
+                state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block ? block.context(level, pos, state) : 0;
         for (Direction side : SIDES) {
             if (cullTest.test(side)) {
                 continue;
             }
-            CopycatQuads.Built built = quads.quads(state, data.skins(), side, random, null);
+            CopycatQuads.Built built = quads.quads(state, context, data.skins(), side, random, null);
             for (int i = 0; i < built.quads().size(); i++) {
                 int color = built.color(i);
                 emitter.fromBakedQuad(built.quads().get(i));
@@ -162,12 +164,14 @@ public class FabricCopycatStateModel implements BlockStateModel, CopycatQuads.Ho
         if (data.hidden()) {
             return;
         }
+        int context =
+                state.getBlock() instanceof de.joernott.yacc.block.CopycatBlock block ? block.context(level, pos, state) : 0;
         for (Layer layer : CopycatQuads.layers(data.skins(), random)) {
             for (Direction side : SIDES) {
                 if (cullTest.test(side)) {
                     continue;
                 }
-                CopycatQuads.Built built = quads.quads(state, data.skins(), side, random, layer);
+                CopycatQuads.Built built = quads.quads(state, context, data.skins(), side, random, layer);
                 for (int i = 0; i < built.quads().size(); i++) {
                     int color = built.color(i);
                     emitter.fromBakedQuad(built.quads().get(i));
