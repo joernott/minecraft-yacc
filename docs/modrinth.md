@@ -14,7 +14,8 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - **Corners like stairs**: inner and outer corners form by themselves, upside-down roofs make overhangs and ceilings, and roofs can be waterlogged.
 - **Mixed corners**: a steep roof against a 45° roof, a wide roof against a steep roof – the parts at the eaves of all roof types form corners with each other.
 - **Top roofs** finish roofs of odd width and take their shape from the roofs around them: ridge, hip end, pyramid, L corner, T junction or crossing.
-- **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and overlapping ridge tiles on the hips of outer corners.
+- **Shingled roofs**: every roof block also comes with two rows of overlapping tiles per block and overlapping ridge tiles on the hips of outer corners. Where two shingled roofs meet back to back, on roofs of even width, they carry the ridge themselves.
+- **Hit boxes like stairs and slabs**: you walk on a 45° roof like on stairs and on a wide roof like on slabs, whatever the slope looks like.
 - **Anchors**: any roof block can get a square anchor in its middle, for a lightning rod on top or a lantern below.
 - **Skylights**: the roof with window is a diagonal pane with a slim frame that shows any glass, stained glass or glass pane and lets light through.
 
@@ -56,7 +57,7 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 
 - **Right-click** a yacc block with the brush to pick up its camouflage: the skins of all faces with their rotation and texture choice, and the link. Right-click an ordinary block to pick it up for all faces.
 - **Left-click** another yacc block to paint it. The skins come from your inventory, the replaced ones go back into it; in creative mode nothing is used.
-- **Sneak and left-click** to paint all connected blocks of the same kind at once: a whole roof, a whole door.
+- **Sneak and left-click** to paint all connected blocks of the same kind at once: a whole roof, a whole door. Blocks that already have a skin keep it, so a new part of a roof can be painted without touching the old one.
 - A clean (white) brush removes the camouflage; **shift-right-click** cleans the brush. Hold the brush in your off hand, and the blocks you place are painted right away.
 - With **Create** (NeoForge 1.21.1) the brush also picks up and paints Create's copycats.
 
@@ -66,6 +67,8 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - **Link**: a new block is linked, so the first skin covers all faces. Switch the link off in the dialog to give each face its own skin.
 - **Off hand**: place a yacc block with a block in your off hand, and it gets that block as its skin right away (taken from your inventory first).
 - Grass and leaves keep their colour, glowstone glows and lights its surroundings, and **glass stays see-through**: through a glass roof you see what lies below.
+- **Connected textures** (NeoForge 1.21.1): skins whose textures connect, like the casings and the framed glass of Create, connect along roofs at the same height.
+- A face that has a skin keeps it when you right-click it with another block; change skins in the dialog or with the paintbrush.
 - Blocks without a skin are wireframes of metal scaffolding.
 
 ## How to use

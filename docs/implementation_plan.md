@@ -568,7 +568,7 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 38.1 | Version, changelog, README, Modrinth text, screenshots. | |
+| 38.1 | Version, changelog, README, Modrinth text, screenshot of the connected textures. | ✅ |
 | 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. | |
 
 ## Risks

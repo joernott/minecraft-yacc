@@ -2,6 +2,16 @@
 
 All notable changes of the yacc mod. The section of a version is also its changelog on Modrinth and CurseForge.
 
+## 0.7.0
+
+Ridges on roofs of even width, connected textures, and a much smaller footprint.
+
+- **Ridges on even roofs**: two shingled roofs of the same kind that meet back to back carry a ridge, so roofs of even width, which have no top roof, get their ridge too, and the hips of a hipped roof end in it. Each of the two blocks carries one half, with its own ridge skin.
+- **Skinned blocks keep their skin**: right-clicking a face that already shows a skin with a block no longer replaces the skin; the click is used normally. The fill of the paintbrush (sneaking while left-clicking) paints only blocks without any skin and passes the others. A plain left-click with the brush still repaints a block, and the clean brush still cleans all connected blocks.
+- **Connected textures** (NeoForge 1.21.1): skins whose textures connect, like the casings and the framed glass of Create, connect along roofs at the same height.
+- **Hit boxes like stairs and slabs**: the 45° roof has the hit boxes of a stair, the wide roof those of a slab and a full block, the steep roof those of a full block and a vertical slab, whatever the slope looks like. Light and hidden faces still follow the real shape. No mobs spawn on roofs.
+- **Fewer block states**: 37,040 instead of 87,696 (-58 %). Top roofs keep their shape in one property; top roofs of older worlds take their shape from the roofs around them again when they are loaded. Computing the shapes at the start takes a tenth of the time, and all models share one cache.
+
 ## 0.6.0
 
 Skins for every face, lightning rods, anchors, weather vanes, the paintbrush, elevators and anchor slabs.

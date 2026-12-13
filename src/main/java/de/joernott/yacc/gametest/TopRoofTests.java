@@ -62,6 +62,85 @@ public final class TopRoofTests {
         });
     }
 
+    /**
+     * Task 38.2: block states saved by 0.6.0 still load. Their properties that no longer exist are skipped (the form
+     * of a cap, the partner of an upper half, the corner of a window roof); the others keep their values.
+     */
+    public static void blockStatesOfOlderVersionsLoad(GameTestHelper helper) {
+        BlockState cap = saved(
+                YaccBlocks.TOP_ROOF.get().defaultBlockState()
+                        .setValue(TopRoofBlock.HALF, Half.TOP)
+                        .setValue(RoofBlock.ANCHOR, true),
+                "form", null, "north", "true", "south", "true", "east", "false", "west", "false",
+                "north_east", "false", "south_east", "false", "south_west", "false", "north_west", "false");
+        helper.assertTrue(
+                cap != null && cap.is(YaccBlocks.TOP_ROOF.get()) && cap.getValue(TopRoofBlock.HALF) == Half.TOP
+                        && cap.getValue(RoofBlock.ANCHOR),
+                "The cap of 0.6.0 was loaded as " + cap);
+        BlockState upper = saved(
+                YaccBlocks.STEEP_ROOF_UPPER.get().defaultBlockState()
+                        .setValue(RoofBlock.FACING, Direction.EAST)
+                        .setValue(RoofBlock.SHAPE, RoofCornerState.INNER_LEFT),
+                "partner", "steep_upper");
+        helper.assertTrue(
+                upper != null && upper.getValue(RoofBlock.FACING) == Direction.EAST
+                        && RoofBlock.corner(upper) == de.joernott.yacc.core.roof.RoofCorner.INNER_LEFT,
+                "The upper half of 0.6.0 was loaded as " + upper);
+        BlockState mixed = saved(
+                YaccBlocks.ROOF.get().defaultBlockState()
+                        .setValue(RoofBlock.FACING, Direction.WEST)
+                        .setValue(RoofBlock.SHAPE, RoofCornerState.OUTER_RIGHT),
+                "partner", "wide_lower");
+        helper.assertTrue(
+                mixed != null && RoofBlock.partner(mixed) == de.joernott.yacc.core.roof.RoofProfile.WIDE_LOWER
+                        && RoofBlock.corner(mixed) == de.joernott.yacc.core.roof.RoofCorner.OUTER_RIGHT,
+                "The mixed corner of 0.6.0 was loaded as " + mixed);
+        BlockState window = saved(
+                YaccBlocks.WINDOW_ROOF.get().defaultBlockState()
+                        .setValue(RoofBlock.FACING, Direction.SOUTH)
+                        .setValue(RoofBlock.HALF, Half.TOP)
+                        .setValue(RoofBlock.WATERLOGGED, true),
+                "shape", "straight", "partner", "roof", "anchor", "false");
+        helper.assertTrue(
+                window != null && window.getValue(RoofBlock.FACING) == Direction.SOUTH
+                        && window.getValue(RoofBlock.HALF) == Half.TOP && window.getValue(RoofBlock.WATERLOGGED),
+                "The window roof of 0.6.0 was loaded as " + window);
+        helper.succeed();
+    }
+
+    /**
+     * The block state that a saved chunk gives for a state as 0.6.0 saved it: the state as Minecraft writes it (the
+     * format differs between the versions of Minecraft), with the given properties set (name, value, ...) or removed
+     * (value null). Null if it can't be read.
+     */
+    private static BlockState saved(BlockState state, String... properties) {
+        var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+        var written = BlockState.CODEC.encodeStart(ops, state).result().orElse(null);
+        if (!(written instanceof net.minecraft.nbt.CompoundTag tag)) {
+            return null;
+        }
+        // The properties are the compound inside the state
+        net.minecraft.nbt.CompoundTag values = null;
+        for (String key : de.joernott.yacc.compat.Nbt.keys(tag)) {
+            if (tag.get(key) instanceof net.minecraft.nbt.CompoundTag compound) {
+                values = compound;
+            }
+        }
+        if (values == null) {
+            return null;
+        }
+        for (int i = 0; i < properties.length; i += 2) {
+            if (properties[i + 1] == null) {
+                values.remove(properties[i]);
+            } else {
+                values.putString(properties[i], properties[i + 1]);
+            }
+        }
+        var parsed = BlockState.CODEC.parse(ops, tag);
+        parsed.error().ifPresent(error -> de.joernott.yacc.Yacc.LOGGER.error("Saved block state {}: {}", tag, error.message()));
+        return parsed.result().orElse(null);
+    }
+
     /** Task 36.3/36.4: the block states of the roofs, which Minecraft all builds when it starts. */
     public static void roofsHaveFewBlockStates(GameTestHelper helper) {
         int[][] expected = {
