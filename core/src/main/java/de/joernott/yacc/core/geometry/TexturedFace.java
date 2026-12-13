@@ -60,7 +60,11 @@ public record TexturedFace(Face face, List<Uv> uvs, Side textureSide) {
         return max - min <= 1 + e ? -min : 0;
     }
 
-    private static double[] projectRaw(Vec3 p, Side side) {
+    /**
+     * The texture coordinates (u, v) of a point projected along {@code side}, as in Minecraft's models; beyond 0 and
+     * 1 for points outside the block.
+     */
+    public static double[] projectRaw(Vec3 p, Side side) {
         return switch (side) {
             case DOWN -> new double[] {p.x(), 1 - p.z()};
             case UP -> new double[] {p.x(), p.z()};

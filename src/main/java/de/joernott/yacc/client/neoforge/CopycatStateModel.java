@@ -48,7 +48,13 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         if (Boolean.TRUE.equals(data.get(CopycatBlockEntity.HIDDEN))) {
             return;
         }
-        parts.add(new Part(state, context(level, pos, state), skins(data), random));
+        Map<String, Skin> skins = skins(data);
+        parts.add(new Part(
+                state,
+                context(level, pos, state),
+                skins,
+                de.joernott.yacc.client.ConnectedTextures.textures(level, pos, state, skins),
+                random));
     }
 
     @Override
@@ -90,18 +96,25 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         private final BlockState state;
         private final int context;
         private final Map<String, Skin> skins;
+        private final Map<String, List<List<CopycatQuads.Piece>>> textures;
         private final RandomSource random;
 
-        Part(BlockState state, int context, Map<String, Skin> skins, RandomSource random) {
+        Part(
+                BlockState state,
+                int context,
+                Map<String, Skin> skins,
+                Map<String, List<List<CopycatQuads.Piece>>> textures,
+                RandomSource random) {
             this.state = state;
             this.context = context;
             this.skins = skins;
+            this.textures = textures;
             this.random = random;
         }
 
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
-            return quads.quads(state, context, skins, direction, random, null).quads();
+            return quads.quads(state, context, skins, textures, direction, random, null).quads();
         }
 
         @Override
@@ -169,8 +182,10 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
             return;
         }
         Map<String, Skin> skins = skins(data);
+        Map<String, List<List<CopycatQuads.Piece>>> textures =
+                de.joernott.yacc.client.ConnectedTextures.textures(level, pos, state, skins);
         for (Layer layer : CopycatQuads.layers(skins, random)) {
-            parts.add(new Part(state, context(level, pos, state), skins, random, layer));
+            parts.add(new Part(state, context(level, pos, state), skins, textures, random, layer));
         }
     }
 
@@ -198,20 +213,28 @@ public class CopycatStateModel implements DynamicBlockStateModel, CopycatQuads.H
         private final BlockState state;
         private final int context;
         private final Map<String, Skin> skins;
+        private final Map<String, List<List<CopycatQuads.Piece>>> textures;
         private final RandomSource random;
         private final Layer layer;
 
-        Part(BlockState state, int context, Map<String, Skin> skins, RandomSource random, Layer layer) {
+        Part(
+                BlockState state,
+                int context,
+                Map<String, Skin> skins,
+                Map<String, List<List<CopycatQuads.Piece>>> textures,
+                RandomSource random,
+                Layer layer) {
             this.state = state;
             this.context = context;
             this.skins = skins;
+            this.textures = textures;
             this.random = random;
             this.layer = layer;
         }
 
         @Override
         public List<BakedQuad> getQuads(@Nullable Direction direction) {
-            return quads.quads(state, context, skins, direction, random, layer).quads();
+            return quads.quads(state, context, skins, textures, direction, random, layer).quads();
         }
 
         @Override

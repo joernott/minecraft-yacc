@@ -1,0 +1,54 @@
+# Sprint 40: connected textures of Fusion (Rechiseled, Connected Glass), on every node where the mods exist:
+# ./gradlew :1.21.1-neoforge:runRenderCheck -Pfusion -PrenderCheck=contrib/rendercheck/fusion.txt
+# Roofs with the skins of connecting blocks, whose models draw every side in four quarters: along the rows of a gable
+# roof (not from row to row), on the back walls of a row, and for comparison the blocks themselves. The roof with
+# bricks in the row stays as it is and interrupts the tiles
+/fill 60 -60 119 78 -55 136 minecraft:air
+/setblock 62 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 62 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 67 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 67 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 68 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 68 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 69 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 69 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 71 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 71 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 72 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 72 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 73 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 73 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"rechiseled:oak_planks_bricks_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 75 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 75 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 76 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 76 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 77 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 77 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"connectedglass:clear_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 62 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 66 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"rechiseled:cobblestone_tiles_connecting",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 68 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 69 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 70 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"connectedglass:borderless_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/fill 72 -60 130 74 -60 130 rechiseled:cobblestone_tiles_connecting
+/fill 76 -60 130 77 -60 130 connectedglass:borderless_glass
+/tp @s 70 -55.5 120.5 0 40
+wait 60
+screenshot fusion-roofs
+/tp @s 70 -58.5 136.5 180 12
+wait 40
+screenshot fusion-backs
+/tp @s 64 -57.5 122.5 0 40
+wait 40
+screenshot fusion-tiles
+/tp @s 73 -58 133.5 180 25
+wait 40
+screenshot fusion-blocks

@@ -18,6 +18,10 @@ val runSuffix = if (sc.current.version == "1.21.1") "" else "-${sc.current.versi
 
 repositories {
     maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
+    // Fusion and the mods that use it, for the development runs with -Pfusion (sprint 40)
+    maven("https://api.modrinth.com/maven") {
+        content { includeGroup("maven.modrinth") }
+    }
 }
 
 // The geometry is compiled into every node
@@ -54,6 +58,7 @@ dependencies {
         modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties.get("deps.fabric_api")}")
     } else fapi(
         "fabric-api-base",
+        "fabric-block-api-v1",
         "fabric-lifecycle-events-v1",
         "fabric-resource-loader-v0",
         "fabric-resource-conditions-api-v1",
@@ -70,6 +75,12 @@ dependencies {
 
     // Players install the complete Fabric API, which fabric.mod.json requires. Development runs need it too.
     modLocalRuntime("net.fabricmc.fabric-api:fabric-api:${sc.properties.get("deps.fabric_api")}")
+
+    // With -Pfusion, the development runs load Fusion and mods with its connected textures (sprint 40)
+    val fusion = sc.properties.getOrNull("deps.fusion")
+    if (fusion != null && providers.gradleProperty("fusion").isPresent) {
+        fusion.split(",").forEach { modLocalRuntime("maven.modrinth:$it") }
+    }
 }
 
 loom {

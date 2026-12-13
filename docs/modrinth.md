@@ -67,7 +67,7 @@ Available for **NeoForge** and **Fabric** on Minecraft 1.21.1, 1.21.11, 26.1.2, 
 - **Link**: a new block is linked, so the first skin covers all faces. Switch the link off in the dialog to give each face its own skin.
 - **Off hand**: place a yacc block with a block in your off hand, and it gets that block as its skin right away (taken from your inventory first).
 - Grass and leaves keep their colour, glowstone glows and lights its surroundings, and **glass stays see-through**: through a glass roof you see what lies below.
-- **Connected textures** (NeoForge 1.21.1): skins whose textures connect, like the casings and the framed glass of Create, connect along roofs at the same height.
+- **Connected textures**: skins whose textures connect, like the casings and the framed glass of Create or the blocks of Rechiseled and Connected Glass (mods using Fusion), connect along roofs at the same height.
 - A face that has a skin keeps it when you right-click it with another block; change skins in the dialog or with the paintbrush.
 - Blocks without a skin are wireframes of metal scaffolding.
 

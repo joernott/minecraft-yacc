@@ -510,21 +510,20 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         return slots;
     }
 
-    //? if neoforge && <1.21.11 {
     /**
      * Towards the models of other blocks, a block that connects textures appears as the skin it shows on that side
      * (task 37.1): mods with connected textures ask for it to decide whether a neighbour continues their texture.
      * Only towards yacc blocks that connect textures themselves (decision C2): an ordinary block next to a roof would
      * otherwise connect to the roof, while the roof does not connect to it.
+     *
+     * @param skins the skins of the block at the position, as the level gives them to models
      */
-    @Override
-    public BlockState getAppearance(
+    public BlockState appearance(
             BlockState state,
-            net.minecraft.world.level.BlockAndTintGetter level,
-            BlockPos pos,
+            net.minecraft.world.level.BlockGetter level,
             Direction side,
-            @org.jetbrains.annotations.Nullable BlockState queryState,
-            @org.jetbrains.annotations.Nullable BlockPos queryPos) {
+            @org.jetbrains.annotations.Nullable BlockPos queryPos,
+            java.util.function.Supplier<Map<String, Skin>> skins) {
         if (!connectsTextures()
                 || queryPos == null
                 || !(level.getBlockState(queryPos).getBlock() instanceof CopycatBlock asking)
@@ -535,16 +534,40 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         if (slot == null) {
             return state;
         }
-        // On clients the skins come with the model data, which is safe to read while chunks are built
-        Map<String, Skin> skins = level.getModelData(pos).get(CopycatBlockEntity.SKINS);
-        if (skins == null && level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
-            skins = entity.skins();
-        }
-        Skin skin = skins == null ? null : skins.get(slot);
+        Map<String, Skin> shown = skins.get();
+        Skin skin = shown == null ? null : shown.get(slot);
         BlockState skinState = skin == null ? null : skin.blockState();
         return skinState == null ? state : skinState;
     }
-    //?}
+
+    /** Asked by the models of other blocks on both loaders (NeoForge's and Fabric's block extensions). */
+    @Override
+    public BlockState getAppearance(
+            BlockState state,
+            //? if >=26.1 {
+            /*net.minecraft.world.level.BlockAndLightGetter level,
+            *///?} else {
+            net.minecraft.world.level.BlockAndTintGetter level,
+            //?}
+            BlockPos pos,
+            Direction side,
+            @org.jetbrains.annotations.Nullable BlockState queryState,
+            @org.jetbrains.annotations.Nullable BlockPos queryPos) {
+        return appearance(state, level, side, queryPos, () -> {
+            // On clients the skins come with the data for models, which is safe to read while chunks are built
+            //? if neoforge {
+            Map<String, Skin> skins = level.getModelData(pos).get(CopycatBlockEntity.SKINS);
+            //?} else {
+            /*Map<String, Skin> skins = level.getBlockEntityRenderData(pos) instanceof CopycatBlockEntity.RenderData data
+                    ? data.skins()
+                    : null;
+            *///?}
+            if (skins == null && level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
+                skins = entity.skins();
+            }
+            return skins;
+        });
+    }
 
     //? if neoforge {
     @Override

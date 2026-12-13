@@ -90,7 +90,7 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
             return List.of();
         }
         Integer context = data.get(CONTEXT);
-        Map<String, List<CopycatQuads.Texture>> textures = data.get(ConnectedTextures.TEXTURES);
+        Map<String, List<List<CopycatQuads.Piece>>> textures = data.get(TEXTURES);
         return quads.quads(
                         state,
                         context == null ? 0 : context,
@@ -106,6 +106,10 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
     public static final net.neoforged.neoforge.client.model.data.ModelProperty<Integer> CONTEXT =
             new net.neoforged.neoforge.client.model.data.ModelProperty<>();
 
+    /** The pieces of textures that the skins take from the world (connected textures, task 37.2), per position. */
+    public static final net.neoforged.neoforge.client.model.data.ModelProperty<Map<String, List<List<CopycatQuads.Piece>>>>
+            TEXTURES = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+
     @Override
     public ModelData getModelData(
             net.minecraft.world.level.BlockAndTintGetter level,
@@ -113,13 +117,14 @@ public class CopycatModel extends BakedModelWrapper<BakedModel> implements Copyc
             BlockState state,
             ModelData data) {
         int context = state.getBlock() instanceof CopycatBlock block ? block.context(level, pos, state) : 0;
-        Map<String, List<CopycatQuads.Texture>> textures = ConnectedTextures.textures(level, pos, state, skins(data));
+        Map<String, List<List<CopycatQuads.Piece>>> textures =
+                de.joernott.yacc.client.ConnectedTextures.textures(level, pos, state, skins(data));
         if (context == 0 && textures.isEmpty()) {
             return data;
         }
         return data.derive()
                 .with(CONTEXT, context)
-                .with(ConnectedTextures.TEXTURES, textures)
+                .with(TEXTURES, textures)
                 .build();
     }
 
