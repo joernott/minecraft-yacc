@@ -4,7 +4,9 @@ yacc (**Y**et **A**nother **C**opy**C**at) is a Minecraft mod with skinnable blo
 
 The mod is available for NeoForge and Fabric on Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3. On NeoForge it needs no other mod, on Fabric it needs Fabric API.
 
-Version 0.6.0 adds the paintbrush, which picks up the camouflage of a block and paints it onto others (also onto the copycats of Create on NeoForge 1.21.1), elevators, anchor slabs, a skin for every face (with a link button), skins from the off hand, hinge styles, lightning rods, anchors on roofs and weather vanes to the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
+Version 0.7.0 adds ridges on shingled roofs of even width and connected textures of skins (NeoForge 1.21.1, e.g. the casings of Create); blocks that have a skin are no longer reskinned by a right-click or by the fill of the paintbrush; roofs have the hit boxes of stairs and slabs, and the mod registers 58 % fewer block states.
+
+Version 0.6.0 added the paintbrush, which picks up the camouflage of a block and paints it onto others (also onto the copycats of Create on NeoForge 1.21.1), elevators, anchor slabs, a skin for every face (with a link button), skins from the off hand, hinge styles, lightning rods, anchors on roofs and weather vanes to the roofs – the 45° roof, the roof with window, steep (1:2) and wide (2:1) roofs, top roofs for all three pitches, inner and outer corners, and mixed corners where different pitches meet –, scalable doors of any shape that swing open around their hinges, also as two wings, garage doors and drawbridges, and filter blocks that let only the entities you choose pass. See the [changelog](CHANGELOG.md) and the [description on Modrinth](docs/modrinth.md).
 
 ![A steep gable roof](docs/images/steep-roof.png)
 ![Wide roofs](docs/images/wide-roofs.png)
@@ -15,6 +17,7 @@ Version 0.6.0 adds the paintbrush, which picks up the camouflage of a block and 
 ![Weather vanes](docs/images/weather-vanes.png)
 ![Weather vanes: crescent, horse, circle, pentagram, star of David and creeper](docs/images/weather-vanes-new.png)
 ![Roofs painted with the paintbrush](docs/images/paintbrush.png)
+![Connected textures: Create's casing and framed glass on roofs](docs/images/connected-textures.png)
 ![Elevators: bare with arrows, camouflaged, and with one skin](docs/images/elevators.png)
 ![Anchor slabs with a lightning rod, a weather vane and a lantern](docs/images/anchor-slabs.png)
 ![Hinge styles: large with a gold skin, large, small and none](docs/images/hinge-styles.png)
