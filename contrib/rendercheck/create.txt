@@ -23,3 +23,34 @@ attack 58 -60 125
 /tp @s 54 -58.5 120 0 30
 wait 40
 screenshot create-copycats
+
+# Sprint 37: connected textures. Roofs with the skin of Create's andesite casing and framed glass, whose
+# textures connect: along the rows of a gable roof (not from row to row), on the back walls of a row, and for
+# comparison the blocks themselves. The roof with bricks in the row stays as it is and interrupts the casing
+/fill 60 -60 119 72 -55 134 minecraft:air
+/setblock 62 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 62 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 67 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 67 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 68 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 68 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 69 -60 125 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 69 -60 126 yacc:roof[facing=north]{skins:{slope:{item:{id:"create:framed_glass",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 62 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 63 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 64 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 65 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"minecraft:bricks",count:1},rotation:0,alternate:0b}},linked:1b}
+/setblock 66 -60 130 yacc:roof[facing=south]{skins:{slope:{item:{id:"create:andesite_casing",count:1},rotation:0,alternate:0b}},linked:1b}
+/fill 68 -60 130 70 -60 130 create:andesite_casing
+/tp @s 65.5 -57 121.5 0 35
+wait 40
+screenshot connected-roofs
+/tp @s 65 -58.5 135.5 180 12
+wait 40
+screenshot connected-backs

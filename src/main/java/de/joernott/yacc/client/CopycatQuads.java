@@ -66,12 +66,23 @@ public final class CopycatQuads {
 
     private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
 
-    /** @param sprites the textures of the model that built the quads (compared by identity) */
+    /**
+     * The texture that the faces of a slot take from the model of their skin in the world (connected textures, task
+     * 37.2), instead of the whole sprite of the plain skin: a sprite and the rectangle of the atlas the quad of the
+     * skin shows of it.
+     */
+    public record Texture(TextureAtlasSprite sprite, float u0, float v0, float u1, float v1) {}
+
+    /**
+     * @param sprites the textures of the model that built the quads (compared by identity)
+     * @param textures the textures from the world per slot and side of the texture (see {@link Texture})
+     */
     private record Key(
             List<Object> sprites,
             BlockState state,
             int context,
             Map<String, SkinKey> skins,
+            Map<String, List<Texture>> textures,
             @Nullable Direction side,
             @Nullable Layer layer) {}
 
@@ -200,17 +211,35 @@ public final class CopycatQuads {
             @Nullable Direction side,
             RandomSource rand,
             @Nullable Layer layer) {
+        return quads(state, context, skins, Map.of(), side, rand, layer);
+    }
+
+    /**
+     * The quads of a block state whose skins take textures from the world around the block (connected textures, task
+     * 37.2).
+     *
+     * @param textures per slot, for each side of the texture (index of {@link Direction}), the texture or null for the
+     *     plain one
+     */
+    public Built quads(
+            BlockState state,
+            int context,
+            Map<String, Skin> skins,
+            Map<String, List<Texture>> textures,
+            @Nullable Direction side,
+            RandomSource rand,
+            @Nullable Layer layer) {
         if (!(state.getBlock() instanceof CopycatBlock block)) {
             return new Built(List.of(), new BitSet(), new BitSet());
         }
         Map<String, Skin> shown = block instanceof DoorBlock ? DoorBlock.displaySkins(state, skins) : skins;
         Map<String, SkinKey> key = new HashMap<>();
         shown.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
-        Key cacheKey = new Key(sprites, state, context, key, side, layer);
+        Key cacheKey = new Key(sprites, state, context, key, textures, side, layer);
         Built built = CACHE.get(cacheKey);
         if (built == null) {
             // Not computeIfAbsent: building asks the models of the skins, which may come back here
-            built = build(block, state, context, shown, side, rand, layer);
+            built = build(block, state, context, shown, textures, side, rand, layer);
             if (CACHE.size() >= CACHE_LIMIT) {
                 CACHE.clear();
             }
@@ -262,6 +291,7 @@ public final class CopycatQuads {
             BlockState state,
             int context,
             Map<String, Skin> skins,
+            Map<String, List<Texture>> textures,
             @Nullable Direction side,
             RandomSource rand,
             @Nullable Layer layer) {
@@ -313,10 +343,12 @@ public final class CopycatQuads {
                 if (edge) {
                     edges.set(quads.size());
                 }
+                List<Texture> fromWorld = textures.get(slot);
                 quads.add(bake(
                         texturedFace,
                         emptySprite(slot),
                         skinState,
+                        fromWorld == null ? null : fromWorld.get(texturedFace.textureSide().ordinal()),
                         Layer.of(skinState, rand),
                         index,
                         rand,
@@ -335,6 +367,7 @@ public final class CopycatQuads {
                 quads.add(bake(
                         TexturedFace.of(arrowFace, 0, false),
                         arrowSprite(),
+                        null,
                         null,
                         Layer.of(null, rand),
                         slotIndex(slots, arrowFace.slot()),
@@ -375,6 +408,7 @@ public final class CopycatQuads {
             TexturedFace textured,
             TextureAtlasSprite empty,
             @Nullable BlockState skin,
+            @Nullable Texture fromWorld,
             Layer layer,
             int slotIndex,
             RandomSource rand,
@@ -393,6 +427,21 @@ public final class CopycatQuads {
                 sprite = particle(skin);
             }
         }
+        // The part of its sprite that the face spans from 0 to 16: all of it, or what the skin shows in the world
+        float u0 = sprite.getU0();
+        float v0 = sprite.getV0();
+        float u1 = sprite.getU1();
+        float v1 = sprite.getV1();
+        float uScale = 1;
+        float vScale = 1;
+        if (fromWorld != null && sprite.getU1() != sprite.getU0() && sprite.getV1() != sprite.getV0()) {
+            uScale = (fromWorld.u1() - fromWorld.u0()) / (sprite.getU1() - sprite.getU0());
+            vScale = (fromWorld.v1() - fromWorld.v0()) / (sprite.getV1() - sprite.getV0());
+            u0 = fromWorld.u0();
+            v0 = fromWorld.v0();
+            u1 = fromWorld.u1();
+            v1 = fromWorld.v1();
+        }
         Face face = textured.face();
         Vec3 normal = face.normal();
         List<Vec3> positions = face.positions();
@@ -409,8 +458,12 @@ public final class CopycatQuads {
             x[i] = (float) p.x();
             y[i] = (float) p.y();
             z[i] = (float) p.z();
-            u[i] = sprite.getU((float) uv.u());
-            v[i] = sprite.getV((float) uv.v());
+            // As a part of the plain sprite first, so that the unit of its coordinates doesn't matter
+            u[i] = u0 + (sprite.getU((float) uv.u()) - sprite.getU0()) * uScale;
+            v[i] = v0 + (sprite.getV((float) uv.v()) - sprite.getV0()) * vScale;
+        }
+        if (fromWorld != null) {
+            sprite = fromWorld.sprite();
         }
         //? if >=1.21.11 {
         /*Direction direction =

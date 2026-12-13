@@ -170,6 +170,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         occlusionShapes.clear();
         clickShapes.clear();
         contextShapes.clear();
+        facingSlots.clear();
     }
 
     /** The number of different shapes whose boxes were computed so far. */
@@ -447,6 +448,90 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
 
     /** Called on the server after the block was removed (not when it changed to another state of itself). */
     protected void removed(BlockState state, Level level, BlockPos pos) {}
+
+    /**
+     * True if the skins of the block connect their textures to those of its neighbours (sprint 37, decision C2: the
+     * roofs).
+     */
+    public boolean connectsTextures() {
+        return false;
+    }
+
+    private final Map<BlockState, String[]> facingSlots = new ConcurrentHashMap<>();
+
+    /**
+     * The slot that a block state shows towards a side: the one whose faces cover the largest area seen from there,
+     * e.g. the slope of a roof from above and from its low side, the back from its high side. Null if no face looks
+     * that way.
+     */
+    @org.jetbrains.annotations.Nullable
+    public String slotFacing(BlockState state, Direction side) {
+        return facingSlots.computeIfAbsent(shapeKey(state), this::computeFacingSlots)[side.ordinal()];
+    }
+
+    private String[] computeFacingSlots(BlockState state) {
+        String[] slots = new String[Direction.values().length];
+        for (Direction side : Direction.values()) {
+            Map<String, Double> areas = new java.util.HashMap<>();
+            for (de.joernott.yacc.core.geometry.Face face : shape(state).faces()) {
+                // The area of the face as seen from the side: its area vector along the normal of the side
+                List<de.joernott.yacc.core.geometry.Vec3> p = face.positions();
+                double x = 0;
+                double y = 0;
+                double z = 0;
+                for (int i = 0; i < p.size(); i++) {
+                    de.joernott.yacc.core.geometry.Vec3 a = p.get(i);
+                    de.joernott.yacc.core.geometry.Vec3 b = p.get((i + 1) % p.size());
+                    x += a.y() * b.z() - a.z() * b.y();
+                    y += a.z() * b.x() - a.x() * b.z();
+                    z += a.x() * b.y() - a.y() * b.x();
+                }
+                double area = Math.sqrt(x * x + y * y + z * z) / 2;
+                de.joernott.yacc.core.geometry.Vec3 normal = face.normal();
+                double seen = area
+                        * (normal.x() * side.getStepX() + normal.y() * side.getStepY() + normal.z() * side.getStepZ());
+                if (seen > 1e-6) {
+                    areas.merge(de.joernott.yacc.core.geometry.Face.skinSlot(face.slot()), seen, Double::sum);
+                }
+            }
+            slots[side.ordinal()] = areas.entrySet().stream()
+                    .max(Map.Entry.<String, Double>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
+                    .map(Map.Entry::getKey)
+                    .orElse(null);
+        }
+        return slots;
+    }
+
+    //? if neoforge && <1.21.11 {
+    /**
+     * Towards the models of other blocks, a block that connects textures appears as the skin it shows on that side
+     * (task 37.1): mods with connected textures ask for it to decide whether a neighbour continues their texture.
+     */
+    @Override
+    public BlockState getAppearance(
+            BlockState state,
+            net.minecraft.world.level.BlockAndTintGetter level,
+            BlockPos pos,
+            Direction side,
+            @org.jetbrains.annotations.Nullable BlockState queryState,
+            @org.jetbrains.annotations.Nullable BlockPos queryPos) {
+        if (!connectsTextures()) {
+            return state;
+        }
+        String slot = slotFacing(state, side);
+        if (slot == null) {
+            return state;
+        }
+        // On clients the skins come with the model data, which is safe to read while chunks are built
+        Map<String, Skin> skins = level.getModelData(pos).get(CopycatBlockEntity.SKINS);
+        if (skins == null && level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
+            skins = entity.skins();
+        }
+        Skin skin = skins == null ? null : skins.get(slot);
+        BlockState skinState = skin == null ? null : skin.blockState();
+        return skinState == null ? state : skinState;
+    }
+    //?}
 
     //? if neoforge {
     @Override

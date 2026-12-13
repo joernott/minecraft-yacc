@@ -428,6 +428,11 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void roofsAppearAsTheSkinTheyShow(GameTestHelper helper) {
+        RoofTests.roofsAppearAsTheSkinTheyShow(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void theFillLeavesSkinnedBlocksAlone(GameTestHelper helper) {
         BrushTests.theFillLeavesSkinnedBlocksAlone(helper);
     }

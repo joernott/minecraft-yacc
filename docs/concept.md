@@ -43,6 +43,16 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
   - Ctrl + pick block in creative mode keeps the skins on the picked item.
   - An empty slot shows a see-through wireframe of metal scaffolding, like the copycats of Create. A block hides the faces of its neighbours and blocks light by its shape only while all its skins are opaque and none glows; otherwise it is *clear*, like glass (block state `clear`, task 13.12). Minecraft remembers hidden faces per pair of block states, not per position, so this must be part of the state. Faces of a yacc block against the full face of an opaque neighbour are never drawn, so they don't flicker.
 
+### Connected textures (0.7.0)
+
+Some mods give blocks textures that connect to their neighbours, like the casings and the framed glass of Create: next to each other, the blocks share one frame. A roof with such a skin connects too (NeoForge 1.21.1):
+
+  - The faces show the texture that the model of the skin block gives at the place of the roof, as if the roofs around it were blocks of their skins. yacc draws nothing itself: a skin without connected textures looks as before.
+  - Only roofs (also top roofs) at the same height count as neighbours, in all eight directions; the blocks above and below and ordinary blocks next to the roof are treated as not connected. So the skin connects along a row of roofs and on the walls of a row, but not from one row of a slope to the next, which lies one block higher.
+  - Towards the models of other blocks a roof appears as the skin it shows on that side (the slope from above and from the low side, the back from the high side, and so on), so the roofs connect to each other when they show the same skin there.
+  - Technically: roofs answer NeoForge's `getAppearance` with their skin; the model asks the model of the skin for its quads at the position, in a view of the world with only the roofs at the same height, and takes from the quad of each side the part of the texture atlas it shows.
+  - Not yet: other yacc blocks, connections between the rows of a slope, Minecraft 1.21.11 and newer, and Fabric (open questions of the review of 2026-12-13).
+
 ## Roof blocks
 
 A roof block has three skins: **slope**, **bottom** and **side**. The side skin covers both triangular sides and the vertical back face. The number of skins doesn't depend on the shape of the block, so inner and outer corners use the slope skin for both slopes.
