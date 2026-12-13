@@ -25,7 +25,7 @@ Every block of this mod is a copycat: it has one or more **skin slots**, and eac
 ### Applying and removing skins
 
   - **Dialog:** shift-right-clicking a yacc block with an empty hand opens a dialog. It shows one slot per skin with its name (e.g. slope, bottom, side). Block items can be put in or taken out. The dialog also sets the block's rotation (its `facing` property). Per slot it sets the texture rotation and which texture of the skin block is used (its side or its top texture, e.g. the bark or the end grain of a log).
-  - **Right-click with a block:** right-clicking a face with a block item puts one item of that block into the slot of the clicked face. If the slot already holds a skin, the old item is returned to the player.
+  - **Right-click with a block:** right-clicking a face with a block item puts one item of that block into the slot of the clicked face. A face that already shows a skin is left alone (0.7.0): the click is then used normally, e.g. the block in the hand is placed, so that a skinned block is not reskinned by accident. Skins are replaced in the dialog or with the paintbrush.
   - **Rotating a texture:** shift-left-clicking a face with an empty hand rotates the texture of that face by 90°. A block cannot be broken this way. To break it, release sneak or hold any item.
   - **Wrench:** any wrench works with yacc blocks, i.e. every item in the tag `c:tools/wrench`, including the wrenches of other mods. Right-clicking a face with a wrench rotates its texture. Shift-right-clicking with a wrench rotates the block (`facing`). yacc adds its own wrench, which can be turned off in the configuration (it then has no recipe and is not shown in the creative tab).
 
@@ -184,11 +184,11 @@ The paintbrush is a thick square brush that copies the camouflage of one block t
   - **Paint:** left-clicking a yacc block with the brush paints it and never breaks it. Slots with the same name are copied; a slot the brush has no value for gets its first skin if the brush is linked, and stays as it is if not. The skins are taken from the inventory (the off hand last); replaced skins go back into it (or drop if it is full). Slots that can't be paid keep their skin, and a message names what was missing. In creative mode nothing is taken or given back.
   - **Neutral brush:** its bristles are white. Painting with it removes all skins (back into the inventory), resets rotations and alternate textures and links the block.
   - **Off hand:** a block placed with a (not neutral) brush in the off hand is painted like with a left-click; the brush wins over the rule that a block in the off hand becomes the skin.
-  - **Fill:** sneaking while left-clicking paints the clicked block and all blocks of the same kind connected to it face to face, at most `brushFloodLimit` blocks. Kinds: roofs, doors, filter blocks, lightning rods, weather vanes (with poles).
+  - **Fill:** sneaking while left-clicking paints the clicked block and all blocks of the same kind connected to it face to face, at most `brushFloodLimit` blocks. The fill paints only blocks without any skin and passes the others, also the clicked one (0.7.0): a finished roof next to a new one keeps its look, and a plain left-click still repaints a single block. If all connected blocks have a skin, a message says so. The clean brush cleans all connected blocks. Kinds: roofs, doors, filter blocks, lightning rods, weather vanes (with poles).
   - **Reset:** shift-right-clicking with the brush makes it neutral.
   - The bristles show the average color of the first skin; the tooltip lists the skins. Painting makes a brushing sound and particles of the first skin.
   - Recipe: white wool over a yacc alloy over a stick. The brush doesn't stack and doesn't wear out.
-  - **Create** (NeoForge 1.21.1, optional): the brush also picks up the material of Create's copycats (and of mods built on them, like Copycats+) and paints them with its first skin, if Create accepts it as material; the item is taken from the inventory and the old one given back. A clean brush removes the material. Sneaking fills connected Create copycats.
+  - **Create** (NeoForge 1.21.1, optional): the brush also picks up the material of Create's copycats (and of mods built on them, like Copycats+) and paints them with its first skin, if Create accepts it as material; the item is taken from the inventory and the old one given back. A clean brush removes the material. Sneaking fills connected Create copycats, only those without a material.
 
 ## Elevator (0.6.0)
 

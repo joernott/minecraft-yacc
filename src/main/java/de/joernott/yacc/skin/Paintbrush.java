@@ -193,10 +193,21 @@ public final class Paintbrush {
         leftClick(level, pos, player, stack, player.isShiftKeyDown());
     }
 
-    /** Paints the block, and with {@code fill} the connected blocks of its kind. */
+    /**
+     * Paints the block, and with {@code fill} the connected blocks of its kind. The fill only paints blocks without
+     * any skin and passes the others, also the clicked one, so that a skinned roof is not reskinned by accident
+     * (sprint 35, decisions K3–K5); the clean brush still cleans all of them.
+     */
     public static void leftClick(Level level, BlockPos pos, Player player, ItemStack stack, boolean fill) {
         Brush<Skin> brush = read(stack, level.registryAccess());
         List<BlockPos> targets = fill ? connected(level, pos) : List.of(pos);
+        if (fill && !brush.isNeutral()) {
+            targets = targets.stream().filter(target -> !skinned(level, target)).toList();
+            if (targets.isEmpty()) {
+                Compat.message(player, Component.translatable("yacc.brush.all_skinned"), true);
+                return;
+            }
+        }
         Map<String, Integer> missing = new LinkedHashMap<>();
         Map<String, Component> names = new HashMap<>();
         for (BlockPos target : targets) {
@@ -217,7 +228,7 @@ public final class Paintbrush {
                 first = false;
             }
             Compat.message(player, Component.translatable("yacc.brush.missing", list), true);
-        } else if (targets.size() > 1) {
+        } else if (fill) {
             Compat.message(player, Component.translatable("yacc.brush.painted", targets.size()), true);
         }
     }
@@ -370,6 +381,14 @@ public final class Paintbrush {
             }
         }
         return found;
+    }
+
+    /** True if the block has a skin: a yacc block with any skin, or a copycat of Create with a material. */
+    public static boolean skinned(Level level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CopycatBlockEntity entity) {
+            return !entity.isEmpty();
+        }
+        return CreateCopycats.is(level, pos) && !CreateCopycats.pickUp(level, pos).isNeutral();
     }
 
     /** The kind of a copycat for filling (P6): the kind of a yacc block, Create's copycats, or null for others. */

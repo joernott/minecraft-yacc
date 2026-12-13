@@ -77,11 +77,18 @@ public final class SkinTests {
         helper.assertFalse(
                 SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
                 "The same skin was applied twice");
-        // Another skin replaces it and gives the old item back
+        // Sprint 35: another block does not replace the skin either; the click is used normally
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
-        SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top);
-        helper.assertTrue(cube.skin("up").item().is(Items.DIRT), "The top has no dirt skin");
-        helper.assertTrue(player.getInventory().countItem(Items.STONE) == 1, "The stone was not given back");
+        helper.assertFalse(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "A skinned face was reskinned");
+        helper.assertTrue(cube.skin("up").item().is(Items.STONE), "The top lost its stone skin");
+        helper.assertTrue(player.getMainHandItem().getCount() == 1, "The dirt was used");
+        // A bare face of the same block still takes a skin
+        BlockHitResult side = new BlockHitResult(Vec3.atCenterOf(pos).add(0.5, 0, 0), Direction.EAST, pos, false);
+        helper.assertTrue(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), side),
+                "A bare face of a skinned block took no skin");
         // A chest is not allowed
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.CHEST));
         helper.assertFalse(
@@ -123,17 +130,19 @@ public final class SkinTests {
         return helper.getBlockState(pos).getValue(de.joernott.yacc.block.CopycatBlock.CLEAR);
     }
 
-    public static void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
+    /** Sprint 35: a right-click with a block leaves a skinned face alone, in creative mode too. */
+    public static void rightClickLeavesASkinnedFaceAlone(GameTestHelper helper) {
         CopycatBlockEntity cube = placeCube(helper);
         cube.setSkin("up", Skin.EMPTY.withItem(new ItemStack(Items.BRICKS)));
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
         BlockPos pos = helper.absolutePos(CUBE);
         BlockHitResult top = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
-        SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top);
-        helper.assertTrue(cube.skin("up").item().is(Items.STONE), "The top has no stone skin");
-        helper.assertTrue(player.getMainHandItem().getCount() == 1, "Creative mode used up the stone");
-        helper.assertTrue(player.getInventory().countItem(Items.BRICKS) == 1, "The bricks were not given back");
+        helper.assertFalse(
+                SkinActions.applySkin(helper.getLevel(), pos, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), top),
+                "A skinned face was reskinned");
+        helper.assertTrue(cube.skin("up").item().is(Items.BRICKS), "The top lost its bricks");
+        helper.assertTrue(player.getInventory().countItem(Items.BRICKS) == 0, "The bricks were given to the player");
         helper.succeed();
     }
 

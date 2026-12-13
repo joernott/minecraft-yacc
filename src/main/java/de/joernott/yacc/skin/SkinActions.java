@@ -36,9 +36,10 @@ public final class SkinActions {
     }
 
     /**
-     * Right-click on a face with a block item: puts one item of the block into the slot of the face. Returns
-     * false if the block is not allowed or already the skin of the slot; the item is then used normally (e.g. the
-     * block is placed).
+     * Right-click on a face with a block item: puts one item of the block into the slot of the face, if the face
+     * shows no skin yet (sprint 35, decision K1). Returns false if the block is not allowed or the face already shows
+     * a skin; the item is then used normally (e.g. the block is placed), so a skinned block is not reskinned by
+     * accident. Skins are replaced in the dialog or with the paintbrush.
      */
     public static boolean applySkin(
             Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack, BlockHitResult hit) {
@@ -53,19 +54,16 @@ public final class SkinActions {
         if (!SkinRules.isAllowed(stack, slot.kind())) {
             return false;
         }
-        Skin old = entity.skin(slot.id());
-        if (!old.isEmpty() && ItemStack.isSameItemSameComponents(old.item(), stack)) {
+        // The skin the face shows: its own, the first one of a linked block, or the one it follows (old worlds)
+        if (!entity.shown(found.get().id()).isEmpty() || !entity.skin(slot.id()).isEmpty()) {
             return false;
         }
         if (!level.isClientSide()) {
             ItemStack applied = stack.copyWithCount(1);
-            entity.setSkin(slot.id(), old.withItem(applied));
+            // The slot keeps its texture rotation
+            entity.setSkin(slot.id(), entity.skin(slot.id()).withItem(applied));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
-            }
-            // The replaced skin goes back to the player, also in creative mode
-            if (!old.isEmpty()) {
-                de.joernott.yacc.compat.Compat.giveBack(player, old.item());
             }
             playSound(level, pos, applied);
         }

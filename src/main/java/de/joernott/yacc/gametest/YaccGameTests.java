@@ -408,8 +408,13 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public void creativePlayersGetTheReplacedSkinBack(GameTestHelper helper) {
-        SkinTests.creativePlayersGetTheReplacedSkinBack(helper);
+    public void rightClickLeavesASkinnedFaceAlone(GameTestHelper helper) {
+        SkinTests.rightClickLeavesASkinnedFaceAlone(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void theFillLeavesSkinnedBlocksAlone(GameTestHelper helper) {
+        BrushTests.theFillLeavesSkinnedBlocksAlone(helper);
     }
 
     @GameTest(template = EMPTY)
