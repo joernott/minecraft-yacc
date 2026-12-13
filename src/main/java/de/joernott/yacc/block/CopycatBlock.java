@@ -114,6 +114,19 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         return shapes.computeIfAbsent(shapeKey(state), this::computeShape);
     }
 
+    /** Forgets the cached shapes, so that a benchmark can measure how long they take (task 33.2). */
+    public void forgetShapes() {
+        shapes.clear();
+        voxelShapes.clear();
+        occlusionShapes.clear();
+        clickShapes.clear();
+    }
+
+    /** The number of different shapes computed so far. */
+    public int shapeCount() {
+        return shapes.size();
+    }
+
     /**
      * The state that stands for all states of the same shape (sprint 21): {@link #CLEAR}, {@code waterlogged} and
      * {@code powered} don't change the shape, so the shapes are computed and cached once for them.

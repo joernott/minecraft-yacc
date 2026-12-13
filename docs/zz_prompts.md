@@ -274,3 +274,12 @@ Yes, please try drawing them with two pixels. Also draw a 1 pixel line at the bo
 ## 2026-12-04 – Outlines of one pixel again
 
 The two pixel shapes for the pentagram and davids star make the shapes nor recognizable. Please revert them to the one pixel lines the were before. Otherwise, the test went fine.
+
+## 2026-12-13 – Ridges of even roofs, skinned blocks, connected textures, performance
+
+There are afew things I need to change with microsoft-yacc:
+- Currently, the shingled top roofs have a ridge at the top. There is no ridge when a roof is made out of an even number of tiles form a roof. This is especially irritating on hipped roofs, where we have diagonal ridges that go all the way to the top and then no ridge at the top. When two of th same shingled roof blocks face each other, there should be a ridge at the top.
+- When a block is already skinned, it should not be reskinned when right clicked with a block or with the shift-left-click spread of the brush. left-clicking with the brush should still work.
+- Connecting textures should be implemented, at first only considering adjacent roof blocks in cardinal directions
+
+Another thing is to check the mods performance. I've gathered, that the mod is registring a lot of block states at startup and you did some improvement there to speed up the loading process. Please have a look ath the mod, if there are measures to increase performance and/or reduce memory usage. For slopes, we currently have a very fine set of hit boxes forming the slopes, each one pixel shorter thatn the other. Comparable mods, e.g. Macaws roofs stick with the stair shape for the hitboxes of regular roofs and a slab/full block approach for the wide roofs and, most likely verticl slab/full roof for the steep roofs, regardless of the optical shape of a slope. Maybe, that is a worthy simplification to reduce the footprint.
