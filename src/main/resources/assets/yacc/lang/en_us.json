@@ -5,6 +5,7 @@
   "item.yacc.paintbrush": "Paintbrush",
   "yacc.brush.picked": "Camouflage picked up",
   "yacc.brush.reset": "The brush is clean",
+  "yacc.brush.all_skinned": "All connected blocks already have a skin",
   "yacc.brush.painted": "%s blocks painted",
   "yacc.brush.missing": "Missing: %s",
   "yacc.brush.empty": "(empty)",

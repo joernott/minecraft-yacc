@@ -128,6 +128,39 @@ public final class BrushTests {
         helper.succeed();
     }
 
+    /**
+     * Sprint 35: the fill paints only blocks without a skin and passes the skinned ones; a plain left-click still
+     * repaints a skinned block, and the clean brush cleans all of them.
+     */
+    public static void theFillLeavesSkinnedBlocksAlone(GameTestHelper helper) {
+        BlockPos middle = new BlockPos(1, 1, 0);
+        helper.setBlock(new BlockPos(0, 1, 2), Blocks.BRICKS);
+        CopycatBlockEntity first = place(helper, A, YaccBlocks.ROOF.get());
+        CopycatBlockEntity skinned = place(helper, middle, YaccBlocks.ROOF.get());
+        CopycatBlockEntity last = place(helper, B, YaccBlocks.ROOF.get());
+        first.setSkin("slope", skin(Items.STONE));
+        skinned.setSkin("slope", skin(Items.STONE));
+        Player player = player(helper, GameType.CREATIVE);
+        rightClick(helper, player, new BlockPos(0, 1, 2));
+        // The clicked block and the one behind it are skinned: only the bare one at the end is painted
+        player.setShiftKeyDown(true);
+        leftClick(helper, player, A);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(first.skin("slope").item().is(Items.STONE), "The fill reskinned the clicked block");
+        helper.assertTrue(skinned.skin("slope").item().is(Items.STONE), "The fill reskinned a skinned block");
+        helper.assertTrue(last.skin("slope").item().is(Items.BRICKS), "The fill did not pass the skinned blocks");
+        // A plain left-click still repaints
+        leftClick(helper, player, A);
+        helper.assertTrue(first.skin("slope").item().is(Items.BRICKS), "The brush did not repaint a skinned block");
+        // The clean brush cleans all of them
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(YaccItems.PAINTBRUSH.get()));
+        player.setShiftKeyDown(true);
+        leftClick(helper, player, A);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(first.isEmpty() && skinned.isEmpty() && last.isEmpty(), "The clean brush left a skin");
+        helper.succeed();
+    }
+
     /** P5: a brush in the off hand paints a placed block; a neutral one leaves it to the normal rules. */
     public static void theBrushInTheOffHandPaintsPlacedBlocks(GameTestHelper helper) {
         place(helper, A, YaccBlocks.ROOF.get()).setSkin("slope", skin(Items.BRICKS));

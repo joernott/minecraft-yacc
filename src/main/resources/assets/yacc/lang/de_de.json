@@ -5,6 +5,7 @@
   "item.yacc.paintbrush": "Pinsel",
   "yacc.brush.picked": "Tarnung aufgenommen",
   "yacc.brush.reset": "Der Pinsel ist sauber",
+  "yacc.brush.all_skinned": "Alle verbundenen Blöcke haben schon eine Tarnung",
   "yacc.brush.painted": "%s Blöcke gestrichen",
   "yacc.brush.missing": "Es fehlt: %s",
   "yacc.brush.empty": "(leer)",

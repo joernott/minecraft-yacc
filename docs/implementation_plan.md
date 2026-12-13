@@ -70,7 +70,7 @@ A task is done when
 | 32 | Outlines of one pixel | Pentagram and star of David with lines of one pixel again | ✅ |
 | 33 | Concept and plan for 0.7.0 | Review of ridges, skinned blocks, connected textures and performance; measured baseline; plan | ✅ |
 | 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | ✅ |
-| 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | |
+| 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | ✅ |
 | 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | |
 | 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge) | |
 | 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
@@ -534,9 +534,9 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 35.1 | Right-click with a block on a face that shows a skin changes nothing and is used normally (the block is placed). | |
-| 35.2 | The fill of the brush paints only blocks without any skin and passes the others; the clean brush still cleans all; the same for Create's copycats. | |
-| 35.3 | GameTests, concept, README; tests on all nodes. | |
+| 35.1 | Right-click with a block on a face that shows a skin changes nothing and is used normally (the block is placed). | ✅ |
+| 35.2 | The fill of the brush paints only blocks without any skin and passes the others; the clean brush still cleans all; the same for Create's copycats. | ✅ |
+| 35.3 | GameTests, concept (the README gets its text with the release, 38.1); tests on all nodes. | ✅ |
 
 ## Sprint 36: Performance
 
