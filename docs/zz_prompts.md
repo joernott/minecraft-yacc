@@ -283,3 +283,14 @@ There are afew things I need to change with microsoft-yacc:
 - Connecting textures should be implemented, at first only considering adjacent roof blocks in cardinal directions
 
 Another thing is to check the mods performance. I've gathered, that the mod is registring a lot of block states at startup and you did some improvement there to speed up the loading process. Please have a look ath the mod, if there are measures to increase performance and/or reduce memory usage. For slopes, we currently have a very fine set of hit boxes forming the slopes, each one pixel shorter thatn the other. Comparable mods, e.g. Macaws roofs stick with the stair shape for the hitboxes of regular roofs and a slab/full block approach for the wide roofs and, most likely verticl slab/full roof for the steep roofs, regardless of the optical shape of a slope. Maybe, that is a worthy simplification to reduce the footprint.
+
+## 2026-12-13 – Answers to the review of ridges, skins, connected textures and performance
+
+The VM just crashed.
+
+To answer the questions in concept_review_performance.md:
+Q1: Yes
+Q2: There are mods like Create or Rechiseled with its supporting mods like Rechiseled Create and Connected Glass, which uses Fusion by the same author (Supermartijn642) for connected textures. Those mods should be supported
+Q5: The mods from Supermartijn642
+Q3: Should be done now as we're still in alpha
+Q4: Clean brush cleans, so it must work on textured brushes

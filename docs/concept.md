@@ -143,13 +143,13 @@ The reason is the number of block states (see "Block states" below): Minecraft c
 
 ### Block states
 
-Every combination of the properties of a block is a block state, and Minecraft builds all of them when it starts, on servers and clients. yacc therefore keeps in the block state only what cannot be avoided (0.7.0: 37,040 states instead of 87,696):
+Every combination of the properties of a block is a block state, and Minecraft builds all of them when it starts, on servers and clients. yacc therefore keeps in the block state only what cannot be avoided (0.7.0: 22,832 states instead of 87,696):
 
   - **Top roofs** have one property `form` for the sides they slope to and their low corners: 47 forms, because a corner can only be low between two sides that don't slope. Until 0.6.0 these were eight boolean properties (256 combinations). The form follows from the roofs around the cap, so a cap saved by an older version takes it from them again when it is loaded (its block entity has no `format` yet and asks for a tick).
   - **Roofs** know the profile of the roof on the other side of a corner (`partner`) only if they are at the eaves (45° roof, lower halves), with the three profiles they can meet; upper halves only form corners with their own kind. The roof with window never forms a corner and has no anchor, so it has neither `shape`, `partner` nor `anchor`. The names and values that remain are those of 0.6.0, so older worlds load unchanged.
   - What a block takes from its neighbours only for its look is not a block state at all, like the ridge between two shingled roofs back to back.
   - The boxes of a state are computed without its faces; the faces follow when a block is first drawn or clicked. All models share one cache for their quads.
-  - The doors still have 20,736 states (hinge style, knuckles, bottom row, open doors); reducing them needs a migration of existing doors and is left for a later version.
+  - **Doors** have 6,528 states instead of 20,736. Whether a door block is in the bottom row of its door (door skins show their lower half there) follows from the block below, and the hinge style an extension shows is that of the hinge in its line: both are asked when the block is drawn. The hinge style of a door is a property of its hinge blocks only; changing it redraws the whole door. Open doors (`open`, `wing`, `part`), the knuckles and `powered` stay in the state: the open doors of saved worlds need them, and the knuckles are passed along a line of blocks by Minecraft's neighbour updates. No migration is needed; doors of 0.6.0 keep their look.
 
 ## Scalable door
 

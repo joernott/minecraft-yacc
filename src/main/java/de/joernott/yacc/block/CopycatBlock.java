@@ -155,11 +155,19 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         if (context == 0) {
             return shape;
         }
-        return contextShapes.computeIfAbsent(new ContextKey(shapeKey(state), context), key -> {
-            List<de.joernott.yacc.core.geometry.Face> faces = new java.util.ArrayList<>(shape.faces());
-            faces.addAll(contextFaces(key.state(), key.context()));
-            return new Shape(faces, shape.boxes(), shape.occlusion());
-        });
+        return contextShapes.computeIfAbsent(
+                new ContextKey(shapeKey(state), context), key -> contextShape(shape, key.state(), key.context()));
+    }
+
+    /**
+     * The shape of a block state in a context: by default the shape of the state with the faces of {@link
+     * #contextFaces}. Blocks may replace the faces (the hinge style of door extensions, sprint 39); the boxes must
+     * stay those of the state.
+     */
+    protected Shape contextShape(Shape shape, BlockState state, int context) {
+        List<de.joernott.yacc.core.geometry.Face> faces = new java.util.ArrayList<>(shape.faces());
+        faces.addAll(contextFaces(state, context));
+        return new Shape(faces, shape.boxes(), shape.occlusion());
     }
 
     /** Forgets the cached shapes, so that a benchmark can measure how long they take (task 33.2). */

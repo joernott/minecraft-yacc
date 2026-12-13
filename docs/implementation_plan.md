@@ -74,6 +74,8 @@ A task is done when
 | 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | ✅ |
 | 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge 1.21.1) | ✅ |
 | 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
+| 39 | Block states of the doors | The doors have 6,528 block states instead of 20,736, without a migration | ✅ |
+| 40 | Connected textures with Fusion | Skins of Rechiseled and Connected Glass connect on roofs, on NeoForge and Fabric | |
 
 ## Sprint 0: Concept and plan
 
@@ -569,7 +571,33 @@ A task is done when
 | Task | Description | Done |
 |---|---|:---:|
 | 38.1 | Version, changelog, README, Modrinth text, screenshot of the connected textures. | ✅ |
-| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. | |
+| 38.2 | Tests on all nodes; Jörn pushes the tag `v0.7.0`. The changelog and the texts are completed after the sprints 39 and 40, which belong to 0.7.0 (answers of 2026-12-13). | |
+
+## Sprint 39: Block states of the doors
+
+**Goal:** fewer block states of the doors, now, while the mod is in alpha (answer to Q3), without breaking the doors of saved worlds.
+
+What a door block shows only because of its neighbours leaves the block state and is asked when the block is drawn, like the ridge of even roofs (the context of sprint 34):
+
+  - `bottom` (door skins show their lower half on the bottom row): from the block below.
+  - `hinge_style` of extensions: from the hinge in their line. The hinge blocks keep the property; it is the style of the door.
+
+`open`, `wing`, `part`, `hinge`, `knuckles` and `powered` stay as they are: the open doors of saved worlds need the first three, and the knuckles are passed on along a line of blocks by Minecraft's neighbour updates. Properties that a block no longer has are skipped when a world is loaded, so no migration is needed and no door changes its look.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 39.1 | The context of a block may replace its faces, not only add some. Door blocks without `bottom`; extensions without `hinge_style`; the dialog and new hinges take the style from the hinges of the door; a change of the style redraws the whole door. | ✅ |
+| 39.2 | GameTests, measurement (22,832 states in all), render check, concept; tests on all nodes. | ✅ |
+
+## Sprint 40: Connected textures with Fusion
+
+**Goal:** skins of mods that connect their textures with Fusion (Rechiseled, Rechiseled: Create, Connected Glass by Supermartijn642) connect on roofs like those of Create (answers to Q2 and Q5), on NeoForge and Fabric, for the versions of Minecraft Fusion exists for.
+
+| Task | Description | Done |
+|---|---|:---:|
+| 40.1 | Research: how Fusion's models choose their textures (the API a block needs to appear as its skin, and how to ask a model for its quads in the world) on NeoForge and Fabric, and for which versions of Minecraft Fusion and the three mods exist. Result in the concept. | |
+| 40.2 | Fusion as optional development dependency of the nodes it exists for; roofs appear as their skin to Fusion; the models ask the model of the skin in the world (NeoForge since 1.21.11: parts; Fabric: the renderer API). | |
+| 40.3 | Render check with Rechiseled and Connected Glass, GameTests, concept; tests on all nodes. | |
 
 ## Risks
 
@@ -660,4 +688,6 @@ Proposals of the [concept review of 2026-12-13](concept_review_performance.md); 
 | P1–P2 Hit boxes | Cells of half a block, solid if the roof fills a fifth of them, for collision and outline; the occlusion (light, hidden faces) stays at 1/8 block. |
 | P3–P4 Block states | Top roofs: one property `form` (47 forms), recomputed for older worlds. Roofs: `partner` only with the profiles a block can meet; the window roof without `shape`, `partner`, `anchor`. |
 | P5–P7 | Boxes at the start, faces when first needed; one quad cache; no mob spawns on roofs. |
-| P8 Doors | Their 20,736 states stay in 0.7.0 (question Q3). |
+| P8 Doors | Answer to Q3: now. `bottom` and the hinge style of extensions leave the block state and follow from the neighbours (sprint 39): 6,528 states, no migration. |
+| Q2, Q5 Connected textures of other mods | Create and the mods of Supermartijn642 with Fusion (Rechiseled, Rechiseled: Create, Connected Glass) are supported, on NeoForge and Fabric (sprint 40). |
+| Q4 Clean brush | Its fill cleans all connected blocks, skinned or not. |
