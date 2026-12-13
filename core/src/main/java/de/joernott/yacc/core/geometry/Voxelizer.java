@@ -8,8 +8,76 @@ import java.util.List;
  * shapes consist of boxes, so slopes can only be approximated.
  */
 public final class Voxelizer {
-    /** The default resolution: steps of 1/8 block. */
+    /** The resolution of the occlusion (light and hidden faces): steps of 1/8 block. */
     public static final int STEPS = 8;
+
+    /**
+     * The resolution of the hit boxes (collision and outline, sprint 36): cells of half a block, as stairs and slabs
+     * have them. Minecraft computes the shape of every side and the sturdiness of every block state from them, so
+     * few boxes make the many states of the roofs cheap.
+     */
+    public static final int HIT_STEPS = 2;
+
+    /** A cell of a hit box is solid if the solid fills at least this part of it. */
+    public static final double MIN_FILL = 0.2;
+
+    /** The height of a solid that stands on the floor of the block, at a point of the floor. */
+    @FunctionalInterface
+    public interface Height {
+        double at(double x, double z);
+    }
+
+    /**
+     * The hit boxes of a solid that fills the block from the floor up to {@code height}: the cells of half a block
+     * that it fills to at least {@link #MIN_FILL}. This gives the stair for the 45° roof, a slab and a full block for
+     * the halves of the wide roof, and a full block and a vertical slab for the halves of the steep roof.
+     */
+    public static List<Box> hitBoxes(Height height) {
+        int steps = HIT_STEPS;
+        // Sample points per cell and axis
+        int samples = 8;
+        double[][] heights = new double[steps * samples][steps * samples];
+        for (int x = 0; x < steps * samples; x++) {
+            for (int z = 0; z < steps * samples; z++) {
+                heights[x][z] = height.at((x + 0.5) / (steps * samples), (z + 0.5) / (steps * samples));
+            }
+        }
+        boolean[][][] cells = new boolean[steps][steps][steps];
+        for (int x = 0; x < steps; x++) {
+            for (int y = 0; y < steps; y++) {
+                for (int z = 0; z < steps; z++) {
+                    double filled = 0;
+                    for (int i = 0; i < samples; i++) {
+                        for (int j = 0; j < samples; j++) {
+                            double h = heights[x * samples + i][z * samples + j];
+                            filled += Math.max(0, Math.min(1, h * steps - y));
+                        }
+                    }
+                    cells[x][y][z] = filled / (samples * samples) >= MIN_FILL - 1e-9;
+                }
+            }
+        }
+        return boxes(cells);
+    }
+
+    /**
+     * The occlusion of a solid that fills the block from the floor up to {@code height}, in steps of 1/8 block: a
+     * cell counts as soon as the solid reaches into it in the middle of its column, so the shape is never smaller
+     * than the solid there and closed for light where the roof is.
+     */
+    public static List<Box> occlusion(Height height) {
+        int steps = STEPS;
+        boolean[][][] cells = new boolean[steps][steps][steps];
+        for (int x = 0; x < steps; x++) {
+            for (int z = 0; z < steps; z++) {
+                double h = height.at((x + 0.5) / steps, (z + 0.5) / steps);
+                for (int y = 0; y < steps; y++) {
+                    cells[x][y][z] = h > (double) y / steps + 1e-9;
+                }
+            }
+        }
+        return boxes(cells);
+    }
 
     private Voxelizer() {}
 
@@ -32,6 +100,12 @@ public final class Voxelizer {
                 }
             }
         }
+        return boxes(cells);
+    }
+
+    /** The cells of a cubic grid (indexed x, y, z) merged into few boxes; the grid is emptied. */
+    public static List<Box> boxes(boolean[][][] cells) {
+        int steps = cells.length;
         List<Box> boxes = new ArrayList<>();
         for (int y = 0; y < steps; y++) {
             for (int z = 0; z < steps; z++) {

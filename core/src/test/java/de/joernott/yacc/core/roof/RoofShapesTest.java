@@ -120,12 +120,13 @@ class RoofShapesTest {
     }
 
     @Test
-    void collisionOfTheStraightRoofIsAStairOfEighthSteps() {
+    void collisionOfTheStraightRoofIsAStair() {
         Shape shape = RoofShapes.roof(RoofCorner.STRAIGHT).shape(RoofShapes.BOTTOM, RoofShapes.SIDE);
-        double volume = shape.boxes().stream().mapToDouble(Box::volume).sum();
-        // Cells whose center is below the slope: 36 of 64 per column
-        assertEquals(0.5625, volume, E);
-        assertTrue(shape.boxes().stream().allMatch(b -> b.maxY() <= 1 - b.minZ() + 1.0 / 8 + E));
+        // Sprint 36: cells of half a block, see HitBoxTest
+        assertEquals(0.75, shape.boxes().stream().mapToDouble(Box::volume).sum(), E);
+        // The occlusion follows the slope in steps of 1/8: 36 of 64 cells per column
+        assertEquals(0.5625, shape.occlusion().stream().mapToDouble(Box::volume).sum(), E);
+        assertTrue(shape.occlusion().stream().allMatch(b -> b.maxY() <= 1 - b.minZ() + 1.0 / 8 + E));
     }
 
     @Test

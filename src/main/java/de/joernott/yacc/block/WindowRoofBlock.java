@@ -16,7 +16,7 @@ public class WindowRoofBlock extends RoofBlock {
     private static final Shape SHAPE_NORTH = RoofShapes.windowRoof();
 
     public WindowRoofBlock(Properties properties) {
-        super(properties, de.joernott.yacc.core.roof.RoofProfile.ROOF);
+        super(properties, de.joernott.yacc.core.roof.RoofProfile.ROOF, false, true);
     }
 
     @Override
@@ -33,6 +33,11 @@ public class WindowRoofBlock extends RoofBlock {
     @Override
     public boolean supportsAnchor() {
         return false;
+    }
+
+    @Override
+    protected Shape computeSolid(BlockState state) {
+        return computeShape(state);
     }
 
     @Override

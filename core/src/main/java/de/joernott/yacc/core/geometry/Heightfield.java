@@ -271,8 +271,17 @@ public final class Heightfield {
         for (Side side : List.of(Side.NORTH, Side.SOUTH, Side.WEST, Side.EAST)) {
             faces.addAll(sideFaces(side, sideSlot));
         }
-        List<Box> boxes = Voxelizer.boxes((x, y, z) -> y <= height(x, z) + E, Voxelizer.STEPS);
-        return new Shape(faces, boxes);
+        Shape solid = solid();
+        return new Shape(faces, solid.boxes(), solid.occlusion());
+    }
+
+    /**
+     * The shape of the solid without its faces (task 36.2): the hit boxes of half blocks and the occlusion in steps
+     * of 1/8 block. Minecraft needs them for every block state when it starts; the faces only when a block is drawn
+     * or clicked.
+     */
+    public Shape solid() {
+        return new Shape(List.of(), Voxelizer.hitBoxes(this::height), Voxelizer.occlusion(this::height));
     }
 
     /**

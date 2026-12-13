@@ -64,16 +64,16 @@ public final class RoofTests {
     public static void shapeFollowsFacingAndHalf(GameTestHelper helper) {
         place(helper, CENTER, Direction.NORTH, Half.BOTTOM);
         VoxelShape bottom = shape(helper, CENTER);
-        // High at the north side, low at the south side
+        // High at the north side, low at the south side: the steps of a stair (sprint 36)
         helper.assertTrue(bottom.bounds().maxY == 1 && bottom.bounds().minY == 0, "Bounds " + bottom.bounds());
         helper.assertTrue(
-                topAt(bottom, 0.5, 0.05) > 0.8 && topAt(bottom, 0.5, 0.95) < 0.3,
+                topAt(bottom, 0.5, 0.05) > 0.8 && topAt(bottom, 0.5, 0.95) < 0.6,
                 "Not high in the north: " + topAt(bottom, 0.5, 0.05) + " / " + topAt(bottom, 0.5, 0.95));
         place(helper, CENTER, Direction.NORTH, Half.TOP);
         VoxelShape top = shape(helper, CENTER);
         // Upside down: the full face is at the top
         helper.assertTrue(
-                bottomAt(top, 0.5, 0.95) > 0.7 && bottomAt(top, 0.5, 0.05) < 0.2,
+                bottomAt(top, 0.5, 0.95) > 0.4 && bottomAt(top, 0.5, 0.05) < 0.2,
                 "Not upside down: " + bottomAt(top, 0.5, 0.05) + " / " + bottomAt(top, 0.5, 0.95));
         helper.succeed();
     }
@@ -214,8 +214,8 @@ public final class RoofTests {
     }
 
     private static void assertCorner(GameTestHelper helper, BlockPos pos, RoofCornerState expected) {
-        RoofCornerState actual = helper.getBlockState(pos).getValue(RoofBlock.SHAPE);
-        helper.assertTrue(actual == expected, "Expected " + expected + " at " + pos + ", was " + actual);
+        var actual = RoofBlock.corner(helper.getBlockState(pos));
+        helper.assertTrue(actual == expected.corner(), "Expected " + expected + " at " + pos + ", was " + actual);
     }
 
     private static VoxelShape shape(GameTestHelper helper, BlockPos pos) {

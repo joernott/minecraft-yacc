@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -67,8 +66,14 @@ public final class CopycatQuads {
 
     private record SkinKey(@Nullable BlockState block, int rotation, boolean alternate) {}
 
+    /** @param sprites the textures of the model that built the quads (compared by identity) */
     private record Key(
-            BlockState state, int context, Map<String, SkinKey> skins, @Nullable Direction side, @Nullable Layer layer) {}
+            List<Object> sprites,
+            BlockState state,
+            int context,
+            Map<String, SkinKey> skins,
+            @Nullable Direction side,
+            @Nullable Layer layer) {}
 
     private final TextureAtlasSprite wireframe;
     /**
@@ -86,15 +91,22 @@ public final class CopycatQuads {
             de.joernott.yacc.core.vane.VaneShapes.FIGURE);
 
     /**
-     * Built quads per block state, skins, side and layer. Chunks are rebuilt often, and the same roof with the same
-     * skins is usually used many times. The cache belongs to the model, so a resource reload empties it.
+     * Built quads per block state, context, skins, side and layer. Chunks are rebuilt often, and the same roof with
+     * the same skins is usually used many times. One cache for all models (task 36.5): every block state has its own
+     * model, and a cache per model had no common limit. When it is full it is emptied; what is still shown is built
+     * again when its chunk is next rebuilt. The models of a resource reload have new textures and so new keys.
      */
-    private final Map<Key, Built> cache = Collections.synchronizedMap(new LinkedHashMap<>(256, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<Key, Built> eldest) {
-            return size() > 20_000;
-        }
-    });
+    private static final Map<Key, Built> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final int CACHE_LIMIT = 60_000;
+
+    /** Empties the cache of the quads (after a resource reload: the old quads show the old textures). */
+    public static void forget() {
+        CACHE.clear();
+    }
+
+    /** The textures the model was created with, as part of the key of the cache. */
+    private final List<Object> sprites;
 
     /** @param wireframe the texture of empty slots, the particle texture of the block's model */
     public CopycatQuads(TextureAtlasSprite wireframe) {
@@ -116,6 +128,20 @@ public final class CopycatQuads {
         this.wireframe = wireframe;
         this.metal = metal;
         this.arrow = arrow;
+        this.sprites = java.util.Arrays.asList(new Identity(wireframe), new Identity(metal), new Identity(arrow));
+    }
+
+    /** An object that equals only itself, whatever its class says. */
+    private record Identity(@Nullable Object object) {
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Identity identity && identity.object == object;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(object);
+        }
     }
 
     /** The up/down arrow on the sides of bare elevators (sprint 28). */
@@ -180,8 +206,20 @@ public final class CopycatQuads {
         Map<String, Skin> shown = block instanceof DoorBlock ? DoorBlock.displaySkins(state, skins) : skins;
         Map<String, SkinKey> key = new HashMap<>();
         shown.forEach((slot, skin) -> key.put(slot, new SkinKey(skin.blockState(), skin.rotation(), skin.alternate())));
-        return cache.computeIfAbsent(
-                new Key(state, context, key, side, layer), k -> build(block, state, context, shown, side, rand, layer));
+        Key cacheKey = new Key(sprites, state, context, key, side, layer);
+        Built built = CACHE.get(cacheKey);
+        if (built == null) {
+            // Not computeIfAbsent: building asks the models of the skins, which may come back here
+            built = build(block, state, context, shown, side, rand, layer);
+            if (CACHE.size() >= CACHE_LIMIT) {
+                CACHE.clear();
+            }
+            Built other = CACHE.putIfAbsent(cacheKey, built);
+            if (other != null) {
+                built = other;
+            }
+        }
+        return built;
     }
 
     /** All quads of a block state without skins (items): the faces of all sides. */

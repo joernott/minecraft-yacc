@@ -75,7 +75,8 @@ public final class ModelBenchmark {
             block.forgetShapes();
             long start = System.nanoTime();
             for (BlockState state : all) {
-                block.shape(state);
+                // What Minecraft asks for when it starts: the boxes, without the faces (task 36.2)
+                block.solid(state);
             }
             long middle = System.nanoTime();
             for (BlockState state : all) {

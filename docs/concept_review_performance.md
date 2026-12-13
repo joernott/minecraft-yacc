@@ -69,11 +69,28 @@ For comparison: Minecraft 1.21.1 has about 27,000 block states. Every state cost
 
 After P1–P7: about 37,000 states (−58 %), of which the doors are 20,736.
 
+### Result (sprint 36)
+
+Measured the same way after P1–P7:
+
+| | 0.6.0 | 0.7.0 |
+|---|---|---|
+| Block states of all yacc blocks | 87,696 | 37,040 |
+| of these: six top roofs | 49,152 | 9,024 |
+| ten roofs and the window roof | 17,600 | 7,072 |
+| two door blocks | 20,736 | 20,736 |
+| Different shapes | 21,955 | 9,291 |
+| Computing the shapes (0.7.0: the boxes only) | 5.5 s | 0.5 s |
+| Minecraft's caches of the block states | 4.8 s | 1.0 s |
+| Quads of all states with stone bricks: built / from the cache | 8.0 s / 0.8 s | 5.5–6.4 s / 0.3–0.4 s |
+
+Not every visible part of a roof lies inside its hit boxes: where a roof fills less than a fifth of a cell (the tip of a steep pyramid), it reaches out of them and can't be clicked there.
+
 ### What changes for players (P1)
 
   - Walking on roofs feels like walking on stairs and slabs. 45° and wide roofs can still be walked up (steps of half a block); steep roofs cannot, as before.
   - On the lower half of a wide roof one stands up to half a block above the visible slope at the eaves; the upper half of a wide roof and the lower half of a steep roof are full blocks. Blocks placed on them (torches, weather vanes) stand on the block, not on the slope. Anchors remain the way to put something onto the slope.
-  - The outline of a roof block shows the boxes, not the slope. Every visible part of a roof lies inside its outline, so every face can be clicked.
+  - The outline of a roof block shows the boxes, not the slope. Nearly every visible part of a roof lies inside its outline (see the result above).
 
 ## Open questions
 

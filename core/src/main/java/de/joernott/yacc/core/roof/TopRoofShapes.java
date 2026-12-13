@@ -111,6 +111,13 @@ public final class TopRoofShapes {
         return anchor ? Anchor.add(plain, cap(slopes, low, pitch, base, false)) : plain;
     }
 
+    /** The hit boxes and the occlusion of a cap without the faces of the roof (task 36.2). */
+    public static Shape solid(
+            Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled, boolean anchor) {
+        Shape solid = cap(slopes, low, pitch, base, shingled).solid();
+        return anchor ? Anchor.add(solid, cap(slopes, low, pitch, base, false)) : solid;
+    }
+
     private static Shape shapeWithoutAnchor(
             Set<Side> slopes, Set<Corner> low, double pitch, double base, boolean shingled) {
         Shape shape =

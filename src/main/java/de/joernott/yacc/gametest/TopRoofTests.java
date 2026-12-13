@@ -35,6 +35,79 @@ public final class TopRoofTests {
         helper.succeed();
     }
 
+    /**
+     * Task 36.3: a cap saved by 0.6.0 or older has lost its form, which was eight properties then; when it is loaded
+     * it takes its form from the roofs around it again.
+     */
+    public static void capsOfOlderVersionsGetTheirFormBack(GameTestHelper helper) {
+        helper.setBlock(CENTER, Blocks.STONE);
+        roof(helper, CENTER.north(), Direction.SOUTH, Half.BOTTOM);
+        roof(helper, CENTER.south(), Direction.NORTH, Half.BOTTOM);
+        cap(helper, CAP, Half.BOTTOM);
+        BlockPos pos = helper.absolutePos(CAP);
+        // As loaded from an old world: the default form, and a block entity without the mark of this version
+        helper.getLevel().setBlock(
+                pos,
+                helper.getBlockState(CAP).setValue(TopRoofBlock.FORM, de.joernott.yacc.block.TopRoofForm.FLAT),
+                net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                        | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+        var entity = (de.joernott.yacc.blockentity.CopycatBlockEntity) TestCompat.blockEntity(helper, CAP);
+        assertSlopes(helper, CAP, Set.of());
+        entity.outdate();
+        entity.loaded();
+        helper.runAfterDelay(5, () -> {
+            assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH));
+            helper.assertFalse(entity.outdated(), "The cap is still marked as old");
+            helper.succeed();
+        });
+    }
+
+    /** Task 36.3/36.4: the block states of the roofs, which Minecraft all builds when it starts. */
+    public static void roofsHaveFewBlockStates(GameTestHelper helper) {
+        int[][] expected = {
+            {YaccBlocks.TOP_ROOF.get().getStateDefinition().getPossibleStates().size(), 1504},
+            {YaccBlocks.ROOF.get().getStateDefinition().getPossibleStates().size(), 960},
+            {YaccBlocks.STEEP_ROOF_UPPER.get().getStateDefinition().getPossibleStates().size(), 320},
+            {YaccBlocks.WINDOW_ROOF.get().getStateDefinition().getPossibleStates().size(), 32},
+        };
+        for (int[] pair : expected) {
+            helper.assertTrue(pair[0] == pair[1], "Block states: " + pair[0] + ", expected " + pair[1]);
+        }
+        // The window roof has no corner, partner or anchor, the upper halves no partner
+        BlockState window = YaccBlocks.WINDOW_ROOF.get().defaultBlockState();
+        helper.assertTrue(
+                RoofBlock.corner(window) == de.joernott.yacc.core.roof.RoofCorner.STRAIGHT
+                        && RoofBlock.partner(window) == de.joernott.yacc.core.roof.RoofProfile.ROOF
+                        && !RoofBlock.anchor(window),
+                "The window roof is not a plain straight roof");
+        helper.assertTrue(
+                RoofBlock.partner(YaccBlocks.STEEP_ROOF_UPPER.get().defaultBlockState())
+                        == de.joernott.yacc.core.roof.RoofProfile.STEEP_UPPER,
+                "The upper half has another partner than itself");
+        helper.succeed();
+    }
+
+    /** Task 36.1: the hit boxes are those of stairs and slabs, whatever the slope looks like. */
+    public static void roofsHaveTheHitBoxesOfStairsAndSlabs(GameTestHelper helper) {
+        roof(helper, CENTER, Direction.NORTH, Half.BOTTOM);
+        cap(helper, CAP.east(), Half.BOTTOM);
+        var stairs = Blocks.OAK_STAIRS.defaultBlockState().setValue(
+                net.minecraft.world.level.block.StairBlock.FACING, Direction.NORTH);
+        var roofShape = helper.getBlockState(CENTER)
+                .getCollisionShape(helper.getLevel(), helper.absolutePos(CENTER), CollisionContext.empty());
+        var stairShape = stairs.getCollisionShape(helper.getLevel(), helper.absolutePos(CENTER), CollisionContext.empty());
+        helper.assertTrue(
+                !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                        roofShape, stairShape, net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME),
+                "The roof has not the shape of stairs: " + roofShape);
+        var capShape = helper.getBlockState(CAP.east())
+                .getCollisionShape(helper.getLevel(), helper.absolutePos(CAP.east()), CollisionContext.empty());
+        helper.assertTrue(
+                capShape.toAabbs().size() == 1 && capShape.bounds().maxY == 0.5 && capShape.bounds().getXsize() == 1,
+                "The lone cap is not a slab: " + capShape);
+        helper.succeed();
+    }
+
     public static void pyramidOnFourRoofs(GameTestHelper helper) {
         helper.setBlock(CENTER, Blocks.STONE);
         cap(helper, CAP, Half.BOTTOM);
@@ -105,14 +178,14 @@ public final class TopRoofTests {
         corner(helper, diagonal, Direction.NORTH, RoofCornerState.INNER_LEFT);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.WEST));
         helper.assertTrue(
-                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                TopRoofBlock.low(helper.getBlockState(CAP), Corner.SOUTH_EAST),
                 "No low corner in the south-east: " + helper.getBlockState(CAP));
         // Without the cap in the south the ridge runs east to west, and the south side slopes
         helper.setBlock(diagonal, Blocks.AIR);
         helper.setBlock(CAP.south(), Blocks.AIR);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.SOUTH, Direction.WEST));
         helper.assertFalse(
-                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                TopRoofBlock.low(helper.getBlockState(CAP), Corner.SOUTH_EAST),
                 "The low corner stays without the roof: " + helper.getBlockState(CAP));
         helper.succeed();
     }
@@ -128,7 +201,7 @@ public final class TopRoofTests {
         cap(helper, CAP.south(), Half.BOTTOM);
         assertSlopes(helper, CAP, Set.of(Direction.NORTH, Direction.WEST));
         helper.assertTrue(
-                helper.getBlockState(CAP).getValue(TopRoofBlock.LOW_CORNERS.get(Corner.SOUTH_EAST)),
+                TopRoofBlock.low(helper.getBlockState(CAP), Corner.SOUTH_EAST),
                 "No low corner between the caps: " + helper.getBlockState(CAP));
         helper.succeed();
     }
@@ -161,11 +234,10 @@ public final class TopRoofTests {
 
     private static void assertSlopes(GameTestHelper helper, BlockPos pos, Set<Direction> expected) {
         BlockState state = helper.getBlockState(pos);
-        for (var entry : TopRoofBlock.SLOPES.entrySet()) {
-            boolean actual = state.getValue(entry.getValue());
+        for (Direction side : Direction.Plane.HORIZONTAL) {
             helper.assertTrue(
-                    actual == expected.contains(entry.getKey()),
-                    "Slope " + entry.getKey() + " of " + state + ", expected " + expected);
+                    TopRoofBlock.slopes(state, side) == expected.contains(side),
+                    "Slope " + side + " of " + state + ", expected " + expected);
         }
     }
 }

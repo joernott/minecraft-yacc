@@ -42,11 +42,47 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
             RoofCornerState.PROPERTY;
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty WATERLOGGED =
             BlockStateProperties.WATERLOGGED;
+    /**
+     * The profile of the roof on the other side of a corner, for the roofs at the eaves (task 36.4): they form mixed
+     * corners with each other, so the property has their three profiles. The upper halves only meet their own
+     * profile and have no such property, and neither has the window roof; use {@link #partner(BlockState)}.
+     */
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<RoofProfileState> PARTNER =
             RoofProfileState.PROPERTY;
 
     private final RoofProfile profile;
     private final boolean shingled;
+
+    /**
+     * What the block state of the roof that is being constructed has: Minecraft builds the block states in the
+     * constructor of {@code Block}, before the fields of this class are set.
+     */
+    private record Layout(boolean corners, boolean partner, boolean anchor) {}
+
+    private static final ThreadLocal<Layout> LAYOUT = new ThreadLocal<>();
+
+    private static Properties layout(Properties properties, RoofProfile profile, boolean straight) {
+        LAYOUT.set(new Layout(!straight, !straight && profile.atEaves(), !straight));
+        // No mobs spawn on roofs (task 36.5): some are full blocks for the collision since sprint 36
+        return properties.isValidSpawn((state, level, pos, type) -> false);
+    }
+
+    /** The corner a roof forms ({@code shape}); straight for roofs that never form one (the window roof). */
+    public static RoofCorner corner(BlockState state) {
+        return state.hasProperty(SHAPE) ? state.getValue(SHAPE).corner() : RoofCorner.STRAIGHT;
+    }
+
+    /** The profile of the roof on the other side of a corner; the roof's own if it has no {@code partner}. */
+    public static RoofProfile partner(BlockState state) {
+        return state.hasProperty(PARTNER)
+                ? state.getValue(PARTNER).profile()
+                : ((RoofBlock) state.getBlock()).profile;
+    }
+
+    /** True if the roof has an anchor in its middle. */
+    public static boolean anchor(BlockState state) {
+        return state.hasProperty(ANCHOR) && state.getValue(ANCHOR);
+    }
 
     /**
      * @param profile the height of the roof along its slope; roofs of the same family form corners with each
@@ -58,17 +94,30 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
 
     /** @param shingled true for the shingled version (two rows of tiles, raised hips on outer corners) */
     public RoofBlock(Properties properties, RoofProfile profile, boolean shingled) {
-        super(properties);
+        this(properties, profile, shingled, false);
+    }
+
+    /** @param straight true for a roof that never forms corners and has no anchor (the window roof) */
+    protected RoofBlock(Properties properties, RoofProfile profile, boolean shingled, boolean straight) {
+        super(layout(properties, profile, straight));
+        LAYOUT.remove();
         this.profile = profile;
         this.shingled = shingled;
-        registerDefaultState(stateDefinition
+        BlockState state = stateDefinition
                 .any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(HALF, Half.BOTTOM)
-                .setValue(SHAPE, RoofCornerState.STRAIGHT)
-                .setValue(PARTNER, RoofProfileState.of(profile))
-                .setValue(WATERLOGGED, false)
-                .setValue(ANCHOR, false));
+                .setValue(WATERLOGGED, false);
+        if (state.hasProperty(SHAPE)) {
+            state = state.setValue(SHAPE, RoofCornerState.STRAIGHT);
+        }
+        if (state.hasProperty(PARTNER)) {
+            state = state.setValue(PARTNER, RoofProfileState.of(profile));
+        }
+        if (state.hasProperty(ANCHOR)) {
+            state = state.setValue(ANCHOR, false);
+        }
+        registerDefaultState(state);
     }
 
     /** The anchor in the middle of the block (sprint 21), set in the dialog. */
@@ -83,7 +132,17 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(FACING, HALF, SHAPE, PARTNER, WATERLOGGED, ANCHOR);
+        Layout layout = LAYOUT.get();
+        builder.add(FACING, HALF, WATERLOGGED);
+        if (layout.corners()) {
+            builder.add(SHAPE);
+        }
+        if (layout.partner()) {
+            builder.add(PARTNER);
+        }
+        if (layout.anchor()) {
+            builder.add(ANCHOR);
+        }
     }
 
     /** The profile of the roof along its slope. */
@@ -112,8 +171,8 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
 
     @Override
     protected Shape computeShape(BlockState state) {
-        RoofProfile partner = state.getValue(PARTNER).profile();
-        RoofCorner corner = state.getValue(SHAPE).corner();
+        RoofProfile partner = partner(state);
+        RoofCorner corner = corner(state);
         var surface = RoofShapes.corner(profile, partner, corner);
         Shape local = shingled
                 ? RoofShapes.shingledShape(profile, partner, corner)
@@ -123,7 +182,19 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
                 surface,
                 Side.values()[state.getValue(FACING).ordinal()],
                 state.getValue(HALF) == Half.TOP,
-                state.getValue(ANCHOR));
+                anchor(state));
+    }
+
+    @Override
+    protected Shape computeSolid(BlockState state) {
+        return RoofShapes.solid(
+                profile,
+                partner(state),
+                corner(state),
+                shingled,
+                Side.values()[state.getValue(FACING).ordinal()],
+                state.getValue(HALF) == Half.TOP,
+                anchor(state));
     }
 
     /** Context: ridge tiles along the high side of a shingled roof (task 34.2). */
@@ -161,8 +232,8 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
      */
     private List<Direction> highSides(BlockState state) {
         Direction facing = state.getValue(FACING);
-        boolean same = state.getValue(PARTNER).profile() == profile;
-        return switch (state.getValue(SHAPE).corner()) {
+        boolean same = partner(state) == profile;
+        return switch (corner(state)) {
             case STRAIGHT -> List.of(facing);
             case INNER_LEFT -> same ? List.of(facing, facing.getCounterClockWise()) : List.of(facing);
             case INNER_RIGHT -> same ? List.of(facing, facing.getClockWise()) : List.of(facing);
@@ -174,7 +245,7 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     protected List<de.joernott.yacc.core.geometry.Face> contextFaces(BlockState state, int context) {
         return RoofShapes.ridgeHalves(
                 profile,
-                state.getValue(SHAPE).corner(),
+                corner(state),
                 Side.values()[state.getValue(FACING).ordinal()],
                 state.getValue(HALF) == Half.TOP,
                 (context & RIDGE_MAIN) != 0,
@@ -283,11 +354,10 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
      * the roof on the other side of the corner.
      */
     protected BlockState withCorner(BlockState state, BlockGetter level, BlockPos pos) {
-        BlockState straight =
-                state.setValue(SHAPE, RoofCornerState.STRAIGHT).setValue(PARTNER, RoofProfileState.of(profile));
-        if (!formsCorners()) {
-            return straight;
+        if (!formsCorners() || !state.hasProperty(SHAPE)) {
+            return state;
         }
+        BlockState straight = withPartner(state.setValue(SHAPE, RoofCornerState.STRAIGHT), profile);
         Direction facing = state.getValue(FACING);
         BlockState behind = level.getBlockState(pos.relative(facing));
         if (joins(behind) && behind.getValue(HALF) == state.getValue(HALF)) {
@@ -312,7 +382,12 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
 
     private static BlockState corner(BlockState state, BlockState partner, RoofCornerState corner) {
         RoofProfile other = ((RoofBlock) partner.getBlock()).profile;
-        return state.setValue(SHAPE, corner).setValue(PARTNER, RoofProfileState.of(other));
+        return withPartner(state.setValue(SHAPE, corner), other);
+    }
+
+    /** The state with the partner, for roofs that have one; the others only join their own profile. */
+    private static BlockState withPartner(BlockState state, RoofProfile partner) {
+        return state.hasProperty(PARTNER) ? state.setValue(PARTNER, RoofProfileState.of(partner)) : state;
     }
 
     private boolean canTakeShape(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
@@ -336,6 +411,11 @@ public class RoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         Direction facing = state.getValue(FACING);
+        if (!state.hasProperty(SHAPE)) {
+            boolean turn = mirror == Mirror.LEFT_RIGHT && facing.getAxis() == Direction.Axis.Z
+                    || mirror == Mirror.FRONT_BACK && facing.getAxis() == Direction.Axis.X;
+            return turn ? state.rotate(Rotation.CLOCKWISE_180) : state;
+        }
         RoofCornerState corner = state.getValue(SHAPE);
         if (mirror == Mirror.LEFT_RIGHT && facing.getAxis() == Direction.Axis.Z) {
             return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, corner.mirrored());

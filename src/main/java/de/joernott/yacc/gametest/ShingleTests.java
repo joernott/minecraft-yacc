@@ -38,8 +38,8 @@ public final class ShingleTests {
         helper.setBlock(CENTER.above(), YaccBlocks.SHINGLED_TOP_ROOF.get().defaultBlockState());
         var cap = helper.getBlockState(CENTER.above());
         helper.assertTrue(
-                cap.getValue(TopRoofBlock.SLOPES.get(Direction.NORTH))
-                        && cap.getValue(TopRoofBlock.SLOPES.get(Direction.SOUTH)),
+                TopRoofBlock.slopes(cap, Direction.NORTH)
+                        && TopRoofBlock.slopes(cap, Direction.SOUTH),
                 "The shingled cap doesn't slope to the roofs: " + cap);
         helper.succeed();
     }

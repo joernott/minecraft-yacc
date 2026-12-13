@@ -244,7 +244,32 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         if (level != null) {
             Platform.INSTANCE.setDynamicLight(level, worldPosition, skinLight());
             checkClear();
+            if (outdated() && !level.isClientSide() && getBlockState().getBlock() instanceof de.joernott.yacc.block.TopRoofBlock) {
+                // The cap takes its form from the roofs around it again (task 36.3), not while chunks are loading
+                level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+            }
         }
+    }
+
+    /** The format of the saved block: 1 since 0.7.0, 0 for blocks of older versions. */
+    private static final int FORMAT = 1;
+
+    private int format = FORMAT;
+
+    /** True if the block was saved by an older version whose block states have changed since. */
+    public boolean outdated() {
+        return format < FORMAT;
+    }
+
+    /** Makes the block one of an older version, as if it had been loaded from an old world (for tests). */
+    public void outdate() {
+        format = 0;
+    }
+
+    /** The block was brought up to date. */
+    public void setCurrent() {
+        format = FORMAT;
+        setChanged();
     }
 
     /**
@@ -313,6 +338,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         tag.put("skins", skinsTag);
         // Saved since sprint 17; blocks without it are of 0.5.0 or older (see load)
         tag.putBoolean("linked", linked);
+        tag.putInt("format", format);
         if (!follow.isEmpty()) {
             CompoundTag followTag = new CompoundTag();
             follow.forEach(followTag::putString);
@@ -326,6 +352,7 @@ public class CopycatBlockEntity extends BlockEntity implements Container {
         follow.clear();
         CompoundTag skinsTag = de.joernott.yacc.compat.Nbt.compound(tag, "skins");
         boolean legacy = !tag.contains("linked");
+        format = tag.contains("format") ? de.joernott.yacc.compat.Nbt.integer(tag, "format") : 0;
         Map<String, String> renamed = legacy && getBlockState().getBlock() instanceof CopycatBlock block
                 ? block.legacySlots()
                 : Map.of();

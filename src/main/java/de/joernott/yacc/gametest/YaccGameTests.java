@@ -413,6 +413,21 @@ public class YaccGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public void capsOfOlderVersionsGetTheirFormBack(GameTestHelper helper) {
+        TopRoofTests.capsOfOlderVersionsGetTheirFormBack(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void roofsHaveFewBlockStates(GameTestHelper helper) {
+        TopRoofTests.roofsHaveFewBlockStates(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void roofsHaveTheHitBoxesOfStairsAndSlabs(GameTestHelper helper) {
+        TopRoofTests.roofsHaveTheHitBoxesOfStairsAndSlabs(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void theFillLeavesSkinnedBlocksAlone(GameTestHelper helper) {
         BrushTests.theFillLeavesSkinnedBlocksAlone(helper);
     }
