@@ -113,7 +113,33 @@ The cap continues the pitch of its roofs: the 45° cap is half a block high in t
 
 ### Collision
 
-Collision shapes in Minecraft consist of boxes, so slopes are approximated with steps of 1/8 block. Players can walk up 45° roofs and wide roofs (step height 0.6). Steep roofs cannot be walked up.
+Collision shapes in Minecraft consist of boxes, so slopes can only be approximated. Since 0.7.0 the hit boxes (collision and outline) of roofs are made of cells of half a block, like stairs and slabs: a cell is solid if the roof fills at least a fifth of it.
+
+| Roof | Hit boxes |
+|---|---|
+| 45° roof, roof with window | A stair |
+| Wide roof | Lower half: a slab; upper half: a full block |
+| Steep roof | Lower half: a full block; upper half: a vertical slab at the high side |
+| Top roofs | 45° and wide: a slab (the raised wide cap: a full block); steep: a full block, the steep pyramid a slab |
+| Corners | The cells that the corner fills to a fifth, e.g. the corner stairs for the 45° roof |
+
+  - Players can walk up 45° roofs and wide roofs (steps of half a block, step height 0.6). Steep roofs cannot be walked up.
+  - On the lower half of a wide roof one stands up to half a block above the visible slope. Blocks placed on a roof (torches, carpets) stand on its hit box, not on the slope; anchors remain the way to put something onto the slope.
+  - The outline shows the hit boxes, not the slope. A click is assigned to the face of the roof that is nearest to the clicked point. Small parts of a roof can reach out of the hit boxes (the tip of a steep pyramid); they can't be clicked there.
+  - Light and hidden faces of neighbours follow the real shape in steps of 1/8 block, separately from the hit boxes: a cell counts as soon as the roof reaches into it in the middle of its column.
+  - No mobs spawn on roofs.
+
+The reason is the number of block states (see "Block states" below): Minecraft computes the shape of every side and the sturdiness of every block state from its hit boxes when it starts. Before 0.7.0 the hit boxes followed the slopes in steps of 1/8 block, with up to 36 boxes per block.
+
+### Block states
+
+Every combination of the properties of a block is a block state, and Minecraft builds all of them when it starts, on servers and clients. yacc therefore keeps in the block state only what cannot be avoided (0.7.0: 37,040 states instead of 87,696):
+
+  - **Top roofs** have one property `form` for the sides they slope to and their low corners: 47 forms, because a corner can only be low between two sides that don't slope. Until 0.6.0 these were eight boolean properties (256 combinations). The form follows from the roofs around the cap, so a cap saved by an older version takes it from them again when it is loaded (its block entity has no `format` yet and asks for a tick).
+  - **Roofs** know the profile of the roof on the other side of a corner (`partner`) only if they are at the eaves (45° roof, lower halves), with the three profiles they can meet; upper halves only form corners with their own kind. The roof with window never forms a corner and has no anchor, so it has neither `shape`, `partner` nor `anchor`. The names and values that remain are those of 0.6.0, so older worlds load unchanged.
+  - What a block takes from its neighbours only for its look is not a block state at all, like the ridge between two shingled roofs back to back.
+  - The boxes of a state are computed without its faces; the faces follow when a block is first drawn or clicked. All models share one cache for their quads.
+  - The doors still have 20,736 states (hinge style, knuckles, bottom row, open doors); reducing them needs a migration of existing doors and is left for a later version.
 
 ## Scalable door
 

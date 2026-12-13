@@ -70,7 +70,7 @@ public final class MixedCornerTests {
         BlockState state = helper.getBlockState(CENTER);
         RoofProfileState expectedPartner = RoofProfileState.of(((RoofBlock) partner).profile());
         helper.assertTrue(
-                state.getValue(RoofBlock.SHAPE) == expected && state.getValue(RoofBlock.PARTNER) == expectedPartner,
+                RoofBlock.corner(state) == expected.corner() && RoofBlock.partner(state) == expectedPartner.profile(),
                 self + " with " + partner + ": expected " + expected + "/" + expectedPartner + ", was " + state);
     }
 }

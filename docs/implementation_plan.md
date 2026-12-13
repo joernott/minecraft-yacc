@@ -71,7 +71,7 @@ A task is done when
 | 33 | Concept and plan for 0.7.0 | Review of ridges, skinned blocks, connected textures and performance; measured baseline; plan | ✅ |
 | 34 | Ridges of even roofs | Two shingled roofs back to back carry a ridge | ✅ |
 | 35 | Skinned blocks keep their skin | Right-click and the fill of the brush only change blocks without a skin | ✅ |
-| 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | |
+| 36 | Performance | Hit boxes of half blocks, 58 % fewer block states, faster start | ✅ |
 | 37 | Connected textures | Skins with connected textures connect between roof blocks at the same height (NeoForge) | |
 | 38 | Release 0.7.0 | Version 0.7.0 on all ten nodes | |
 
@@ -544,12 +544,12 @@ A task is done when
 
 | Task | Description | Done |
 |---|---|:---:|
-| 36.1 | Hit boxes of half blocks (P1): a cell is solid if the roof fills a fifth of it. The occlusion stays at 1/8 and counts a cell as soon as the roof reaches into it (P2). Unit tests for all roof types. | |
-| 36.2 | Boxes and faces separately (P5): the boxes of a state when Minecraft asks for its shape, the faces when the block is first drawn or clicked. | |
-| 36.3 | Top roofs with one property `form` instead of eight booleans (P3); top roofs of older worlds are recomputed from their neighbours when they are loaded. GameTests. | |
-| 36.4 | `partner` with only the profiles a roof can meet; the window roof without `shape`, `partner` and `anchor` (P4). | |
-| 36.5 | One quad cache for all models (P6); no mob spawns on yacc blocks (P7). | |
-| 36.6 | Measurement, render check, concept; tests on all nodes. | |
+| 36.1 | Hit boxes of half blocks (P1): a cell is solid if the roof fills a fifth of it. The occlusion stays at 1/8 and counts a cell as soon as the roof reaches into it (P2). Unit tests for all roof types. | ✅ |
+| 36.2 | Boxes and faces separately (P5): the boxes of a state when Minecraft asks for its shape, the faces when the block is first drawn or clicked. | ✅ |
+| 36.3 | Top roofs with one property `form` instead of eight booleans (P3); top roofs of older worlds are recomputed from their neighbours when they are loaded. GameTests. | ✅ |
+| 36.4 | `partner` with only the profiles a roof can meet; the window roof without `shape`, `partner` and `anchor` (P4). | ✅ |
+| 36.5 | One quad cache for all models (P6); no mob spawns on roofs (P7). | ✅ |
+| 36.6 | Measurement (37,040 states; shapes 0.5 s instead of 5.5 s, state caches 1.0 s instead of 4.8 s), render check, concept; tests on all nodes. | ✅ |
 
 ## Sprint 37: Connected textures
 
@@ -658,5 +658,5 @@ Proposals of the [concept review of 2026-12-13](concept_review_performance.md); 
 | C1–C4 Connected textures | The faces take the texture that the model of the skin block gives at the position of the block; yacc blocks tell their skin as their appearance. Only roofs at the same height connect. NeoForge first. |
 | P1–P2 Hit boxes | Cells of half a block, solid if the roof fills a fifth of them, for collision and outline; the occlusion (light, hidden faces) stays at 1/8 block. |
 | P3–P4 Block states | Top roofs: one property `form` (47 forms), recomputed for older worlds. Roofs: `partner` only with the profiles a block can meet; the window roof without `shape`, `partner`, `anchor`. |
-| P5–P7 | Boxes at the start, faces when first needed; one quad cache; no mob spawns on yacc blocks. |
+| P5–P7 | Boxes at the start, faces when first needed; one quad cache; no mob spawns on roofs. |
 | P8 Doors | Their 20,736 states stay in 0.7.0 (question Q3). |

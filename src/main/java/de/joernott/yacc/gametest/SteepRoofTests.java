@@ -67,8 +67,8 @@ public final class SteepRoofTests {
         helper.setBlock(cap, YaccBlocks.STEEP_TOP_ROOF.get().defaultBlockState());
         BlockState state = helper.getBlockState(cap);
         helper.assertTrue(
-                state.getValue(TopRoofBlock.SLOPES.get(Direction.NORTH))
-                        && state.getValue(TopRoofBlock.SLOPES.get(Direction.SOUTH)),
+                TopRoofBlock.slopes(state, Direction.NORTH)
+                        && TopRoofBlock.slopes(state, Direction.SOUTH),
                 "The steep cap doesn't slope to the steep roofs: " + state);
         double top = state.getShape(helper.getLevel(), helper.absolutePos(cap), CollisionContext.empty())
                 .bounds()
@@ -78,7 +78,7 @@ public final class SteepRoofTests {
         // A 45° cap ignores steep roofs: nothing leads up to it, so it is a pyramid (task 9.17) instead of a ridge
         helper.setBlock(cap, YaccBlocks.TOP_ROOF.get().defaultBlockState());
         helper.assertTrue(
-                helper.getBlockState(cap).getValue(TopRoofBlock.SLOPES.get(Direction.EAST)),
+                TopRoofBlock.slopes(helper.getBlockState(cap), Direction.EAST),
                 "A 45° cap follows a steep roof");
         helper.succeed();
     }

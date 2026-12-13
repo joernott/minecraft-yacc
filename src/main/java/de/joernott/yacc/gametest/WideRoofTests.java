@@ -66,12 +66,20 @@ public final class WideRoofTests {
         BlockState cap = helper.getBlockState(CENTER);
         helper.assertTrue(cap.getValue(TopRoofBlock.RAISED), "The cap is not raised: " + cap);
         helper.assertTrue(
-                cap.getValue(TopRoofBlock.SLOPES.get(Direction.NORTH))
-                        && cap.getValue(TopRoofBlock.SLOPES.get(Direction.SOUTH)),
+                TopRoofBlock.slopes(cap, Direction.NORTH)
+                        && TopRoofBlock.slopes(cap, Direction.SOUTH),
                 "The cap doesn't slope to the lower halves: " + cap);
+        // The hit box is a full block (sprint 36); the cap itself rises from 0.5 to 0.75
         var bounds = cap.getShape(helper.getLevel(), helper.absolutePos(CENTER), CollisionContext.empty())
                 .bounds();
-        helper.assertTrue(bounds.maxY > 0.6 && bounds.maxY < 0.8, "Raised cap height " + bounds.maxY);
+        helper.assertTrue(bounds.maxY == 1, "Raised cap hit box " + bounds.maxY);
+        double peak = ((de.joernott.yacc.block.CopycatBlock) cap.getBlock())
+                .shape(cap).faces().stream()
+                        .flatMap(face -> face.vertices().stream())
+                        .mapToDouble(vertex -> vertex.position().y())
+                        .max()
+                        .orElse(0);
+        helper.assertTrue(peak > 0.6 && peak < 0.8, "Raised cap height " + peak);
         helper.succeed();
     }
 
@@ -83,8 +91,8 @@ public final class WideRoofTests {
         BlockState cap = helper.getBlockState(CENTER.above());
         helper.assertFalse(cap.getValue(TopRoofBlock.RAISED), "The cap above is raised: " + cap);
         helper.assertTrue(
-                cap.getValue(TopRoofBlock.SLOPES.get(Direction.EAST))
-                        && cap.getValue(TopRoofBlock.SLOPES.get(Direction.WEST)),
+                TopRoofBlock.slopes(cap, Direction.EAST)
+                        && TopRoofBlock.slopes(cap, Direction.WEST),
                 "The cap doesn't slope to the upper halves below: " + cap);
         helper.succeed();
     }

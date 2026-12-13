@@ -64,6 +64,7 @@ public final class YaccNeoForgeClient {
     //? if >=1.21.11 {
     /*/^* Replaces the models of all states of the yacc blocks with {@code CopycatStateModel}. ^/
     private static void wrapModels(ModelEvent.ModifyBakingResult event) {
+        de.joernott.yacc.client.CopycatQuads.forget();
         var models = event.getBakingResult().blockStateModels();
         for (CopycatBlock block : YaccBlocks.copycats()) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
@@ -77,6 +78,7 @@ public final class YaccNeoForgeClient {
     *///?} else {
     /** Replaces the models of all states of the yacc blocks with {@code CopycatModel}. */
     private static void wrapModels(ModelEvent.ModifyBakingResult event) {
+        de.joernott.yacc.client.CopycatQuads.forget();
         var models = event.getModels();
         for (CopycatBlock block : YaccBlocks.copycats()) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {

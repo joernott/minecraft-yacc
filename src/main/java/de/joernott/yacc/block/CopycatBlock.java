@@ -43,6 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public abstract class CopycatBlock extends Block implements EntityBlock {
     private final Map<BlockState, Shape> shapes = new ConcurrentHashMap<>();
+    private final Map<BlockState, Shape> solids = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> voxelShapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> occlusionShapes = new ConcurrentHashMap<>();
     private final Map<BlockState, VoxelShape> clickShapes = new ConcurrentHashMap<>();
@@ -115,6 +116,22 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     /**
+     * The boxes and the occlusion of a block state, as {@link #computeShape} gives them; the faces may be missing
+     * (task 36.2). Minecraft asks for the boxes of every block state when it starts, on servers too, but the faces
+     * are only needed when a block is drawn or clicked. Blocks whose faces are expensive (roofs) override it.
+     */
+    protected Shape computeSolid(BlockState state) {
+        return shape(state);
+    }
+
+    /** The boxes and the occlusion of a block state (cached); its faces may be missing. */
+    public final Shape solid(BlockState state) {
+        BlockState key = shapeKey(state);
+        Shape shape = shapes.get(key);
+        return shape != null ? shape : solids.computeIfAbsent(key, this::computeSolid);
+    }
+
+    /**
      * What the look of the block takes from its neighbours without a block state for it (task 34.2), e.g. the ridge
      * of a shingled roof that meets another one. Asked when the block is drawn and when it is clicked; a change of a
      * neighbour redraws the block anyway. 0 for nothing.
@@ -148,15 +165,18 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     /** Forgets the cached shapes, so that a benchmark can measure how long they take (task 33.2). */
     public void forgetShapes() {
         shapes.clear();
+        solids.clear();
         voxelShapes.clear();
         occlusionShapes.clear();
         clickShapes.clear();
         contextShapes.clear();
     }
 
-    /** The number of different shapes computed so far. */
+    /** The number of different shapes whose boxes were computed so far. */
     public int shapeCount() {
-        return shapes.size();
+        java.util.Set<BlockState> keys = new java.util.HashSet<>(shapes.keySet());
+        keys.addAll(solids.keySet());
+        return keys.size();
     }
 
     /**
@@ -234,7 +254,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
     }
 
     private VoxelShape voxelShape(BlockState state) {
-        return voxelShapes.computeIfAbsent(shapeKey(state), s -> toVoxelShape(shape(s).boxes()));
+        return voxelShapes.computeIfAbsent(shapeKey(state), s -> toVoxelShape(solid(s).boxes()));
     }
 
     private static VoxelShape toVoxelShape(List<Box> boxes) {
@@ -312,7 +332,7 @@ public abstract class CopycatBlock extends Block implements EntityBlock {
         if (state.getValue(CLEAR)) {
             return net.minecraft.world.phys.shapes.Shapes.empty();
         }
-        return occlusionShapes.computeIfAbsent(state, s -> toVoxelShape(shape(s).occlusion()));
+        return occlusionShapes.computeIfAbsent(shapeKey(state), s -> toVoxelShape(solid(s).occlusion()));
     }
 
     /**

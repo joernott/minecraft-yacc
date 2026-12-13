@@ -32,29 +32,34 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /**
- * A top roof: the cap that finishes a roof of odd width (concept, "Shape of top roofs"). The properties {@code
- * north}, {@code east}, {@code south} and {@code west} say to which sides the cap slopes down. They follow the roofs
- * of the same family around the block below (above, for an upside-down cap) whose high side faces the cap.
+ * A top roof: the cap that finishes a roof of odd width (concept, "Shape of top roofs"). The property {@code form}
+ * says to which sides the cap slopes down and which of its corners are low. It follows the roofs of the same family
+ * around the block below (above, for an upside-down cap) whose high side faces the cap.
  */
 public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock {
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     /** True if the cap sits at the height of roofs that end at half height (the wide roof) and starts there. */
     public static final BooleanProperty RAISED = BooleanProperty.create("raised");
-    public static final Map<Direction, BooleanProperty> SLOPES = Map.of(
-            Direction.NORTH, BlockStateProperties.NORTH,
-            Direction.EAST, BlockStateProperties.EAST,
-            Direction.SOUTH, BlockStateProperties.SOUTH,
-            Direction.WEST, BlockStateProperties.WEST);
     /**
-     * The low corners (task 9.16): a roof below rises to that corner only, like the inner corner of an L-shaped roof.
-     * Only set where neither side next to the corner slopes.
+     * The sloped sides and the low corners (task 36.3). A corner is low (task 9.16) if a roof below rises to that
+     * corner only, like the inner corner of an L-shaped roof; only where neither side next to the corner slopes.
+     * Until 0.6.0 these were the eight boolean properties {@code north} ... {@code north_west}.
      */
-    public static final Map<Corner, BooleanProperty> LOW_CORNERS = Map.of(
-            Corner.NORTH_EAST, BooleanProperty.create("north_east"),
-            Corner.SOUTH_EAST, BooleanProperty.create("south_east"),
-            Corner.SOUTH_WEST, BooleanProperty.create("south_west"),
-            Corner.NORTH_WEST, BooleanProperty.create("north_west"));
+    public static final EnumProperty<TopRoofForm> FORM = TopRoofForm.PROPERTY;
+
+    private static final List<Direction> SIDES =
+            List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
+
+    /** True if the cap slopes down to the side. */
+    public static boolean slopes(BlockState state, Direction side) {
+        return state.getValue(FORM).slopes(side(side));
+    }
+
+    /** True if the corner of the cap is low. */
+    public static boolean low(BlockState state, Corner corner) {
+        return state.getValue(FORM).low().contains(corner);
+    }
 
     private final String family;
     private final double pitch;
@@ -81,7 +86,8 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     }
 
     public TopRoofBlock(Properties properties, String family, double pitch, String raisedFamily, double raisedBase) {
-        super(properties);
+        // No mobs spawn on roofs (task 36.5)
+        super(properties.isValidSpawn((state, level, pos, type) -> false));
         this.family = family;
         this.pitch = pitch;
         this.raisedFamily = raisedFamily;
@@ -91,32 +97,21 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
                 .setValue(HALF, Half.BOTTOM)
                 .setValue(WATERLOGGED, false)
                 .setValue(RAISED, false)
-                .setValue(RoofBlock.ANCHOR, false);
-        for (BooleanProperty slope : SLOPES.values()) {
-            state = state.setValue(slope, false);
-        }
-        for (BooleanProperty corner : LOW_CORNERS.values()) {
-            state = state.setValue(corner, false);
-        }
+                .setValue(RoofBlock.ANCHOR, false)
+                .setValue(FORM, TopRoofForm.FLAT);
         registerDefaultState(state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(HALF, WATERLOGGED, RAISED, RoofBlock.ANCHOR);
-        SLOPES.values().forEach(builder::add);
-        LOW_CORNERS.values().forEach(builder::add);
+        builder.add(HALF, WATERLOGGED, RAISED, RoofBlock.ANCHOR, FORM);
     }
 
     /** The item shows a pyramid. */
     @Override
     public BlockState itemState() {
-        BlockState state = defaultBlockState();
-        for (BooleanProperty slope : SLOPES.values()) {
-            state = state.setValue(slope, true);
-        }
-        return state;
+        return defaultBlockState().setValue(FORM, TopRoofForm.NESW);
     }
 
     @Override
@@ -140,20 +135,19 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     protected Shape computeShape(BlockState state) {
-        Set<Side> slopes = EnumSet.noneOf(Side.class);
-        SLOPES.forEach((direction, property) -> {
-            if (state.getValue(property)) {
-                slopes.add(Side.values()[direction.ordinal()]);
-            }
-        });
-        Set<Corner> low = EnumSet.noneOf(Corner.class);
-        LOW_CORNERS.forEach((corner, property) -> {
-            if (state.getValue(property)) {
-                low.add(corner);
-            }
-        });
+        TopRoofForm form = state.getValue(FORM);
         double base = state.getValue(RAISED) ? raisedBase : 0;
-        Shape shape = TopRoofShapes.shape(slopes, low, pitch, base, shingled, state.getValue(RoofBlock.ANCHOR));
+        Shape shape = TopRoofShapes.shape(
+                form.slopes(), form.low(), pitch, base, shingled, state.getValue(RoofBlock.ANCHOR));
+        return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
+    }
+
+    @Override
+    protected Shape computeSolid(BlockState state) {
+        TopRoofForm form = state.getValue(FORM);
+        double base = state.getValue(RAISED) ? raisedBase : 0;
+        Shape shape = TopRoofShapes.solid(
+                form.slopes(), form.low(), pitch, base, shingled, state.getValue(RoofBlock.ANCHOR));
         return state.getValue(HALF) == Half.TOP ? shape.mirrorY() : shape;
     }
 
@@ -176,7 +170,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     public BlockState withSlopes(BlockState state, BlockGetter level, BlockPos pos) {
         Half half = state.getValue(HALF);
         boolean raised = raisedFamily != null
-                && SLOPES.keySet().stream().anyMatch(side -> leadsUp(level, pos, raisedFamily, half, side));
+                && SIDES.stream().anyMatch(side -> leadsUp(level, pos, raisedFamily, half, side));
         BlockPos layer = raised ? pos : half == Half.BOTTOM ? pos.below() : pos.above();
         String leading = raised ? raisedFamily : family;
         state = state.setValue(RAISED, raised);
@@ -185,7 +179,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
         // roofs with tiles on one side only keep their ridges, also in the corner of an L
         Set<Direction> leads = EnumSet.noneOf(Direction.class);
         Set<Direction> caps = EnumSet.noneOf(Direction.class);
-        for (Direction side : SLOPES.keySet()) {
+        for (Direction side : SIDES) {
             if (leadsUp(level, layer, leading, half, side)) {
                 leads.add(side);
             }
@@ -193,35 +187,43 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
                 caps.add(side);
             }
         }
-        for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-            Direction side = entry.getKey();
+        Set<Side> slopes = EnumSet.noneOf(Side.class);
+        for (Direction side : SIDES) {
             boolean slope = leads.contains(side)
                     || (!caps.contains(side)
                             && (leads.contains(side.getOpposite())
                                     || caps.contains(side.getClockWise())
                                     || caps.contains(side.getCounterClockWise())));
-            state = state.setValue(entry.getValue(), slope);
+            if (slope) {
+                slopes.add(side(side));
+            }
         }
-        for (Map.Entry<Corner, BooleanProperty> entry : LOW_CORNERS.entrySet()) {
-            Direction a = direction(entry.getKey().northSouth());
-            Direction b = direction(entry.getKey().eastWest());
-            boolean sloped = state.getValue(SLOPES.get(a)) || state.getValue(SLOPES.get(b));
+        Set<Corner> lows = EnumSet.noneOf(Corner.class);
+        for (Corner corner : Corner.values()) {
+            Direction a = direction(corner.northSouth());
+            Direction b = direction(corner.eastWest());
+            boolean sloped = slopes.contains(corner.northSouth()) || slopes.contains(corner.eastWest());
             // Between two caps the ridges meet: the corner between them is low, as in the inside of an L
             boolean low = !sloped
                     && ((caps.contains(a) && caps.contains(b))
                             || highCorner(roof(level, layer.relative(a).relative(b), leading, half), a.getOpposite(), b.getOpposite())
                             || highCorner(roof(level, layer.relative(a), leading, half), a.getOpposite(), b)
                             || highCorner(roof(level, layer.relative(b), leading, half), a, b.getOpposite()));
-            state = state.setValue(entry.getValue(), low);
+            if (low) {
+                lows.add(corner);
+            }
         }
         // Nothing leads up (task 9.17): the cap slopes to every side without a cap next to it, so a lone cap is a
         // pyramid and a row of caps a ridge with hipped ends
-        if (leads.isEmpty() && LOW_CORNERS.values().stream().noneMatch(state::getValue)) {
-            for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-                state = state.setValue(entry.getValue(), !isCap(level, pos.relative(entry.getKey()), half));
+        if (leads.isEmpty() && lows.isEmpty()) {
+            slopes.clear();
+            for (Direction side : SIDES) {
+                if (!isCap(level, pos.relative(side), half)) {
+                    slopes.add(side(side));
+                }
             }
         }
-        return state;
+        return state.setValue(FORM, TopRoofForm.of(slopes, lows));
     }
 
     /** True if there is a cap at that position, the same way up. */
@@ -253,7 +255,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
     /** True if the roof is high along the whole side: a straight roof facing that way or an inner corner. */
     private static boolean highSide(BlockState roof, Direction side) {
         Direction facing = roof.getValue(RoofBlock.FACING);
-        return switch (roof.getValue(RoofBlock.SHAPE).corner()) {
+        return switch (RoofBlock.corner(roof)) {
             case STRAIGHT -> facing == side;
             case INNER_LEFT -> facing == side || facing.getCounterClockWise() == side;
             case INNER_RIGHT -> facing == side || facing.getClockWise() == side;
@@ -267,7 +269,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
             return false;
         }
         Direction facing = roof.getValue(RoofBlock.FACING);
-        return switch (roof.getValue(RoofBlock.SHAPE).corner()) {
+        return switch (RoofBlock.corner(roof)) {
             case OUTER_LEFT -> Set.of(facing, facing.getCounterClockWise()).equals(Set.of(a, b));
             case OUTER_RIGHT -> Set.of(facing, facing.getClockWise()).equals(Set.of(a, b));
             default -> highSide(roof, a) || highSide(roof, b);
@@ -291,6 +293,20 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
         if (!level.isClientSide() && !oldState.is(this)) {
             refresh(level, pos);
         }
+    }
+
+    /**
+     * A cap saved by 0.6.0 or older has lost its form, which was eight properties then (task 36.3): its block entity
+     * asks for this tick when it is loaded, and the form is taken from the roofs around the cap again.
+     */
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof de.joernott.yacc.blockentity.CopycatBlockEntity entity
+                && entity.outdated()) {
+            entity.setCurrent();
+            refresh(level, pos);
+        }
+        super.tick(level.getBlockState(pos), level, pos, random);
     }
 
     @Override
@@ -327,17 +343,23 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
-        BlockState rotated = state;
-        for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-            rotated = rotated.setValue(SLOPES.get(rotation.rotate(entry.getKey())), state.getValue(entry.getValue()));
+        return moved(state, rotation::rotate);
+    }
+
+    /** The state with its slopes and low corners moved to where {@code move} takes their sides. */
+    private static BlockState moved(BlockState state, java.util.function.UnaryOperator<Direction> move) {
+        TopRoofForm form = state.getValue(FORM);
+        Set<Side> slopes = EnumSet.noneOf(Side.class);
+        for (Side slope : form.slopes()) {
+            slopes.add(side(move.apply(direction(slope))));
         }
-        for (Map.Entry<Corner, BooleanProperty> entry : LOW_CORNERS.entrySet()) {
-            Corner corner = Corner.of(
-                    side(rotation.rotate(direction(entry.getKey().northSouth()))),
-                    side(rotation.rotate(direction(entry.getKey().eastWest()))));
-            rotated = rotated.setValue(LOW_CORNERS.get(corner), state.getValue(entry.getValue()));
+        Set<Corner> low = EnumSet.noneOf(Corner.class);
+        for (Corner corner : form.low()) {
+            low.add(Corner.of(
+                    side(move.apply(direction(corner.northSouth()))),
+                    side(move.apply(direction(corner.eastWest())))));
         }
-        return rotated;
+        return state.setValue(FORM, TopRoofForm.of(slopes, low));
     }
 
     private static Side side(Direction direction) {
@@ -346,17 +368,7 @@ public class TopRoofBlock extends CopycatBlock implements SimpleWaterloggedBlock
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        BlockState mirrored = state;
-        for (Map.Entry<Direction, BooleanProperty> entry : SLOPES.entrySet()) {
-            mirrored = mirrored.setValue(SLOPES.get(mirror.mirror(entry.getKey())), state.getValue(entry.getValue()));
-        }
-        for (Map.Entry<Corner, BooleanProperty> entry : LOW_CORNERS.entrySet()) {
-            Corner corner = Corner.of(
-                    side(mirror.mirror(direction(entry.getKey().northSouth()))),
-                    side(mirror.mirror(direction(entry.getKey().eastWest()))));
-            mirrored = mirrored.setValue(LOW_CORNERS.get(corner), state.getValue(entry.getValue()));
-        }
-        return mirrored;
+        return moved(state, mirror::mirror);
     }
 
     @Override

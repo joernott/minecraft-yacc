@@ -57,9 +57,10 @@ class WindowRoofTest {
     }
 
     @Test
-    void thinForCollisionAndOpenForLight() {
+    void aStairForCollisionAndOpenForLight() {
+        // Sprint 36: the hit boxes of the 45° roof
         double solid = shape.boxes().stream().mapToDouble(Box::volume).sum();
-        assertTrue(solid < 0.4, "pane volume " + solid);
+        assertEquals(0.75, solid, 1e-9);
         assertTrue(shape.occlusion().stream().noneMatch(b -> b.contains(new Vec3(0.5, 0.4, 0.5))));
     }
 

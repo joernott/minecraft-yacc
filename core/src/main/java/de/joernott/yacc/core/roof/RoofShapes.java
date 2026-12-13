@@ -145,7 +145,8 @@ public final class RoofShapes {
         faces.add(Face.facing(
                 SIDE, Side.DOWN, new Vec3(0, -1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 0, 1 - drop), v(0, 0, 1 - drop)));
         Voxelizer.Solid pane = (x, y, z) -> y <= 1 - z + 1e-9 && y >= 1 - z - drop - 1e-9;
-        List<Box> boxes = Voxelizer.boxes(pane, Voxelizer.STEPS);
+        // The hit boxes of the 45° roof (sprint 36): the stair
+        List<Box> boxes = Voxelizer.hitBoxes((x, z) -> 1 - z);
         // Light passes through the glass; only the frame on the sides blocks it
         List<Box> occlusion = Voxelizer.boxes((x, y, z) -> pane.contains(x, y, z) && (x < a || x > b), Voxelizer.STEPS);
         return new Shape(faces, boxes, occlusion);
@@ -188,6 +189,22 @@ public final class RoofShapes {
     public static Shape shape(Shape shape, Side facing, boolean top) {
         Shape turned = sides(shape).facing(facing);
         return top ? turned.mirrorY() : turned;
+    }
+
+    /**
+     * The hit boxes and the occlusion of a roof block without the faces of the roof (task 36.2), turned and mirrored
+     * like {@link #shape(Shape, Heightfield, Side, boolean, boolean)}.
+     */
+    public static Shape solid(
+            RoofProfile self,
+            RoofProfile partner,
+            RoofCorner corner,
+            boolean shingled,
+            Side facing,
+            boolean top,
+            boolean anchor) {
+        Shape solid = corner(self, partner, corner, shingled).solid();
+        return shape(solid, anchor ? corner(self, partner, corner) : null, facing, top, anchor);
     }
 
     /** The 45° roof (1:1): from full height at the north side down to the floor at the south side. */

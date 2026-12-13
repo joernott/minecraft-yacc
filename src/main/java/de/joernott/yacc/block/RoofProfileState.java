@@ -17,7 +17,9 @@ public enum RoofProfileState implements StringRepresentable {
     WIDE_LOWER(RoofProfile.WIDE_LOWER),
     WIDE_UPPER(RoofProfile.WIDE_UPPER);
 
-    public static final EnumProperty<RoofProfileState> PROPERTY = EnumProperty.create("partner", RoofProfileState.class);
+    /** The profiles of the roofs at the eaves: only they form corners with roofs of another profile (task 36.4). */
+    public static final EnumProperty<RoofProfileState> PROPERTY =
+            EnumProperty.create("partner", RoofProfileState.class, ROOF, STEEP_LOWER, WIDE_LOWER);
 
     private final RoofProfile profile;
 
