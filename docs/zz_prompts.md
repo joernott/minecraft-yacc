@@ -294,3 +294,7 @@ Q2: There are mods like Create or Rechiseled with its supporting mods like Rechi
 Q5: The mods from Supermartijn642
 Q3: Should be done now as we're still in alpha
 Q4: Clean brush cleans, so it must work on textured brushes
+
+## 2026-12-13 – Push the sprints of 0.7.0
+
+Yes, push the branches and squash to main
